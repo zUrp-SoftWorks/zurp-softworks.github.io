@@ -22,6 +22,14 @@ const played = (output) => output.match(/^Checks: \d+ — (.*)$/m)[1].split(', '
 const saidBy = (output, name) => output.split('\n').filter((line) => line.startsWith(`  - [${name}] `)).join('\n');
 
 test('1. a dist/ as the build writes it passes; each check of scripts/check-dist.mjs refuses a defect of its own, on the home page or on a product\'s; a slug of no product as the setting `featured` puts the latest release forward, the build passes and warns of it, once', { timeout: 600_000 }, async () => withSite(['basilisk', 'berserker', 'golem'], async (root, run, play) => {
+  // An icon, higher than wide, on a transparent ground, for the two products that have a poster.
+  const block = (background, left, top) => ({ input: { create: { width: 200, height: 300, channels: 4, background } }, left, top });
+  const icon = await sharp({ create: { width: 400, height: 600, channels: 4, background: '#0000' } }).composite([block('#22211f', 0, 0), block('#f0c030', 200, 300)]).png().toBuffer();
+  for (const slug of ['basilisk', 'golem']) {
+    const assets = join(root, 'catalog-simulator', 'repos', slug, '9_Assets');
+    writeFileSync(join(assets, 'icon.png'), icon);
+    writeFileSync(join(assets, 'zurp.yml'), `${readFileSync(join(assets, 'zurp.yml'), 'utf8')}\nicon: icon.png\n`);
+  }
   const yml = join(root, 'content', 'site.yml');
   writeFileSync(yml, withFeatured(readFileSync(yml, 'utf8'), 'nobody'));
   const warnings = run(ASTRO, 'build').split('\n').filter((line) => line.includes('`featured`'));
@@ -55,7 +63,7 @@ test('1. a dist/ as the build writes it passes; each check of scripts/check-dist
   const box = (slug, from, to) => ({ [page('home')]: (html) => mutant(html, boxTag(slug), (tag) => mutant(tag, from, () => to)) });
 
   const FIXED = ['brand/avatar.png', 'brand/zurp-plate.webp', 'brand/signature.png', 'brand/site-card.jpg', 'favicon.ico', 'favicon-16.png', 'favicon-32.png', 'icon-192.png', 'apple-touch-icon.png'];
-  const OF_PRODUCTS = ['brand/social/golem.jpg', 'brand/status/golem.json', 'brand/badges/golem/software.svg', 'brand/badges/golem/hardware.svg', 'brand/posters/golem.webp', 'brand/shelf/golem.webp', 'berserker/box.webp'];
+  const OF_PRODUCTS = ['brand/social/golem.jpg', 'brand/status/golem.json', 'brand/badges/golem/software.svg', 'brand/badges/golem/hardware.svg', 'brand/posters/golem.webp', 'brand/shelf/golem.webp', 'brand/icons/golem.webp', 'berserker/box.webp'];
 
   /** Each reading of a dist/: its defects, each with the check that refuses it and what it says. */
   const readings = [
@@ -66,6 +74,10 @@ test('1. a dist/ as the build writes it passes; each check of scripts/check-dist
       ['address-size', file('dist/brand/social/golem.jpg', await sharp(dot).resize(1280, 600).jpeg().toBuffer()), /dist\/brand\/social\/golem\.jpg is 1280 × 600, expected 1280 × 640/],
       ['poster-stray', file('dist/brand/shelf/berserker.webp', await sharp(poster).webp().toBuffer()), /dist\/brand\/shelf\/berserker\.webp is served: berserker has no poster/],
       ['poster-stray', file('dist/brand/posters/berserker.webp', dot), /dist\/brand\/posters\/berserker\.webp is served: berserker has no poster/],
+      ['icon-stray', file('dist/brand/icons/berserker.webp', await sharp(icon).webp().toBuffer()), /dist\/brand\/icons\/berserker\.webp is served: it is the icon of no product/],
+      // Another image, of the size of the icon; the icon cropped; then, below, cropped and stretched back to its size.
+      ['icon-pictures', file('dist/brand/icons/basilisk.webp', await sharp(poster).resize(200, 300, { fit: 'fill' }).webp().toBuffer()), /dist\/brand\/icons\/basilisk\.webp is not the icon of basilisk/],
+      ['icon-pictures', file('dist/brand/icons/golem.webp', await sharp(icon).extract({ left: 0, top: 0, width: 400, height: 400 }).resize(300).webp().toBuffer()), /dist\/brand\/icons\/golem\.webp is a webp of 300 × 300, the icon of golem is 400 × 600, to hold whole in 300 × 300: cropped/],
       ['install-config', { 'zurp-o-matic.yml': (config) => mutant(config, /select: \[esp-manifest, hex, img\]/, 'select: [esp-manifest, hex]') }, /zurp-o-matic\.yml: `artifacts\.select`: must hold `img`/],
       ['install-files', file('dist/golem/bench/x/golem_bench.html', 'x'), /dist\/golem\/bench\//],
       ['manual-folder', file('dist/golem/manual/x.webp', dot), /dist\/golem\/manual\/ exists/],
@@ -133,6 +145,7 @@ test('1. a dist/ as the build writes it passes; each check of scripts/check-dist
       // Its French taken out of the home page, which the sheet of Basilisk writes.
       ['home-languages', { [page('home')]: (html) => mutant(html, /data-lang-group="en fr"/g, 'data-lang-group="en"') }, /dist\/index\.html: holds no version in fr, which a sheet writes/],
       ['poster-pictures', file('dist/brand/shelf/basilisk.webp', await sharp(poster).negate({ alpha: false }).webp().toBuffer()), /\/brand\/shelf\/basilisk\.webp is not its poster/],
+      ['icon-pictures', file('dist/brand/icons/basilisk.webp', await sharp(await sharp(icon).extract({ left: 0, top: 0, width: 360, height: 540 }).png().toBuffer()).resize(200, 300, { fit: 'fill' }).webp({ lossless: true }).toBuffer()), /dist\/brand\/icons\/basilisk\.webp is not the icon of basilisk \(0\.\d+ apart/],
       // A page that has lost one of its two stylesheets; one that links a stylesheet that is not there.
       ['stylesheets', edit('golem', new RegExp(`<link rel="stylesheet" href="${RegExp.escape(own.slice('dist'.length))}">`), ''), /dist\/golem\/index\.html: does not link the stylesheet of its elements \[data-astro-cid-/],
       ['stylesheets', edit('basilisk', own.slice('dist'.length), '/_astro/none.css'), /dist\/basilisk\/index\.html: the stylesheet \/_astro\/none\.css is not a file of dist\//],

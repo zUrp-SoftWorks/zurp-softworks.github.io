@@ -30,7 +30,7 @@ logiciel d'une boutique de micro-informatique. Il va bouger : préfère ce qui s
   vocabulaire du catalogue (sections, statuts, onglets du manuel : leurs textes sont dans `content/`,
   les deux se changent ensemble), les champs de fiche propres à l'org (`sheetFields` : `tagline` et
   `category` attendus, les autres facultatifs ; `measurements`, `fileStatus`, `installCommand` en
-  `opaque`), les artefacts de release, et le module d'interprétation du site.
+  `opaque` ; `icon`, une image que le site lit lui-même, plus bas), les artefacts de release, et le module d'interprétation du site.
 - **L'interprétation, `src/lib/interpretation.mjs`**, dit ce que le moteur a lu veut dire ici, pendant
   la lecture et au rendu par la même fonction : les trois données facultatives jugées par
   `src/lib/sheet-data.mjs` (une donnée fautive n'écarte qu'elle-même, jamais le produit),
@@ -66,7 +66,7 @@ logiciel d'une boutique de micro-informatique. Il va bouger : préfère ce qui s
     largeur au CSS et au navigateur : les changer ensemble.
     L'accueil et la page du produit montrent la même. L'affiche est servie à deux adresses stables, la
     même image : `/brand/posters/<slug>.webp`, et `/brand/shelf/<slug>.webp`, la vignette du README de
-    l'organisation ; ni l'une ni l'autre pour un produit sans affiche.
+    l'organisation pour un produit sans icône ; ni l'une ni l'autre pour un produit sans affiche.
     Une affiche trop lourde n'écarte jamais son produit et n'arrête pas la publication : les images qu'on
     en sert sont pesées au build (`src/lib/poster-images.ts`) et, au-dessus de 600 Ko, allégées, la qualité
     d'abord, puis la largeur (l'ordre est dans `src/lib/poster-weight.mjs`, le même fichier sur les trois sites
@@ -350,6 +350,12 @@ logiciel d'une boutique de micro-informatique. Il va bouger : préfère ce qui s
   comparé à l'octet près, et le changer ferait un écart partout. Le déploiement ne tourne que si le
   propriétaire du dépôt est `zUrp-SoftWorks`, à chaque push sur `main`, au signal d'un membre, une
   fois par jour, ou à la main.
+  - **L'icône d'un produit** (`icon` de sa fiche, facultatif, écrit une fois) : la vignette de sa ligne du README
+    de l'organisation, à la place de l'affiche, servie à `/brand/icons/<slug>.webp` ; nulle part ailleurs. Pour le
+    moteur, c'est un texte : le site lit l'image (`src/lib/product-icon.mjs`), juste après la lecture du catalogue
+    (`src/content.config.ts`), dans `npm run build`, la seule étape du déploiement qui a le jeton. Une icône qui
+    ne peut pas être montrée est retirée du produit, snapshot compris, et dite au rapport : après le build, un
+    produit qui a un `icon` a son image. Le contrôle d'un membre ne la voit pas, à dessein.
 
 ## Commands
 
@@ -358,7 +364,7 @@ logiciel d'une boutique de micro-informatique. Il va bouger : préfère ce qui s
   l'organisation sur GitHub (jeton facultatif dans `ZURP_GITHUB_TOKEN`).
 - `node scripts/check-dist.mjs` — après un build : poids des images, une page par produit, adresses
   stables et taille des cartes, fichiers d'installation et de manuel, listing pour les curieux sur chaque page, chaque page contre le catalogue et
-  `content/` dans chaque langue, chaque affiche entière, langues, langue de chaque texte de membre, palette, polices (celles de la
+  `content/` dans chaque langue, chaque affiche entière, chaque icône celle du dépôt, entière, langues, langue de chaque texte de membre, palette, polices (celles de la
   charte, chacune un fichier de `dist/`, rien demandé à un autre site, 100 Ko au plus pour l'accueil en
   français ou en anglais, licences servies), feuilles de style, images du CSS, icônes et cartes de partage
   (`og:image`, `twitter:image`) présentes dans `dist/`, contraste de chaque
@@ -455,5 +461,5 @@ node --test zurp-o-matic/test/*.test.mjs
 ## Harness
 
 ```
-scripts/check-dist.mjs scripts/lib/cascade.mjs scripts/lib/check-bar.mjs scripts/lib/check-clicks.mjs scripts/lib/check-contrast.mjs scripts/lib/check-fonts.mjs scripts/lib/check-install.mjs scripts/lib/check-languages.mjs scripts/lib/check-manual.mjs scripts/lib/check-motion.mjs scripts/lib/check-page.mjs scripts/lib/check-parts.mjs scripts/lib/check-reflow.mjs scripts/lib/check-shelves.mjs scripts/lib/check-style.mjs scripts/lib/html.mjs scripts/lib/keep.mjs scripts/lib/matter.mjs scripts/lib/page-style.mjs test/box.test.mjs test/catalog.test.mjs test/check-dist.test.mjs test/featured.test.mjs test/fonts.test.mjs test/header.test.mjs test/home.test.mjs test/identity.test.mjs test/images.test.mjs test/install.test.mjs test/languages.test.mjs test/listing.test.mjs test/manual.test.mjs test/member.test.mjs test/not-found.test.mjs test/page.test.mjs test/posters.test.mjs test/single.test.mjs test/style.test.mjs test/support.mjs zurp-o-matic/test/artifacts.test.mjs zurp-o-matic/test/catalog.test.mjs zurp-o-matic/test/config.test.mjs zurp-o-matic/test/data/lib/reading.mjs zurp-o-matic/test/frontier.test.mjs zurp-o-matic/test/integrity.test.mjs zurp-o-matic/test/kit.test.mjs zurp-o-matic/test/languages.test.mjs zurp-o-matic/test/manual-links.test.mjs zurp-o-matic/test/manual.test.mjs zurp-o-matic/test/member-check.test.mjs zurp-o-matic/test/natures.test.mjs zurp-o-matic/test/packages.test.mjs zurp-o-matic/test/problems.test.mjs zurp-o-matic/test/publish.test.mjs zurp-o-matic/test/seedfault.test.mjs zurp-o-matic/test/snapshot.test.mjs zurp-o-matic/test/stamp.test.mjs zurp-o-matic/test/support.mjs zurp-o-matic/test/text-line.test.mjs
+scripts/check-dist.mjs scripts/lib/cascade.mjs scripts/lib/check-bar.mjs scripts/lib/check-clicks.mjs scripts/lib/check-contrast.mjs scripts/lib/check-fonts.mjs scripts/lib/check-icons.mjs scripts/lib/check-install.mjs scripts/lib/check-languages.mjs scripts/lib/check-manual.mjs scripts/lib/check-motion.mjs scripts/lib/check-page.mjs scripts/lib/check-parts.mjs scripts/lib/check-reflow.mjs scripts/lib/check-shelves.mjs scripts/lib/check-style.mjs scripts/lib/html.mjs scripts/lib/keep.mjs scripts/lib/matter.mjs scripts/lib/page-style.mjs test/box.test.mjs test/catalog.test.mjs test/check-dist.test.mjs test/featured.test.mjs test/fonts.test.mjs test/header.test.mjs test/home.test.mjs test/icon.test.mjs test/identity.test.mjs test/images.test.mjs test/install.test.mjs test/languages.test.mjs test/listing.test.mjs test/manual.test.mjs test/member.test.mjs test/not-found.test.mjs test/page.test.mjs test/posters.test.mjs test/single.test.mjs test/style.test.mjs test/support.mjs zurp-o-matic/test/artifacts.test.mjs zurp-o-matic/test/catalog.test.mjs zurp-o-matic/test/config.test.mjs zurp-o-matic/test/data/lib/reading.mjs zurp-o-matic/test/frontier.test.mjs zurp-o-matic/test/integrity.test.mjs zurp-o-matic/test/kit.test.mjs zurp-o-matic/test/languages.test.mjs zurp-o-matic/test/manual-links.test.mjs zurp-o-matic/test/manual.test.mjs zurp-o-matic/test/member-check.test.mjs zurp-o-matic/test/natures.test.mjs zurp-o-matic/test/packages.test.mjs zurp-o-matic/test/problems.test.mjs zurp-o-matic/test/publish.test.mjs zurp-o-matic/test/seedfault.test.mjs zurp-o-matic/test/snapshot.test.mjs zurp-o-matic/test/stamp.test.mjs zurp-o-matic/test/support.mjs zurp-o-matic/test/text-line.test.mjs
 ```

@@ -9,3 +9,4 @@ section: software         # software
 status: wip               # wip | future | released
 
 poster: starminator.webp  # à côté de cette fiche — la boîte, sur fond transparent, avec une marge (1200 × 1310)
+icon: icone-starminator.webp  # à côté de cette fiche — l'icône, sur fond transparent (1200 × 1200) : la ligne du README de l'organisation, et rien d'autre

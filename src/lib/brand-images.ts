@@ -14,7 +14,12 @@
 //                                                                     product's `slug` in the catalog
 //                                                                     (src/data/catalog.ts)
 //   https://zurp-softworks.github.io/brand/shelf/<slug>.webp        the same image: the thumbnail of the
-//                                                                     org README, which links it there
+//                                                                     org README, which links it there,
+//                                                                     for a product without an icon
+//   https://zurp-softworks.github.io/brand/icons/<slug>.webp        the icon of a product whose sheet
+//                                                                     names one: the thumbnail of the org
+//                                                                     README in place of the box, whole in
+//                                                                     300 × 300 px, its ground kept
 //   https://zurp-softworks.github.io/brand/social/<slug>.jpg        GitHub "Social preview" card of
 //                                                                     one product's repository,
 //                                                                     1280 × 640 px JPEG (GitHub's
@@ -48,7 +53,7 @@
 //                                                                     motto (content/site.yml,
 //                                                                     `header.subtitle`), 1200 × 630 px JPEG
 //
-// Plate and posters are WebP; the social cards are JPEG (GitHub's upload form takes PNG, JPG or
+// Plate, posters and icons are WebP; the social cards are JPEG (GitHub's upload form takes PNG, JPG or
 // GIF). The plate and the cards are well under the 614 400-byte ceiling of scripts/check-dist.mjs,
 // whatever a card shows. A poster is any picture a project chooses, and a detailed one would be over it:
 // it is weighed, and made lighter until it holds (src/lib/poster-images.ts).
@@ -59,6 +64,8 @@
 //                                                 the product repository's sheet)
 //   src/pages/brand/shelf/[slug].webp.ts        ← the same `poster`, by the same code
 //                                                 (src/lib/brand-posters.ts)
+//   src/pages/brand/icons/[slug].webp.ts        ← each product's `icon`, read beside its sheet
+//                                                 (src/lib/product-icon.mjs)
 //   src/pages/brand/social/[slug].jpg.ts        ← each product's `poster`, `name`, `slogan`
 //                                                 (composition: src/lib/social-card.mjs)
 //   src/pages/brand/zurp-plate.webp.ts          ← src/assets/brand/zurp-softworks-sign.png

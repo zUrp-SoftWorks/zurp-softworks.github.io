@@ -1,6 +1,7 @@
 // The box of a product is one, wherever the site shows it: the home page, on the two levels of the products, has the image
-// and the alt text of the product's page — its poster, else the box the site draws —, and the thumbnail of
-// the organisation README (brand/shelf/<slug>.webp) is that poster, served for a product that has one.
+// and the alt text of the product's page — its poster, else the box the site draws —, and brand/shelf/<slug>.webp,
+// the thumbnail of the organisation README for a product without an icon (test/icon.test.mjs), is that poster,
+// served for every product that has one.
 // A field a sheet writes and the organisation does not have changes none of it. A dist/ where one of these is
 // wrong: test/check-dist.test.mjs. An alt text written in a language of its own: test/featured.test.mjs. Run
 // with `npm test`, after the build.
@@ -23,7 +24,7 @@ const shows = async (dist, urls, want) => {
   for (const url of urls) assert.ok(pictureDistance(want, await small(join(dist, url))) < 0.05, url);
 };
 
-test('1. the built site: on both levels of the home page, a product has the box of its page, its image and its alt text, in each language; the thumbnail is its poster, 600 px wide, and only a product with a poster has one', skip, async () => {
+test('1. the built site: on both levels of the home page, a product has the box of its page, its image and its alt text, in each language; brand/shelf/ serves its poster, 600 px wide, and only for a product with a poster, icon or not', skip, async () => {
   const [home, products] = [homePage(), await catalog()];
   for (const p of products) {
     const page = pageOf(p.slug);

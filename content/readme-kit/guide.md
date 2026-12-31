@@ -1,6 +1,6 @@
 ---
 Date: 2026-10-06
-Dernière révision: 2026-12-31
+Dernière révision: 2027-01-01
 Statut: actif — gabarit du mode d'emploi du kit (zUrp-SoftWorks/.github → readme-kit/README.md), en français
 Référencé par: zurp-o-matic/readme-kit.mjs
 Marqueurs: siteUrl (le site, sans `/` final : les adresses du site — l'avatar, la plaque et la signature du pied de page, le JSON de statut et les badges de licence, `<produit>` à la place du slug, les cartes d'aperçu — s'écrivent ici), orgUrl, orgSettingsUrl, orgReadmeRepo (le dépôt du README de l'org, `owner/nom`), sheetExample et readmeSkeleton (l'exemple de fiche et le squelette de README qu'un nouveau membre copie, par leur chemin dans ce dossier : « Démarrer un projet »), begin / end (kit.yml, header), footerBegin / footerEnd (kit.yml, footer) ; products (name, slug, repo, repoPath) ; espManifest, espWebToolsVersion, espChipFamilies (le nom exact du manifeste ESP, la version d'ESP Web Tools que charge le site, ses familles de puces : données au guide, qu'il n'emploie pas — le § 6 ne décrit aucun fichier de release à installer, la page n'en montrant aucun), siteRepo (le dépôt du site, `owner/nom`, à qui envoyer le signal) ; signal (le workflow de signal du kit, null quand le kit n'en écrit pas : workflow — son chemin dans un dépôt produit —, file — son nom dans ce dossier —, siteRepo, event, secret, watched — path, last : les chemins dont un push sur `main` envoie le signal, les `paths` du workflow, dans son ordre) ; check (le contrôle d'un membre en CI : file — le nom de l'étape dans ce dossier —, workflow — le workflow entier qu'un membre sans CI copie : workflow, son chemin dans un dépôt produit, file, son nom dans ce dossier, nodeVersion, la version de Node qu'il pose —, folders — path, last : les dossiers dont le build lit les workflows pour y chercher la ligne du contrôle —, ci — un de ces workflows, celui d'un projet dont la CI est sur Gitea : donné au guide, qu'il n'emploie pas —, source — l'adresse d'où sa ligne récupère le contrôle —, script et config — les noms du contrôle et de la configuration là-bas —, step — l'étape telle que le kit l'écrit) ; members (assets, sheet, manual : des chemins dans un dépôt produit) ; repoFiles (paths : path, last — les fichiers de la racine d'un dépôt que lit le moteur, ou null) ; manualTabs (le vocabulaire des onglets du manuel, `site.yml` `product.manual.tabs`, dans l'ordre de la page : id, title, holds, last pour le dernier) ; natures (les natures qu'une fiche peut déclarer dans `kinds`, résolues de la configuration, dans leur ordre : id ; custom — field, le champ qui porte le libellé, pour la nature `custom`, null pour toute autre — ; requires — ses exigences, dans l'ordre, chacune avec chaque forme en clé, null sauf la sienne : manual — le nom d'une page du manuel —, field — un champ de la fiche —, repoFile — un fichier de la racine du dépôt —, anyOf — requires, les exigences dont une suffit, de la même forme — ; manualFile — le chemin de la page qu'une `manual` nomme, `<lang>` dedans, sinon null — ; said — l'exigence en une phrase, en anglais : le guide ne s'en sert pas — ; last — ; last), releasedStatus (le statut publié, `readmeKit.releasedStatus` de `zurp-o-matic.yml` : une exigence de nature non remplie à ce statut est rangée à part au rapport du build, un avertissement du contrôle comme à tout autre statut — aucune ne le fait échouer ; null quand l'org n'en a pas), sections (id, title, titled, last) et statuses (id, last) : le vocabulaire de la fiche (une section ou un statut écrit hors de lui, la casse mise à part, est publié tel qu'écrit) — espManifest, espWebToolsVersion et espChipFamilies viennent du site (`readmeKitValues` de `src/lib/interpretation.mjs`) ; toutes les autres, natures, releasedStatus, signal.watched, sheetExample et readmeSkeleton compris, viennent de la vue du moteur. Les chemins qui déclenchent le signal sont dits depuis `signal.watched`, jamais écrits à la main (§ 5). Les natures et leurs exigences sont dites depuis `natures`, jamais écrites à la main (§ 5) ; une exigence `anyOf` dans un `anyOf` est dite jusqu'à ce niveau, pas au-delà. Le § 6 change de délimiteurs (`<% %>`) le temps d'un extrait de workflow, dont les `${{ … }}` ne sont pas des marqueurs ; l'étape du contrôle (`check.step`, § 5) est posée en colonne 0, Mustache ne réindentant pas une valeur de plusieurs lignes
@@ -9,7 +9,7 @@ Marqueurs: siteUrl (le site, sans `/` final : les adresses du site — l'avatar,
 # Kit README — mode d'emploi
 
 **Date** : 2026-10-03
-**Dernière révision** : 2026-12-31
+**Dernière révision** : 2027-01-01
 **Statut** : généré par `zurp-o-matic/readme-kit.mjs` (dépôt du site) à chaque déploiement — ne pas éditer à la main
 **Référencé par** : `.github/workflows/deploy.yml` du site (job `org-readme`), `readme-kit/README.md` du site
 
@@ -52,7 +52,7 @@ Un nouveau projet de l'organisation commence par ce dossier. Chaque fichier ci-d
    ligne du README de l'organisation montrent ce que la fiche écrit, et rien à la place du reste.
    Le site ne lit jamais le fichier `.example`. Pose ensuite l'affiche que la fiche nomme, si elle en nomme une
    (§ 2, « L'affiche, facultative »), de même l'image de son README (§ 2, « L'image du README,
-   facultative »), et déclare les natures du projet (§ 5, « Les natures du projet »).
+   facultative ») et son icône (§ 2, « L'icône, facultative »), et déclare les natures du projet (§ 5, « Les natures du projet »).
 2. **Son README.** [`{{{readmeSkeleton}}}`]({{{readmeSkeleton}}}) (ce dossier) est le **squelette de
    README** : un README presque vide, en anglais, dont les commentaires disent où coller le bloc
    d'en-tête du produit et le bloc de pied de page (§ 2). Copie-le en `README.md` à la racine du
@@ -136,8 +136,9 @@ jeton : expiré, pas encore approuvé par l'organisation, ou branche protégée 
 site, lui, est déjà déployé à ce moment-là.
 
 **Où mènent les liens.** Dans la liste des projets, la miniature et le nom mènent tous deux à la page
-du produit sur le site (`{{{siteUrl}}}/<produit>/`). La miniature est l'affiche du produit (§ 2) ; un
-produit sans affiche n'en a pas. Le petit badge **GitHub** placé en fin de ligne (après
+du produit sur le site (`{{{siteUrl}}}/<produit>/`). La miniature est l'icône du produit quand sa
+fiche en nomme une (`icon:`, § 2, « L'icône, facultative »), sinon son affiche (§ 2) ; un produit sans
+icône ni affiche n'en a pas. Le petit badge **GitHub** placé en fin de ligne (après
 l'accroche, quand le produit en a une), et lui seul, mène au dépôt du produit. Dans une section, le produit dont la release
 est la plus récente vient en tête ; les produits sans release suivent, par ordre alphabétique.
 
@@ -209,8 +210,8 @@ Dans les deux cas, le produit est publié, et le contrôle en CI passe, avec un 
 
 **L'image du README, facultative.** La fiche peut nommer une autre image pour l'en-tête du README
 (`readmeImage:` de `9_Assets/zurp.yml`), une capture de l'interface du logiciel par exemple :
-l'en-tête la montre **à la place de l'affiche**, plus large. Elle n'est que là : le site, la carte
-d'aperçu et le README de l'organisation gardent l'affiche.
+l'en-tête la montre **à la place de l'affiche**, plus large. Elle n'est que là : le site et la carte
+d'aperçu gardent l'affiche, et le README de l'organisation montre l'icône du produit, ou son affiche.
 
 ```yaml
 poster: gizmo.webp                  # la boîte : le site, la carte d'aperçu
@@ -224,6 +225,34 @@ hors de `9_Assets/`, d'un format refusé ou illisible, le produit est publié qu
 revient à l'affiche**, ou à aucune image si le produit n'a pas d'affiche, et le rapport du build du
 site et le contrôle en CI le signalent, en avertissement. Ajouter, changer ou retirer ce champ demande
 de **recoller l'en-tête** (« Quand recoller l'en-tête », plus haut).
+
+**L'icône, facultative.** La fiche peut nommer une icône (`icon:` de `9_Assets/zurp.yml`) : la liste des
+projets du README de l'organisation la montre **à la place de l'affiche**, large de 100 px, avec le même
+lien vers la page du produit. Une boîte détaillée se lit mal à cette taille ; une icône est faite pour elle.
+Elle n'est que là : l'accueil, la page du produit, la carte d'aperçu et l'en-tête du README du produit ne
+la montrent pas.
+
+```yaml
+poster: gizmo.webp     # la boîte : le site, la carte d'aperçu
+icon: gizmo-icon.webp  # la liste des projets du README de l'organisation, à la place de l'affiche
+```
+
+Ses règles sont celles de l'affiche : un fichier de `9_Assets/`, nommé par son chemin dans ce dossier
+(ni `/` en tête, ni `..`), PNG, JPEG, WebP ou AVIF, dont les octets sont bien une image. Elle s'écrit
+**une seule fois, jamais par langue**. Elle est montrée entière, dans ses proportions, son fond
+transparent gardé : une image carrée, d'au moins 300 px de côté, convient le mieux. Un produit sans
+affiche peut avoir une icône.
+
+Sans ce champ, la liste montre l'affiche, et rien n'est signalé. Quand l'icône est absente du dépôt, hors
+de `9_Assets/`, d'un format refusé, illisible ou écrite par langue, le produit est publié quand même :
+**la liste revient à l'affiche**, ou à aucune image si le produit n'a pas d'affiche, et le rapport du
+build du site le signale, avec le produit, le champ et la cause. **Le contrôle en CI du dépôt, lui, ne le
+voit pas** : il ne lit pas l'icône, et passe sans un mot même si son fichier est absent. Après avoir
+ajouté ou changé l'icône, regarde le rapport du build (résumé du job `build` du déploiement du site,
+onglet **Actions**), ou la liste elle-même.
+
+Ajouter, changer ou retirer ce champ **ne demande pas de recoller l'en-tête** du README : il ne porte pas
+l'icône.
 
 **Un bloc collé avant cette version** est à **recoller une fois**, marqueurs compris, dans deux cas :
 
@@ -400,7 +429,7 @@ fichier de plus de 100 Mo.
 | `6_Driver/` | drivers (INDI, ASCOM…) | Les drivers. |
 | `7_Docs/` | documentation du projet : protocole, notes de conception | La documentation du projet ; le README racine reste la porte d'entrée. |
 | `8_References/` | documents de référence externes (normes, projets amont) | Ce que le projet consulte, pas ce qu'il produit. |
-| `9_Assets/` | images des README et de la doc ; vitrine du site (`zurp.yml` et, s'il en a, l'affiche et l'image du README : § 2) ; manuel du produit, publié par le site (`manual/`, § 7) | Les ressources pour l'extérieur, et la vitrine lue par le site. |
+| `9_Assets/` | images des README et de la doc ; vitrine du site (`zurp.yml` et, s'il en a, l'affiche, l'image du README et l'icône : § 2) ; manuel du produit, publié par le site (`manual/`, § 7) | Les ressources pour l'extérieur, et la vitrine lue par le site. |
 
 Hors de cette arborescence, chaque dépôt produit porte ce que donne ce kit pour ses workflows, posé
 une fois et jamais retouché : {{#signal}}le workflow de signal, `{{{workflow}}}` (plus bas, « Le
@@ -606,7 +635,8 @@ Chaque champ de la fiche propre à l'organisation — `tagline`, `slogan`, `cate
 `basedOn`, `posterAlt`, et les trois données ci-dessus — s'écrit une fois, ou **une fois par
 langue** : sous le champ, une ligne par langue, son étiquette de langue (`en`, `fr`, `pt-BR`…) puis
 sa valeur. Les champs du moteur (`name`, `section`, `status`, `poster`,
-`readmeImage`…) s'écrivent une fois.
+`readmeImage`…) s'écrivent une fois. **`icon` est l'exception** : propre à l'organisation, elle s'écrit
+une seule fois elle aussi ; écrite par langue, elle n'est pas montrée (§ 2, « L'icône, facultative »).
 
 ```yaml
 tagline:
@@ -674,7 +704,8 @@ attend le déploiement suivant du site.
 
 Le contrôle d'un membre dit, dans la CI du dépôt produit, ce que le build du site fera de lui : sa
 fiche, son affiche, l'image de son README, son manuel, les natures qu'il déclare et leurs exigences (plus haut, « Les
-natures du projet »), et ses écarts au kit (plus bas, « Ce que le build compare au kit »). Lui-même n'est pas copié dans le dépôt : chaque déploiement du site le publie dans
+natures du projet »), et ses écarts au kit (plus bas, « Ce que le build compare au kit »). Une chose lui échappe : l'icône que
+nomme la fiche, qu'il ne lit pas (§ 2, « L'icône, facultative »). Lui-même n'est pas copié dans le dépôt : chaque déploiement du site le publie dans
 [`check/`](check/) (ce dossier), avec la configuration de l'organisation qu'il lit, et la CI les
 récupère à chaque exécution.
 

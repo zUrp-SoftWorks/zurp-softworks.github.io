@@ -1,7 +1,7 @@
 # Simulateur du catalogue
 
 **Date** : 2026-10-06
-**Dernière révision** : 2026-12-27
+**Dernière révision** : 2027-01-01
 **Statut** : actif — source `ZURP_CATALOG=simulator` du build (tests, CI Gitea)
 **Référencé par** : `zurp-o-matic/catalog/source.mjs`, `zurp-o-matic/catalog/loader.mjs`, `zurp-o-matic.yml` (`files.simulator`), `CLAUDE.md` (`## Test`)
 
@@ -16,11 +16,13 @@ licenses/<nom>.json      sa licence, comme l'API GitHub la donne dans la liste d
 ```
 
 **Starminator** (`repos/starminator/`) est le produit de la première mise en ligne, tel qu'il y sera :
-une fiche courte (nom, accroche, catégorie, statut `wip`) et sa boîte, celle que
+une fiche courte (nom, accroche, catégorie, statut `wip`), son icône et sa boîte, celle que
 l'humain a donnée, en hauteur (1200 × 1310), sur fond transparent, avec une marge transparente autour
 d'elle (32 px en bas : posée par le bord du fichier, elle flotterait au-dessus de la tablette,
 `src/lib/box-foot.mjs`), sans release, sans licence, sans manuel, sans mesures. Il est le seul produit du
-simulateur dont l'affiche n'est ni carrée ni opaque.
+simulateur dont l'affiche n'est ni carrée ni opaque, et le seul qui a une icône (`icon:`,
+`icone-starminator.webp`, celle de l'humain, 1200 × 1200, sur fond transparent) : elle n'est que sur sa ligne
+du README de l'organisation (`src/lib/product-icon.mjs`).
 `test/single.test.mjs` construit le site avec lui seul.
 
 **Berserker n'a pas d'affiche** : sa fiche nomme `poster: berserker.webp`, absent du dépôt. Le build le publie sans affiche (un avis

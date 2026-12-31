@@ -4,7 +4,9 @@
 //   1. an image of dist/ is over 600 KB;
 //   2. dist/ has not exactly the home page and one page per product of the built catalog;
 //   3. a stable address is missing — the ones the READMEs link (src/lib/brand-images.ts), the icons, the
-//      cards at their size —, or a product without a poster has a poster's, or a thumbnail's;
+//      cards at their size —, or a product without a poster has a poster's (brand/posters/, brand/shelf/), or
+//      one without an icon an icon's; or an icon, which the organisation README shows in place of the poster,
+//      is not that of the repository, whole (scripts/lib/check-icons.mjs);
 //   4. what a product installs is not served as the catalog says (the engine's install tool);
 //   5. a manual is not served as the catalog says (scripts/lib/check-manual.mjs);
 //   6. a page does not say what the catalog and content/ say, in each language it holds: its frame,
@@ -52,6 +54,7 @@ import { SITE_LANG, inLanguage, siteLangOf } from '../src/lib/languages.mjs';
 import { licenseBadgePath } from '../src/lib/license-badge.mjs';
 import { siteListing } from '../src/lib/listing.mjs';
 import { manualImages, manualTabs } from '../src/lib/manual.mjs';
+import { iconPath } from '../src/lib/product-icon.mjs';
 import { provisionalBoxPath } from '../src/lib/provisional-box.mjs';
 import { pageOptionsIn } from '../src/lib/sheet-page.mjs';
 import { featuredOf, shelvesOf } from '../src/lib/shelves.mjs';
@@ -61,6 +64,7 @@ import { ENGINE_SLUG, buildDate, builtCommit, shortRev } from '../zurp-o-matic/b
 import { loadBuiltCatalog } from '../zurp-o-matic/catalog/built.mjs';
 import { artifactFile } from '../zurp-o-matic/catalog/loader.mjs';
 import { readConfig } from '../zurp-o-matic/config.mjs';
+import { iconsProblems, strayIcons } from './lib/check-icons.mjs';
 import { installArtifactProblems, installDistProblems } from './lib/check-install.mjs';
 import { langPageProblems, noScriptProblems, problemsInEachLanguage } from './lib/check-languages.mjs';
 import { manualDirProblems, manualOriginalProblems, manualPageProblems, unpublishedProblems } from './lib/check-manual.mjs';
@@ -97,7 +101,7 @@ const FIXED = {
   'icon-192.png': [192, 192],
   'apple-touch-icon.png': [180, 180],
 };
-/** Where the poster of a product is served: for the READMEs, and for the list of products of the organisation's. */
+/** Where the poster of a product is served: for the READMEs, and for the list of products of the organisation's, which shows it when the product has no icon. */
 const POSTER_FOLDERS = ['brand/posters', 'brand/shelf'];
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -151,6 +155,7 @@ const stable = Object.entries({
       [statusBadgePath(p.slug), null],
       ...LICENSE_KINDS.map((kind) => [licenseBadgePath(p.slug, kind), null]),
       ...(p.posterPath === null ? [[provisionalBoxPath(p.slug), null]] : POSTER_FOLDERS.map((folder) => [`${folder}/${p.slug}.webp`, null])),
+      ...(p.icon === undefined ? [] : [[iconPath(p.slug), null]]),
     ]),
   ),
 });
@@ -161,7 +166,9 @@ for (const [path, size] of stable.filter(([path, size]) => size && served(path))
 }
 const bare = products.filter((p) => p.posterPath === null);
 check('poster-stray', bare.flatMap((p) => POSTER_FOLDERS.map((folder) => [p, `${folder}/${p.slug}.webp`])).filter(([, path]) => served(path)).map(([p, path]) => `dist/${path} is served: ${p.slug} has no poster`));
-console.log(`Stable addresses: ${stable.length}`);
+check('icon-stray', strayIcons(files.map((f) => f.rel), products));
+check('icon-pictures', await iconsProblems(products, dist, root));
+console.log(`Stable addresses: ${stable.length}; icons: ${products.filter((p) => p.icon !== undefined).map((p) => p.slug).join(', ') || 'none'}`);
 
 // --- 4. What the products install ----------------------------------------------------------------
 check('install-config', installArtifactProblems(readConfig(root).artifacts).map((p) => `zurp-o-matic.yml: ${p}`));

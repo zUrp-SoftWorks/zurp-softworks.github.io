@@ -644,8 +644,13 @@ test('7. the README kit is generated from the built catalog: one header per prod
   // The org README lives in another repository: its posters keep their absolute URLs (ticket #83) —
   // none for a product without a poster, whose URL the site does not serve.
   assert.deepEqual(products.filter((p) => p.posterPath === null).map((p) => p.slug), ['berserker'], 'Berserker, without a poster in the built catalog');
-  // The thumbnail is the image the home page shows: its own address, served for a product with a poster.
-  for (const p of products) assert.equal(org.includes(`/brand/shelf/${p.slug}.webp`), p.posterPath !== null, `${p.slug}: thumbnail in the organisation README, only with a poster`);
+  // The thumbnail is the icon of a product that has one, Starminator's here, else the image the home page shows: each its own
+  // address, the second served for a product with a poster.
+  assert.deepEqual(products.filter((p) => p.icon !== undefined).map((p) => p.slug), ['starminator'], 'Starminator, with an icon in the built catalog');
+  for (const p of products) {
+    assert.equal(org.includes(`/brand/icons/${p.slug}.webp`), p.icon !== undefined, `${p.slug}: its icon in the organisation README, only when it has one`);
+    assert.equal(org.includes(`/brand/shelf/${p.slug}.webp`), p.icon === undefined && p.posterPath !== null, `${p.slug}: its poster in the organisation README, only without an icon`);
+  }
   assert.ok(!org.includes('/brand/posters/'), 'no other');
 });
 

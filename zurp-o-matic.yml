@@ -89,6 +89,9 @@ sheetFields:
   description: { type: list, items: { type: text }, optional: true }
   basedOn: { type: text, optional: true }
   posterAlt: { type: text, optional: true }
+  # The image the list of products of the organisation README shows in place of the poster, and nothing else
+  # does: read and judged by the site (src/lib/product-icon.mjs), to the rules of the poster.
+  icon: { type: text, means: 'the image the organisation README shows in its list of projects in place of the poster, by its path in `9_Assets/`, a file of one of the formats of the poster — written once, never by language', optional: true }
   # The page no longer shows it; every sheet of the organisation still writes it.
   accent: { type: text, pattern: '^#[0-9a-fA-F]{6}$', means: 'a #rrggbb colour', optional: true }
   measurements: { type: opaque, optional: true }
