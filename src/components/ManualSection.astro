@@ -1,0 +1,157 @@
+---
+// A block of a product's manual: one tab of the vocabulary the product writes, its file rendered by
+// src/lib/manual.mjs (manualHtml: no HTML of the manual interpreted, its headings under the block's
+// <h2>, its links and images rewritten), marked with its language. A tab written in one language other
+// than English has the line that says so; one written in two languages or more holds them all, in a
+// group of the engine's mechanism, the reader seeing one. Nothing of it is hidden otherwise.
+// Its model is src/lib/sheet-page.mjs (`manual`); scripts/lib/check-manual.mjs reads the `data-*`.
+//
+// The text is set as HTML: its elements carry no scope attribute, hence the :global() below, each under
+// `.manual-text`. Nothing of it widens the page: a long word breaks, a block of code and a table each
+// scroll across in their own frame (scripts/lib/check-reflow.mjs), which the keyboard reaches
+// (src/lib/manual.mjs, frameAttributes). Its sizes are in rem: they follow the size the reader chooses.
+import Block from './Block.astro';
+import Lang from './Lang.astro';
+import LangBox from './LangBox.astro';
+
+interface Props {
+  section: { id: string; kicker: unknown; title: unknown; langs: string[]; fallback: unknown };
+  /** The file of the manual the block shows without JavaScript, rendered. */
+  html: string;
+  /** A tab written in two languages or more: the group, and each file rendered with its attributes. */
+  versions?: { group: Record<string, string>; versions: Array<{ lang: string; attrs: Record<string, string>; html: string }> } | null;
+}
+
+const { section, html, versions = null } = Astro.props;
+const texts = versions ? versions.versions : [{ lang: section.langs[0], attrs: null, html }];
+---
+
+<Block id={section.id} title={section.title} kicker={section.kicker} data-manual-block={section.id}>
+  {section.fallback && <p class="manual-fallback" data-manual-fallback={section.langs[0]}><Lang value={section.fallback} /></p>}
+  <LangBox attrs={versions?.group ?? null}>{texts.map((v) => (<LangBox attrs={v.attrs}><div class="manual-text" lang={v.lang} data-manual-text set:html={v.html} /></LangBox>))}</LangBox>
+</Block>
+
+<style>
+  /* The line of a page written in one other language only. */
+  .manual-fallback {
+    padding-left: 10px;
+    border-left: 3px solid var(--orange);
+    color: var(--quiet);
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+  }
+
+  /* One column, never wider than the card: its parts 14 px apart. */
+  .manual-text {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+    min-width: 0;
+    max-width: 76ch;
+    font-size: 1rem;
+    line-height: 1.6;
+    color: var(--text);
+    overflow-wrap: anywhere;
+  }
+
+  .manual-text :global(h3),
+  .manual-text :global(h4),
+  .manual-text :global(h5),
+  .manual-text :global(h6) {
+    margin-top: 10px;
+    font-family: var(--font-text);
+    font-style: normal;
+    font-weight: 700;
+    line-height: 1.25;
+  }
+
+  .manual-text :global(h3) {
+    font-size: 1.25rem;
+  }
+
+  .manual-text :global(h4) {
+    font-size: 1.0625rem;
+  }
+
+  .manual-text :global(h5),
+  .manual-text :global(h6) {
+    font-size: 0.9375rem;
+  }
+
+  .manual-text :global(strong) {
+    font-weight: 600;
+  }
+
+  .manual-text :global(ul),
+  .manual-text :global(ol) {
+    padding-left: 1.5em;
+  }
+
+  .manual-text :global(li + li) {
+    margin-top: 4px;
+  }
+
+  .manual-text :global(blockquote) {
+    padding-left: 12px;
+    border-left: 3px solid var(--paper-rule);
+    color: var(--quiet);
+  }
+
+  .manual-text :global(hr) {
+    border: 0;
+    border-top: 1.5px solid var(--paper-rule);
+  }
+
+  .manual-text :global(img) {
+    display: block;
+    border: 1.5px solid var(--paper-rule);
+  }
+
+  /* Inline code: mono on a tint of the paper; a long one breaks, as the text around it. */
+  .manual-text :global(code) {
+    padding: 0 0.25em;
+    background-color: var(--paper-shade);
+    font-family: var(--font-mono);
+    font-size: 0.92em;
+  }
+
+  /* A block of code: its lines as written, scrolling across in its own frame. */
+  .manual-text :global(pre) {
+    overflow-x: auto;
+    padding: 12px 14px;
+    border: 1.5px solid var(--paper-rule);
+    background-color: var(--paper-shade);
+    font-size: 0.875rem;
+    line-height: 1.45;
+  }
+
+  .manual-text :global(pre code) {
+    padding: 0;
+    background-color: transparent;
+    font-size: inherit;
+  }
+
+  /* A table: its frame scrolls across; its head on a tint. */
+  .manual-text :global(.manual-frame) {
+    overflow-x: auto;
+  }
+
+  .manual-text :global(.manual-table) {
+    border-collapse: collapse;
+    overflow-wrap: normal;
+  }
+
+  .manual-text :global(.manual-cell) {
+    padding: 6px 10px;
+    border: 1px solid var(--paper-rule);
+    text-align: left;
+    vertical-align: top;
+  }
+
+  .manual-text :global(th.manual-cell) {
+    background-color: var(--paper-shade);
+    font-weight: 600;
+  }
+</style>

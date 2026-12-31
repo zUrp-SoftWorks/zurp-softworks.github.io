@@ -1,0 +1,52 @@
+---
+// The script of the home page's bar (src/components/SiteHeader.astro), which the home page alone loads:
+// it brings the bar in as the page scrolls (src/lib/header-fade.mjs). Without it the bar never shows.
+//
+// THE FOCUS. Turning inert while it holds the focus, the bar would drop it on <body>. It is handed first
+// to its like in the full header: a language to the same language, the small sign to the large one, a link
+// to the same page. The next stop is then the languages.
+---
+
+<script>
+  import { BAR_SHOWN, INERT_BELOW, SHOWN_CLASS, fadeProgress } from '../lib/header-fade.mjs';
+
+  const full = document.querySelector<HTMLElement>('[data-fascia="full"]');
+  const bar = document.querySelector<HTMLElement>('[data-fascia="bar"]');
+  if (full && bar) {
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+    const handFocusBack = () => {
+      const held = document.activeElement;
+      if (!held || !bar.contains(held)) return;
+      const lang = held.getAttribute('data-lang-choice');
+      full.querySelector<HTMLElement>(lang ? `[data-lang-choice="${lang}"]` : 'h1 a')?.focus({ preventScroll: true });
+    };
+
+    let last = -1;
+    const paint = () => {
+      const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+      const shown = fadeProgress(window.scrollY, full.offsetHeight, bar.offsetHeight, reduced.matches, maxScroll);
+      if (shown === last) return;
+      last = shown;
+      const inert = shown < INERT_BELOW;
+      if (inert) handFocusBack();
+      for (const el of [full, bar]) el.style.setProperty(BAR_SHOWN, String(shown));
+      bar.classList.toggle(SHOWN_CLASS, shown > 0);
+      bar.toggleAttribute('inert', inert);
+    };
+
+    let queued = false;
+    const schedule = () => {
+      if (queued) return;
+      queued = true;
+      requestAnimationFrame(() => {
+        queued = false;
+        paint();
+      });
+    };
+    window.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('resize', schedule, { passive: true });
+    reduced.addEventListener('change', schedule);
+    paint();
+  }
+</script>

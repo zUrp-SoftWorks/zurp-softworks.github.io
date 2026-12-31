@@ -1,0 +1,429 @@
+/* The shelving of the shop: one piece of furniture, on the home page and on a product's page. From the
+   back to the reader: a perforated panel set back between two cheeks (.depth), the shelf the boxes stand
+   on, its edge that carries the labels (.under), and, standing out of the unit, the canopies that name
+   the levels (.canopy). The home page adds the uprights (src/pages/index.astro) and, at the foot, a low
+   shelf without a canopy nor a label, a decoration (src/components/LowShelf.astro). A product's page has
+   one shelf alone, set in its wall: it adds a frame around the opening, and has the wall, not the dark of
+   the unit, under the edge (src/pages/[slug]/index.astro).
+
+   A SHELF (.shelf) is a list of places (.slot), `--places` to a row: a box (.place) over its label
+   (.holder), the boxes of a row and its labels sharing their heights (subgrid). Every place holds the
+   furniture of a whole row (src/components/ShelfBack.astro, ShelfEdge.astro) and the first of each row
+   alone shows it, across the row: however many places a row has, it has its panel, its shelf, its edge.
+
+   THE ORDER OF THE LAYERS, from the top: the shadows, the holes, the light, the wear, the paint. The wear
+   is under the holes and the shadows: the holes stay sharp.
+   THE TEXTS. On a canopy, a plate or a label, each on an opaque face with a calm matter; the chipped
+   edges, the pegs and the lip are around the face, in elements of their own (shop.css, GROUNDS).
+   --cheek, --deck: the width of a side and the depth of a shelf, as the eye sees them; they change, with
+   the canopies, where the whole home page does, at 720 px (src/components/SiteHeader.astro).
+   --rack, --rack-side, --post: the unit of the home page, its widest, the room on each side of it, the width
+   of an upright; --band: the frame of the shelf of a product's page; --label-side: the room on each side of
+   a label. The label of the foot is placed from them, under the first label of the page
+   (src/components/SiteFooter.astro): changed here, both move.
+   --matter: the size of an image of the matter that runs along a whole piece: as wide as it, and never less
+   than the grain it is drawn for.
+   --hole: from a hole of the panel to the next; --holes-from: the edge of the panel they are counted
+   from (0%: the left one, 100%: the right one), which what hangs in them is placed from.
+   --standing: the shadow of what stands on a shelf, given to its `filter`, which follows its shape: never
+   in front of it. Its lower edge touches the shelf: a shadow there would lift it off the metal. So, under
+   that edge, a line of contact, one pixel, hardly blurred; and behind it, a soft shadow to the right and
+   to the back of the shelf, that is up the image, by more than its blur, which would bring it back in
+   front. What is stuck or hung has a shadow of its own. */
+
+:root {
+  --cheek: 12px;
+  --deck: 44px;
+  --matter: max(100%, 700px) 100%;
+  --hole: 28px;
+  --holes-from: 0%;
+  --rack: 1160px;
+  --rack-side: 10px;
+  --post: 8px;
+  --band: 12px;
+  --label-side: 12px;
+
+  --shadow: color-mix(in srgb, var(--void) 85%, transparent);
+  --shadow-half: color-mix(in srgb, var(--void) 50%, transparent);
+  --shadow-faint: color-mix(in srgb, var(--void) 28%, transparent);
+  --shadow-cast: color-mix(in srgb, var(--void) 60%, transparent); /* what a piece casts right under it: a canopy, the sticker, the edge of the niche */
+  --shadow-side: color-mix(in srgb, var(--void) 78%, transparent); /* the panel, against its two cheeks */
+  --standing: drop-shadow(0 1px 0.6px color-mix(in srgb, var(--void) 88%, transparent)) drop-shadow(12px -9px 8px color-mix(in srgb, var(--void) 72%, transparent));
+  --glint: color-mix(in srgb, var(--ivory) 45%, transparent); /* a lit lower edge of a hole */
+  --lit: color-mix(in srgb, var(--ivory) 13%, transparent); /* the tubes of the ceiling, on the panel */
+  --sheet: color-mix(in srgb, var(--smoked) 60%, var(--charcoal)); /* the painted sheet */
+  --sheet-dark: color-mix(in srgb, var(--smoked) 15%, var(--charcoal));
+  --metal-dim: color-mix(in srgb, var(--ivory) 7%, var(--smoked)); /* the metal out of the light: a cheek, the foot of an edge */
+  --metal-fold: color-mix(in srgb, var(--ivory) 38%, var(--smoked)); /* the front of a shelf, the fold of its edge */
+  --metal-rim: color-mix(in srgb, var(--ivory) 45%, var(--smoked)); /* the ridge of a canopy, the side of the niche */
+}
+
+/* --- What the boxes stand in ------------------------------------------------------------------ */
+
+.depth {
+  position: relative;
+  overflow: hidden;
+  background-color: var(--void);
+}
+
+.depth > * {
+  position: absolute;
+}
+
+.depth-panel {
+  inset: 0 var(--cheek) var(--deck);
+  background:
+    linear-gradient(var(--shadow), color-mix(in srgb, var(--void) 35%, transparent) 70px, transparent 170px),
+    linear-gradient(transparent calc(100% - 120px), var(--shadow-faint) calc(100% - 34px), color-mix(in srgb, var(--void) 76%, transparent)),
+    linear-gradient(90deg, var(--shadow-side), var(--shadow-faint) 34px, transparent 110px, transparent calc(100% - 110px), var(--shadow-faint) calc(100% - 34px), var(--shadow-side)),
+    radial-gradient(circle, var(--void) 0 3.1px, transparent 3.8px) var(--holes-from) 0 / var(--hole) var(--hole),
+    radial-gradient(circle at 54% 58%, var(--glint) 0 3.3px, transparent 4.1px) var(--holes-from) 0 / var(--hole) var(--hole),
+    radial-gradient(ellipse 60% 62% at 50% 42%, var(--lit), transparent),
+    url('../assets/furniture/panel.webp') 0 0 / var(--matter),
+    var(--panel);
+}
+
+.depth-cheek {
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: var(--cheek);
+  background:
+    linear-gradient(var(--shadow), transparent 170px),
+    linear-gradient(90deg, transparent, var(--shadow)),
+    url('../assets/furniture/metal.webp'),
+    var(--metal-dim);
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--deck)), 0 100%);
+}
+
+.depth-cheek + .depth-cheek {
+  right: 0;
+  left: auto;
+  transform: scaleX(-1);
+}
+
+.depth-deck {
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: var(--deck);
+  background:
+    linear-gradient(var(--shadow), transparent 26px),
+    url('../assets/furniture/deck.webp') 0 0 / var(--matter),
+    linear-gradient(var(--sheet-dark), color-mix(in srgb, var(--ivory) 20%, var(--smoked)) 45%, var(--metal-fold));
+  clip-path: polygon(var(--cheek) 0, calc(100% - var(--cheek)) 0, 100% 100%, 0 100%);
+}
+
+/* The edge of the shelf, folded sheet, and the dark of the unit under it (a product's page has none). */
+.under {
+  background: linear-gradient(var(--void) 46px, color-mix(in srgb, var(--charcoal) 60%, black) 120px);
+}
+
+.under-edge {
+  display: block;
+  height: 46px;
+  background:
+    url('../assets/furniture/rail.webp') 0 0 / var(--matter),
+    linear-gradient(
+      color-mix(in srgb, var(--ivory) 70%, var(--smoked)) 0 2px,
+      var(--metal-lit) 2px 6px,
+      var(--sheet-dark) 6px 8px,
+      color-mix(in srgb, var(--ivory) 14%, var(--smoked)) 8px,
+      var(--smoked) 36px,
+      var(--abs) 37px 39px,
+      var(--metal-fold) 39px 41px,
+      var(--metal-dim) 41px
+    );
+  box-shadow: 0 18px 20px -4px var(--shadow);
+}
+
+/* --- The places ------------------------------------------------------------------------------- */
+
+.shelf {
+  --places: 1;
+  display: grid;
+  grid-template-columns: repeat(var(--places), minmax(0, 1fr));
+  padding: 0 var(--cheek);
+  list-style: none;
+}
+
+.slot {
+  display: grid;
+  grid-row: span 2;
+  grid-template-rows: subgrid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+}
+
+.place,
+.holder {
+  position: relative;
+  min-width: 0;
+}
+
+/* The boxes stand on the shelf, a little behind its edge. */
+.place {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  min-height: calc(var(--deck) + 90px);
+  padding: 52px 12px calc(var(--deck) * 0.26);
+}
+
+/* The label hangs from the edge of the shelf, in front of it. */
+.holder {
+  padding: 9px var(--label-side) 34px;
+}
+
+.place > .depth,
+.holder > .under {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(-1 * var(--cheek));
+  width: calc(var(--places) * 100% + 2 * var(--cheek));
+}
+
+/* A holder without a label: a free place. */
+.holder-empty {
+  position: relative;
+  display: block;
+  height: 27px;
+  border: 1px solid color-mix(in srgb, var(--ivory) 28%, transparent);
+  border-radius: 2px;
+  background: linear-gradient(115deg, color-mix(in srgb, var(--ivory) 16%, transparent), transparent 40%, color-mix(in srgb, var(--ivory) 9%, transparent) 60%, transparent);
+}
+
+/* --- What carries a text ---------------------------------------------------------------------- */
+
+/* The canopy of a level: a folded sheet standing out of the unit, its lip painted. */
+.canopy {
+  position: relative;
+  z-index: 2;
+  padding: 6px 7px 0;
+  border-radius: 3px;
+  background:
+    url('../assets/furniture/canopy.webp') 0 0 / var(--matter),
+    linear-gradient(var(--metal-rim) 0 2px, color-mix(in srgb, var(--ivory) 18%, var(--smoked)) 2px 5px, transparent 5px),
+    url('../assets/furniture/metal.webp'),
+    var(--sheet);
+  box-shadow: 0 26px 30px -4px var(--shadow), 0 6px 8px var(--shadow-cast);
+}
+
+.canopy-face {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 24px;
+  padding: 10px 12px 14px;
+  background: url('../assets/furniture/metal.webp') -7px -6px var(--sheet);
+}
+
+.canopy-face > * {
+  min-width: 0;
+}
+
+/* A lip, folded and painted (--paint): a canopy's, and the bar's of the header (src/components/SiteHeader.astro),
+   less high. Lit down to --lit-to, flat from --flat-from to --flat-to, in the shade at --shade-at. */
+.lip {
+  display: block;
+  background:
+    url('../assets/furniture/lip.webp') 0 0 / var(--matter),
+    linear-gradient(color-mix(in srgb, var(--paint) 62%, white) 0 var(--lit-to), color-mix(in srgb, var(--paint) 95%, black) var(--flat-from) var(--flat-to), color-mix(in srgb, var(--paint) 62%, black) var(--shade-at));
+}
+
+.canopy-lip {
+  --lit-to: 2px;
+  --flat-from: 3px;
+  --flat-to: 8px;
+  --shade-at: 12px;
+  height: 13px;
+  margin: 0 -7px;
+  border-radius: 0 0 3px 3px;
+}
+
+/* The letters of a canopy, cut out and painted: their thickness, then their shadow. */
+.canopy .headline {
+  color: var(--paint);
+  text-shadow:
+    1px 1px 0 color-mix(in srgb, var(--paint) 72%, black),
+    2px 2px 0 color-mix(in srgb, var(--paint) 56%, black),
+    3px 3px 0 color-mix(in srgb, var(--paint) 42%, black),
+    5px 7px 7px var(--shadow);
+}
+
+.canopy-yellow {
+  --paint: var(--yellow);
+}
+
+.canopy-ivory {
+  --paint: var(--ivory);
+}
+
+/* What is new: a higher canopy, a larger title, and beside it what the page sticks on the sheet. */
+.canopy-yellow .canopy-face {
+  flex-wrap: nowrap;
+  gap: 12px;
+}
+
+/* Not worn at the same spots. */
+.canopy-ivory .canopy-lip {
+  transform: scaleX(-1);
+}
+
+/* A plate hung on the panel by four plastic pegs pushed in its holes. Behind its face, its back
+   (src/components/PlateBack.astro), laid in cells as large as the step of the holes, a peg in the middle
+   of each corner's: the sheet is as high as the whole cells the text needs, so that a plate whose first
+   pegs are in holes has the last ones in holes too, however long its text. --rim: the sheet around the
+   cells. The room under the face is a cell more than it shows: what the sheet may be cut by.
+   A link of the face may be stretched over the whole plate (src/pages/index.astro): the plate is the
+   nearest element placed around it — the face is raised as an item of its grid, without a position —,
+   and the pegs are over the link. So is what the sheet leaves of the plate under it, less than a cell,
+   where one sees the panel (.plate-past): the link ends where the sheet does. */
+.plate {
+  --rim: 4px;
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+  padding: 30px 28px calc(var(--hole) + 12px);
+}
+
+.plate-back {
+  position: absolute;
+  top: var(--rim);
+  right: var(--rim);
+  left: var(--rim);
+  display: grid;
+  grid-template-rows: repeat(auto-fill, var(--hole));
+  grid-template-columns: var(--hole) minmax(0, 1fr) var(--hole);
+  height: calc(100% - 2 * var(--rim));
+}
+
+.plate-sheet {
+  grid-area: 1 / 1 / -1 / -1;
+  margin: calc(-1 * var(--rim));
+  border-radius: 4px;
+  background:
+    url('../assets/furniture/plate.webp') 0 0 / 100% 100%,
+    url('../assets/furniture/metal.webp'),
+    var(--sheet-dark);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--ivory) 35%, transparent), 0 3px 2px var(--shadow-half), 0 12px 18px var(--shadow);
+}
+
+/* From the last line of the cells to the foot of the plate, the rim of the sheet left out. */
+.plate-past {
+  position: absolute;
+  z-index: 2;
+  inset: var(--rim) calc(-1 * var(--rim)) calc(-1 * var(--rim));
+  grid-row: -1 / auto;
+}
+
+.peg {
+  --plastic: var(--orange);
+  z-index: 2;
+  grid-area: 1 / 1;
+  place-self: center;
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 36% 30%, color-mix(in srgb, var(--plastic) 45%, var(--ivory)) 0 1.6px, transparent 3.4px),
+    radial-gradient(circle, color-mix(in srgb, var(--plastic) 82%, black) 0 3.2px, var(--plastic) 4.2px 6px, color-mix(in srgb, var(--plastic) 58%, black) 8.5px);
+  box-shadow: 0 1px 1px var(--shadow), 2px 4px 5px var(--shadow);
+}
+
+.peg-yellow {
+  --plastic: var(--yellow);
+}
+
+.peg-red {
+  --plastic: var(--red);
+}
+
+.peg-right {
+  grid-column: 3;
+}
+
+.peg-low {
+  grid-row: -2;
+}
+
+.plate-face {
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  background: url('../assets/furniture/metal.webp') -28px -30px var(--sheet-dark);
+}
+
+/* A label printed on ivory paper, in its transparent holder (--holder): a product's, « More software »,
+   and the shop's own, wide, in the foot of every page (src/components/SiteFooter.astro). */
+.label {
+  --holder: color-mix(in srgb, var(--ivory) 20%, transparent);
+  position: relative;
+  padding: 12px 14px;
+  border-radius: 3px;
+  background: url('../assets/furniture/paper.webp') 0 0 / 100% 100% var(--ivory);
+  box-shadow:
+    0 0 0 4px var(--holder),
+    0 0 0 5px var(--shadow-half),
+    0 9px 12px 2px color-mix(in srgb, var(--void) 70%, transparent);
+}
+
+.label-name {
+  font-size: 1.75rem;
+  line-height: 1.05;
+  text-transform: uppercase;
+}
+
+/* Its data, two to a row, each under what it is. */
+.label-data {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px 14px;
+  margin-top: 8px;
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+  line-height: 1.35;
+}
+
+.label-field dt {
+  color: var(--quiet);
+  font-size: 0.75rem;
+}
+
+.label-field:not(.label-figure) dd {
+  font-weight: 600;
+}
+
+/* A figure, large and red: the price of a product, the stock of the shop. */
+.label-figure dd {
+  color: var(--red-ink);
+  font-size: 1.75rem;
+  line-height: 1;
+}
+
+@media (width >= 720px) {
+  :root {
+    --cheek: 34px;
+    --deck: 62px;
+    --rack-side: 32px;
+    --post: 18px;
+  }
+
+  .canopy-face {
+    padding: 10px 33px 14px;
+  }
+
+  .canopy-yellow .canopy-face {
+    min-height: 146px;
+    padding-block: 0;
+  }
+
+  .canopy-yellow .headline {
+    font-size: clamp(3rem, 6.6vw, 5.4rem);
+  }
+}

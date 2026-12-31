@@ -1,0 +1,158 @@
+# Simulateur du catalogue
+
+**Date** : 2026-10-06
+**Dernière révision** : 2026-12-27
+**Statut** : actif — source `ZURP_CATALOG=simulator` du build (tests, CI Gitea)
+**Référencé par** : `zurp-o-matic/catalog/source.mjs`, `zurp-o-matic/catalog/loader.mjs`, `zurp-o-matic.yml` (`files.simulator`), `CLAUDE.md` (`## Test`)
+
+Des dépôts produit imités, pour construire le site sans réseau ni jeton GitHub. Ils sont lus par le
+même code que les dépôts de l'organisation (le moteur, `zurp-o-matic/catalog/source.mjs`) : seul le « backend » change.
+
+```
+repos/<nom>/…            l'arbre du dépôt <nom> : 9_Assets/zurp.yml et son affiche, 9_Assets/manual/, LICENSE-HARDWARE
+releases/<nom>.json      ses releases, comme l'API GitHub les liste, SANS `assets` ; absent = aucune release
+releases/<nom>/<tag>/…   les fichiers attachés à sa release <tag> ; absent = aucun
+licenses/<nom>.json      sa licence, comme l'API GitHub la donne dans la liste des dépôts ; absent = aucune
+```
+
+**Starminator** (`repos/starminator/`) est le produit de la première mise en ligne, tel qu'il y sera :
+une fiche courte (nom, accroche, catégorie, statut `wip`) et sa boîte, celle que
+l'humain a donnée, en hauteur (1200 × 1310), sur fond transparent, avec une marge transparente autour
+d'elle (32 px en bas : posée par le bord du fichier, elle flotterait au-dessus de la tablette,
+`src/lib/box-foot.mjs`), sans release, sans licence, sans manuel, sans mesures. Il est le seul produit du
+simulateur dont l'affiche n'est ni carrée ni opaque.
+`test/single.test.mjs` construit le site avec lui seul.
+
+**Berserker n'a pas d'affiche** : sa fiche nomme `poster: berserker.webp`, absent du dépôt. Le build le publie sans affiche (un avis
+`poster-left-out` au rapport, un avertissement du contrôle d'un membre), et le site dessine à sa
+place, en rayon, sur sa page et sur sa carte d'aperçu, une boîte provisoire à son nom
+(`src/lib/provisional-box.mjs`) : c'est le produit sans affiche du simulateur.
+
+**Basilisk écrit son accroche, sa catégorie et ses trois données facultatives par langue**
+(moteur 7ec8e70) : `tagline:`, `category:`, `measurements:`, `fileStatus:` et
+`installCommand:`, puis `en:` et `fr:`. Le moteur les livre telles qu'écrites, l'interprétation du
+site juge chaque langue des trois données seule ; sa page porte les deux langues de l'accroche et de
+la catégorie, sa commande d'installation, ses mesures et l'état de son dossier une version par langue —
+les blocs et leurs ancres une seule fois —, et le lecteur en voit une (l'anglais sans JavaScript) ; le
+README de l'organisation écrit les deux langues de l'accroche. Son onglet Overview est lui aussi en
+deux langues (plus bas). C'est le seul produit du simulateur à tenir deux langues : les pages de
+tous les autres restent celles qu'elles étaient avant les langues.
+
+**Les fichiers attachés à une release** sont ceux de son dossier `releases/<nom>/<tag>/` : le
+simulateur les liste comme GitHub (`assets` de chaque release : `{ id, name, size,
+browser_download_url }`, la taille lue sur le disque, l'adresse construite comme GitHub la donne :
+`https://github.com/<org>/<dépôt>/releases/download/<tag>/<nom>`) et les sert tels quels. Un
+`assets` écrit dans `releases/<nom>.json` est refusé : le dossier est la seule vérité. C'est là
+qu'un produit attache ce qu'il publie (la page produit n'en montre aucun fichier ; leur norme sera
+écrite au § 6 de `content/readme-kit/guide.md` quand un produit en aura besoin).
+
+- **Basilisk** (ESP) : sa release `v0.1.0` porte un `manifest.json` d'ESP Web Tools valide pour deux
+  familles de puces (`ESP32-S3`, `ESP32-C3`, une image fusionnée chacune) et un banc web,
+  `basilisk_0.1.0_bench.html` ; sa release `v0.2.0`, plus récente, n'a qu'une image et pas de
+  manifeste (ses fichiers « en cours d'attache »), plus un banc au contenu différent,
+  `basilisk_0.2.0_bench.html`. Le build publie donc l'ESP et le banc de `v0.1.0` — un banc ne rend
+  pas une release installable, celui de `v0.2.0` n'est ni téléchargé ni publié —, et la version du
+  produit reste `v0.2.0`.
+- **Maelstrom** (STM32) : sa release `v0.1.0` porte un `.hex`.
+- **Cyclops** (Raspberry Pi) : sa release `v0.1.0` porte un `.img.xz`.
+
+**Les manuels** (norme : § 7 de `content/readme-kit/guide.md`) sont des manuels de
+démonstration, pas ceux des produits :
+
+- **Basilisk** (`repos/basilisk/9_Assets/manual/`) exerce toute la norme : `overview.en.md` (un
+  en-tête `---`, une image de plus de 600 Ko, `images/basilisk-on-the-bench.png`, que le site sert
+  réencodée sous le plafond ; un lien vers un autre onglet, un vers un fichier du dépôt, un lien
+  absolu, du HTML brut — une balise et un `<script>` — affiché en texte) et `overview.fr.md` :
+  l'onglet Overview en deux langues, toutes deux publiées, le lecteur en voit une ; pas
+  d'`assembly` (onglet absent) ; `setup.fr.md` seul (montré à tout lecteur, marqué comme écrit en
+  français seulement et `lang="fr"`) ; `usage.en.md`, qui porte un titre de niveau 1, une image
+  manquante et une image hors de `9_Assets/` : trois avertissements du rapport du catalogue — les
+  deux images, des problèmes du moteur (`manual-left-out`) ; le titre, une remarque de
+  l'interprétation du site (`org-notice`, `src/lib/manual.mjs` : le moteur n'examine pas les titres),
+  affiché sous le titre de son bloc.
+  Les fichiers hors du vocabulaire des onglets (`content/site.yml`, `product.manual.tabs`) :
+  `api.en.md` (un onglet qui n'existe pas) et `notes.en.md`, livrés par le moteur et signalés par
+  l'interprétation du site (`org-notice`), et `Overview.md` (un nom d'onglet, mais avec une
+  majuscule et sans langue), qui n'est pas nommé `<nom>.<langue>.md` : un avertissement du moteur
+  (`manual-left-out`) — aucun n'est publié ;
+  `wiring-diagram.png`, une image à la racine de `manual/` qu'aucun fichier ne montre, et
+  `drafts/assembly.en.md`, dans un sous-dossier : ni signalés, ni publiés. Chacun de ces `.md` porte
+  le marqueur `ZURP-NOT-PUBLISHED`, que `scripts/check-dist.mjs` ne doit trouver dans aucun fichier
+  de `dist/`.
+- **Cyclops** (`repos/cyclops/9_Assets/manual/`) a un manuel sans `setup.*.md` et une installation
+  (son `.img.xz`) : sa page n'a pas de bloc Setup — elle ne montre pas l'installation.
+- **Chimera** (`repos/chimera/9_Assets/manual/`) écrit les quatre onglets du vocabulaire, en
+  anglais : sa page, qui a aussi des mesures et un état du dossier, montre tous les blocs dans leur
+  ordre — Overview, Measurements, Assembly, Setup, Usage, File status. Son `usage.en.md` porte les
+  quatre textes qui élargiraient une page de 320 px : une ligne sans espace, un long code en ligne,
+  un bloc de code, un tableau large (`scripts/lib/check-reflow.mjs`).
+- Les autres produits n'ont pas de manuel (Maelstrom, par exemple, n'a que son installation).
+- La page d'un produit montre son manuel, un bloc par onglet écrit ; elle ne montre ni
+  les fichiers à installer, ni le banc : le site les lit et sert leurs
+  fichiers à leurs routes.
+
+**Les données facultatives de la fiche** (ses mesures, l'état de son dossier, sa commande
+d'installation ; norme : § 5 de `content/readme-kit/guide.md`) sont portées par **Gremlin**
+(`repos/gremlin/`), une lib de démonstration — ni un vrai produit, ni de vraies mesures. Sa fiche
+exerce une mesure où le produit gagne (plus bas est mieux, et plus haut est mieux), une où la
+référence gagne, une sans comparaison, une sans protocole (écartée seule par l'interprétation du site, nommée au
+rapport du catalogue), les quatre états du dossier et une commande d'installation. Gremlin n'a ni release,
+ni manuel, ni licence ; son statut est `wip` (aucun produit du simulateur n'est `released` : le
+README de l'organisation en dépend). Gremlin ne déclare pas `illustrative` : sa page porte le
+tampon MEASURED.
+
+**Mirage** (`repos/mirage/`) est le cas contraire : une lib dont la fiche porte des données de
+test et le déclare (`measurements.illustrative: true`), comme libcoadd avant son banc. Ses mesures
+— une où le produit gagne, une où la référence gagne, une sans comparaison — nomment des références
+fictives (Lorem Stack, Ipsum Coadd) ; la première gagne d'un facteur 500,
+le seul du simulateur à 10 ou plus, que la page écrit entier (`×500`, jamais `×500.0`) ; son bloc des mesures montre la mention
+`ILLUSTRATIVE DATA — NOT A MEASUREMENT`, le tampon SPECIMEN, et aucun tampon MEASURED. Elle n'a ni
+état du dossier, ni commande d'installation, ni release, ni manuel, ni licence ; son statut est
+`wip`.
+
+**Chimera** (`repos/chimera/`) est une lib en lorem dont la fiche écrit ses textes aussi longs que
+le contrat le permet : un commit de 40 caractères (sa page le montre entier), une machine d'un seul mot de 65 caractères,
+une statistique, une catégorie, des quantités, des unités, un nom de référence, un texte de l'état
+du dossier et une commande d'installation en mots sans espace. C'est le cas de la fiche de
+zurp-o-matic en ligne (son commit de 40 caractères mettait sa page 87 px au-delà d'un écran de
+320 px) : la garde de `scripts/check-dist.mjs` (`scripts/lib/check-reflow.mjs`) l'éprouve à chaque
+build. Son nom et les mots de sa phrase restent courts : la page d'accueil les montre aussi.
+Elle n'a ni release, ni licence ; son manuel est plus haut ; son
+statut est `wip`.
+
+**Wyvern** (`repos/wyvern/`) est un outil dont la fiche n'écrit aucun des champs propres à
+l'organisation (`sheetFields` de `zurp-o-matic.yml` : `tagline` et `category` attendus, les autres
+facultatifs) : son nom, sa section, son statut et une vraie affiche (celle de Chimera et de Mirage),
+rien d'autre. Le build la publie, son rapport portant un avis `sheet-field-missing` pour `tagline`
+et un pour `category` (le contrôle d'un membre les écrit en avertissement, et passe), et rien ne tient la place d'un champ absent : sa page n'a ni accroche ni catégorie, et sa
+description meta est celle du site ; sa boîte est nommée par le nom du produit ; sa carte d'aperçu n'a pas de ligne de slogan ; sa ligne du tableau
+des projets n'a ni accroche ni le « — » qui l'introduit. Elle n'a ni release, ni manuel, ni licence ;
+son statut est `wip`.
+
+**Golem** (`repos/golem/`) et **Sphinx** (`repos/sphinx/`) sortent du vocabulaire de
+l'organisation (`vocabulary` de `zurp-o-matic.yml`), chacun à dessein (le principe de l'humain du
+2026-12-03 : le moteur bloque le danger, signale l'inattention, respecte l'intention) : le build
+publie chacun tel qu'écrit, avec un avis `sheet-off-vocabulary` au rapport du catalogue.
+
+- **Golem**, une lib, écrit un statut hors du vocabulaire, `retired` : son porte-étiquette et
+  son badge de statut (`brand/status/golem.json`, sur le gris `statusBadge.otherColor` de
+  `content/catalog.yml`) disent sa valeur telle qu'écrite.
+- **Sphinx**, un outil, écrit une section hors du vocabulaire, `observatories` : l'accueil lui donne
+  sa rangée après les sections connues, titrée par sa valeur telle qu'écrite ; le simulateur a donc deux
+  sections, et l'accueil montre leurs titres (seule, une section n'en a pas : `test/single.test.mjs`).
+
+Leur fiche porte tous les champs de l'organisation ; leur affiche est l'image de démonstration de
+Mirage, chacune à ses propres octets (un commentaire PNG de plus) : une copie à l'octet près serait
+la même image pour Astro, nommée d'après un seul de ses produits, et l'image d'aperçu des pages de
+Chimera, Mirage et Wyvern changerait de nom. Ils n'ont ni release, ni manuel, ni licence.
+
+Les autres fiches ne portent aucune de ces données.
+
+Ces fichiers sont de petits fichiers texte factices : **ce ne sont ni des firmwares, ni des
+images, ni des bancs** (les deux pages de banc ne pilotent rien).
+
+Les noms de dossier sont en minuscules : ils font l'URL du dépôt, donc le lien « Source ».
+
+**Il n'est jamais déployé** : il se construit partout, GitHub Actions compris, mais la porte de
+publication (`zurp-o-matic/publish-gate.mjs`, avant tout envoi de `.github/workflows/deploy.yml`) ne
+laisse passer qu'un catalogue lu sur GitHub.

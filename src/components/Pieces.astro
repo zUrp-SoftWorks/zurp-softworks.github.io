@@ -1,0 +1,14 @@
+---
+// A text of the site that holds words of a member, in pieces (src/lib/sheet-page.mjs, piecesOf): set as one
+// text, the member's words in a <span> of their own when their language is not that of the text around them
+// (`written`, src/lib/languages.mjs, memberLang). No blank is written between two pieces.
+// `data-written` is what scripts/lib/check-page.mjs reads.
+interface Props {
+  pieces: Array<{ text: string; written: boolean }>;
+  written: { lang?: string };
+}
+
+const { pieces, written } = Astro.props;
+---
+
+{pieces.map((p) => (p.written && written.lang ? <span {...written} data-written>{p.text}</span> : p.text))}

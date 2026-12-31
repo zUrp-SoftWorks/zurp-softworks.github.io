@@ -1,0 +1,965 @@
+---
+Date: 2026-10-06
+Dernière révision: 2026-12-31
+Statut: actif — gabarit du mode d'emploi du kit (zUrp-SoftWorks/.github → readme-kit/README.md), en français
+Référencé par: zurp-o-matic/readme-kit.mjs
+Marqueurs: siteUrl (le site, sans `/` final : les adresses du site — l'avatar, la plaque et la signature du pied de page, le JSON de statut et les badges de licence, `<produit>` à la place du slug, les cartes d'aperçu — s'écrivent ici), orgUrl, orgSettingsUrl, orgReadmeRepo (le dépôt du README de l'org, `owner/nom`), sheetExample et readmeSkeleton (l'exemple de fiche et le squelette de README qu'un nouveau membre copie, par leur chemin dans ce dossier : « Démarrer un projet »), begin / end (kit.yml, header), footerBegin / footerEnd (kit.yml, footer) ; products (name, slug, repo, repoPath) ; espManifest, espWebToolsVersion, espChipFamilies (le nom exact du manifeste ESP, la version d'ESP Web Tools que charge le site, ses familles de puces : données au guide, qu'il n'emploie pas — le § 6 ne décrit aucun fichier de release à installer, la page n'en montrant aucun), siteRepo (le dépôt du site, `owner/nom`, à qui envoyer le signal) ; signal (le workflow de signal du kit, null quand le kit n'en écrit pas : workflow — son chemin dans un dépôt produit —, file — son nom dans ce dossier —, siteRepo, event, secret, watched — path, last : les chemins dont un push sur `main` envoie le signal, les `paths` du workflow, dans son ordre) ; check (le contrôle d'un membre en CI : file — le nom de l'étape dans ce dossier —, workflow — le workflow entier qu'un membre sans CI copie : workflow, son chemin dans un dépôt produit, file, son nom dans ce dossier, nodeVersion, la version de Node qu'il pose —, folders — path, last : les dossiers dont le build lit les workflows pour y chercher la ligne du contrôle —, ci — un de ces workflows, celui d'un projet dont la CI est sur Gitea : donné au guide, qu'il n'emploie pas —, source — l'adresse d'où sa ligne récupère le contrôle —, script et config — les noms du contrôle et de la configuration là-bas —, step — l'étape telle que le kit l'écrit) ; members (assets, sheet, manual : des chemins dans un dépôt produit) ; repoFiles (paths : path, last — les fichiers de la racine d'un dépôt que lit le moteur, ou null) ; manualTabs (le vocabulaire des onglets du manuel, `site.yml` `product.manual.tabs`, dans l'ordre de la page : id, title, holds, last pour le dernier) ; natures (les natures qu'une fiche peut déclarer dans `kinds`, résolues de la configuration, dans leur ordre : id ; custom — field, le champ qui porte le libellé, pour la nature `custom`, null pour toute autre — ; requires — ses exigences, dans l'ordre, chacune avec chaque forme en clé, null sauf la sienne : manual — le nom d'une page du manuel —, field — un champ de la fiche —, repoFile — un fichier de la racine du dépôt —, anyOf — requires, les exigences dont une suffit, de la même forme — ; manualFile — le chemin de la page qu'une `manual` nomme, `<lang>` dedans, sinon null — ; said — l'exigence en une phrase, en anglais : le guide ne s'en sert pas — ; last — ; last), releasedStatus (le statut publié, `readmeKit.releasedStatus` de `zurp-o-matic.yml` : une exigence de nature non remplie à ce statut est rangée à part au rapport du build, un avertissement du contrôle comme à tout autre statut — aucune ne le fait échouer ; null quand l'org n'en a pas), sections (id, title, titled, last) et statuses (id, last) : le vocabulaire de la fiche (une section ou un statut écrit hors de lui, la casse mise à part, est publié tel qu'écrit) — espManifest, espWebToolsVersion et espChipFamilies viennent du site (`readmeKitValues` de `src/lib/interpretation.mjs`) ; toutes les autres, natures, releasedStatus, signal.watched, sheetExample et readmeSkeleton compris, viennent de la vue du moteur. Les chemins qui déclenchent le signal sont dits depuis `signal.watched`, jamais écrits à la main (§ 5). Les natures et leurs exigences sont dites depuis `natures`, jamais écrites à la main (§ 5) ; une exigence `anyOf` dans un `anyOf` est dite jusqu'à ce niveau, pas au-delà. Le § 6 change de délimiteurs (`<% %>`) le temps d'un extrait de workflow, dont les `${{ … }}` ne sont pas des marqueurs ; l'étape du contrôle (`check.step`, § 5) est posée en colonne 0, Mustache ne réindentant pas une valeur de plusieurs lignes
+---
+
+# Kit README — mode d'emploi
+
+**Date** : 2026-10-03
+**Dernière révision** : 2026-12-31
+**Statut** : généré par `zurp-o-matic/readme-kit.mjs` (dépôt du site) à chaque déploiement — ne pas éditer à la main
+**Référencé par** : `.github/workflows/deploy.yml` du site (job `org-readme`), `readme-kit/README.md` du site
+
+<!-- {{{generated}}} -->
+
+Ce dossier (`readme-kit/` du dépôt [zUrp-SoftWorks/.github]({{{orgUrl}}}/.github)) et le README de
+l'organisation (`profile/README.md`, même dépôt) sont **régénérés à chaque déploiement du site**
+({{{siteUrl}}}), depuis le catalogue avec lequel le site vient d'être construit : noms, accroches,
+slogans, statuts, sections, ordre, « based on » et liens sont ceux du site en ligne.
+N'édite aucun de ces fichiers : ils sont écrasés au déploiement suivant. Pour changer un texte,
+change la fiche du produit (`9_Assets/zurp.yml` de son dépôt).
+
+Ce dossier porte aussi ce qu'un dépôt produit pose **une fois** hors de son README (§ 5) :
+{{#signal}}[`{{{file}}}`]({{{file}}}), le workflow qui signale le site quand le dépôt change ;
+{{/signal}}[`{{{check.workflow.file}}}`]({{{check.workflow.file}}}), le workflow qui lance le contrôle
+d'un membre, pour un projet sans CI ; [`{{{check.file}}}`]({{{check.file}}}), l'étape qui lance le même
+contrôle, pour un projet qui a déjà une CI ; et [`check/`](check/), le contrôle et la configuration de
+l'organisation que l'un comme l'autre récupère à chaque exécution, sans jeton : le dépôt
+`{{{orgReadmeRepo}}}` est public, et doit le rester.
+
+Le travail est fait par le workflow GitHub Actions `.github/workflows/deploy.yml` du dépôt du
+site : construction, déploiement, puis copie du kit ici (job `org-readme`). Il tourne à chaque
+push sur `main` du site, à chaque signal{{#signal}} `{{{event}}}`{{/signal}} envoyé par un dépôt
+produit (son workflow de signal : release publiée, dépubliée ou supprimée, un des fichiers qu'il
+surveille modifié sur `main` — § 5, « Le workflow de signal »), une fois par jour, ou à la main (onglet **Actions** du
+site → « Deploy to GitHub Pages » → **Run workflow**).
+
+## Démarrer un projet
+
+Un nouveau projet de l'organisation commence par ce dossier. Chaque fichier ci-dessous est copié
+**une fois** dans son dépôt, puis il est au projet :
+
+1. **Sa fiche.** [`{{{sheetExample}}}`]({{{sheetExample}}}) (ce dossier) est l'**exemple de fiche** :
+   chaque champ que la fiche peut porter, sous un commentaire (en anglais) qui dit ce qu'il doit
+   être. Copie-le en `{{{members.sheet}}}` du dépôt, puis remplis-le : un champ obligatoire y est
+   vide. Tant que `name`, `section` ou `status` l'est, le site laisse le projet hors de son
+   catalogue, son rapport nommant le champ ; un autre champ obligatoire vide ou absent est signalé,
+   et le projet publié sans lui. Un champ facultatif y est en commentaire, à décommenter quand il
+   s'écrit. Un champ facultatif absent ne retire que lui-même : la page du projet, sa boîte en rayon, sa carte d'aperçu et sa
+   ligne du README de l'organisation montrent ce que la fiche écrit, et rien à la place du reste.
+   Le site ne lit jamais le fichier `.example`. Pose ensuite l'affiche que la fiche nomme, si elle en nomme une
+   (§ 2, « L'affiche, facultative »), de même l'image de son README (§ 2, « L'image du README,
+   facultative »), et déclare les natures du projet (§ 5, « Les natures du projet »).
+2. **Son README.** [`{{{readmeSkeleton}}}`]({{{readmeSkeleton}}}) (ce dossier) est le **squelette de
+   README** : un README presque vide, en anglais, dont les commentaires disent où coller le bloc
+   d'en-tête du produit et le bloc de pied de page (§ 2). Copie-le en `README.md` à la racine du
+   dépôt ; le reste s'écrit à la main, selon la norme du README produit (§ 2).
+3. **Ses workflows.**{{#signal}} Le workflow de signal, copié tel quel (§ 5, « Le workflow de signal »).{{/signal}}
+   Le contrôle d'un membre (§ 5, « Le contrôle en CI ») : un projet sans CI copie
+   [`{{{check.workflow.file}}}`]({{{check.workflow.file}}}) (ce dossier) tel quel en
+   `{{{check.workflow.workflow}}}` ; un projet qui a déjà une CI y colle plutôt l'étape de
+   [`{{{check.file}}}`]({{{check.file}}}).
+
+**Ce que le site fait d'une fiche qui se trompe.** Seul ce qu'il ne peut pas publier laisse le
+projet hors du catalogue : une fiche qui n'est pas du YAML lisible, un `name`, une `section` ou un
+`status` absent ou qui n'est pas un texte, un slug qu'une page ne peut pas porter. Le reste est
+publié, et dit :
+
+- **un autre champ obligatoire absent est signalé** (un champ propre à l'organisation que
+  l'exemple de fiche marque `required` : `tagline`, l'accroche du logiciel, et `category`, le genre
+  de logiciel que dit sa page, que chaque projet remplit ; absent ou écrit vide, le rapport du build le nomme
+  et le contrôle en CI du dépôt l'écrit en avertissement, et passe ; écrit par langue, il est
+  présent) : le produit est publié sans lui, et rien n'est affiché à sa place ;
+- **un champ mal formé est retiré**, hors de `name`, `section` et `status` (un type faux, un texte
+  vide, un texte hors de sa forme, une liste vide, une adresse qui n'est pas `https://`) : le
+  produit est publié sans lui ;
+- **un champ que la fiche ne connaît pas est ignoré** (une faute de frappe, un champ d'une autre
+  organisation, un champ que le site déduit) : le produit est publié sans lui. Un champ qui manque à
+  la fiche se demande (« Demander un élément nouveau », plus bas) ;
+- **une section ou un statut écrit hors du vocabulaire est publié tel qu'écrit**, jamais remplacé
+  par une autre valeur : un `status:` qui n'est aucun de
+  {{#statuses}}`{{{id}}}`{{^last}}, {{/last}}{{/statuses}}, une `section:` qui n'est aucune de
+  {{#sections}}`{{{id}}}`{{^last}}, {{/last}}{{/sections}}. Le site l'affiche sous son nom, après
+  les valeurs connues : une telle section a son étagère sur l'accueil, titrée par sa valeur, après
+  celles du catalogue (plusieurs entre elles par leur nom) ; un tel statut est dit par sa valeur
+  sur son porte-étiquette et dans son badge de statut, gris. Le contrôle en CI du
+  dépôt l'écrit en avertissement, et passe. Une faute de frappe se corrige dans la fiche ; une
+  section ou un statut qui manque au vocabulaire se demande (« Demander un élément nouveau », plus
+  bas). Une section ou un statut absent, ou qui n'est pas un texte, laisse toujours le projet hors du
+  catalogue. **Majuscules et minuscules ne comptent pas** : une section ou un statut qui ne diffère d'une
+  valeur du vocabulaire que par la casse est cette valeur ; le produit est publié avec la forme de la
+  liste, et rien n'est signalé. Toute autre différence (un accent, une lettre) met la valeur hors du
+  vocabulaire.
+
+Chaque cas est nommé, avec son champ, par le rapport du build du site (résumé du job `build` de son
+déploiement, onglet **Actions**) et par le contrôle en CI du dépôt (§ 5, « Le contrôle en CI ») : en
+erreur ce qui laisse le projet hors du catalogue, en avertissement le reste.
+
+## Demander un élément nouveau
+
+Il te manque une section du catalogue, un onglet du manuel ou un champ de la fiche ? C'est une
+**demande de forme** : signale-le aux mainteneurs du site, en disant à quoi il servirait. La règle est
+la même pour les trois. L'élément est ajouté s'il remplit ces quatre conditions :
+
+1. **Il n'existe pas déjà sous un autre nom.** Sinon, la réponse est « utilise X ».
+2. **Son nom est général** : il peut servir à d'autres produits que celui qui le demande.
+3. **Il a ses titres en anglais et en français.**
+4. **Sa place est fixée une fois pour toutes**, la même partout.
+
+**Qui répond.** Les mainteneurs du site jugent une demande de forme. Une **demande de fond** (un
+nouveau statut, le rangement d'un produit) va à l'humain, comme la contestation d'une réponse.
+
+**En attendant la réponse**, le produit reste publié, dans tous ces cas :
+
+- **une section ou un statut hors du vocabulaire** est publié tel qu'écrit, avec un avis ;
+- **un champ inconnu** est ignoré, avec un avis ;
+- **un onglet inconnu** n'est pas publié, avec un avis ; le reste du manuel l'est.
+
+L'avis est dans le rapport du build du site. Le contrôle en CI du dépôt le donne aussi, sauf pour un
+onglet : il lit le manuel comme le moteur, pas comme le site (§ 5, « Les natures du projet »).
+
+**Où la norme est écrite.** Elle a une seule source, en deux parties : `zurp-o-matic.yml` (dépôt du
+site) pour ce que la machine vérifie, ce guide pour le reste. Entre ce guide et un autre document, ce
+guide gagne.
+
+## 1. README de l'organisation
+
+`profile/README.md` est le README affiché sur la page de l'organisation. **Ne le modifie pas à la
+main** : il est réécrit à chaque déploiement.
+
+Le job s'authentifie avec le secret d'Actions `README_SYNC_TOKEN` du dépôt du site (jeton à accès
+fin, Contents en lecture-écriture sur le seul dépôt `.github`). S'il échoue, c'est probablement le
+jeton : expiré, pas encore approuvé par l'organisation, ou branche protégée dans `.github`. Le
+site, lui, est déjà déployé à ce moment-là.
+
+**Où mènent les liens.** Dans la liste des projets, la miniature et le nom mènent tous deux à la page
+du produit sur le site (`{{{siteUrl}}}/<produit>/`). La miniature est l'affiche du produit (§ 2) ; un
+produit sans affiche n'en a pas. Le petit badge **GitHub** placé en fin de ligne (après
+l'accroche, quand le produit en a une), et lui seul, mène au dépôt du produit. Dans une section, le produit dont la release
+est la plus récente vient en tête ; les produits sans release suivent, par ordre alphabétique.
+
+## 2. En-tête et pied de page de README de chaque produit
+
+Pour chaque produit, copie le bloc de `repos/<produit>.md` (ce dossier) **en tête** du `README.md`
+de son dépôt, **une seule fois**. Le bloc va du commentaire `<!-- {{{begin}}} … -->` au commentaire
+`<!-- {{{end}}} -->`, tous deux inclus. Il ne contient que des adresses, dont le contenu est tenu à
+jour ailleurs : l'image est un fichier du dépôt, les badges suivent **seuls** quand le site se
+reconstruit (release publiée dans un dépôt, `9_Assets/` modifié). Ne le modifie pas, et ne le recolle
+que dans les deux cas dits plus bas : l'image qu'il montre change (« Quand recoller l'en-tête »), ou il
+date d'avant cette version (« Un bloc collé avant cette version »). Le texte du README (titre,
+présentation, documentation) s'écrit à la main sous le bloc, comme dans tout dépôt.
+
+**Quand recoller l'en-tête.** Un bloc à jour (« Un bloc collé avant cette version », plus bas) ne se
+recolle que dans un cas : l'image qu'il montre n'est plus le même fichier, car il en porte le chemin.
+**Recolle-le quand tu ajoutes, changes ou retires `readmeImage:`** — ou, dans une fiche sans
+`readmeImage:`, `poster:`. Pousse d'abord la fiche et l'image : `repos/<produit>.md` suit au
+déploiement suivant du site ; copie-le alors à la place de l'ancien bloc. Tant que l'ancien y est,
+l'écart est signalé, sans rien bloquer (§ 5, « Ce que le build compare au kit »). C'est l'exception
+au « never again » que dit le commentaire d'ouverture du bloc, avec la mise à jour d'un bloc collé
+avant cette version. Une nouvelle version de l'image sous le même nom ne demande rien.
+
+Le bloc porte, dans l'ordre :
+
+- **L'image du README**, quand la fiche en nomme une (`readmeImage:`, plus bas), large de 800 px, à
+  la place de l'affiche ; **sinon l'affiche** du produit, `9_Assets/<produit>.webp` du dépôt lui-même
+  (le fichier que nomme `poster:`), large de 420 px. L'une comme l'autre est en chemin relatif : elle
+  s'affiche aussi dans un clone hors ligne. Un clic ne mène pas au même endroit : **l'image du README
+  ouvre son fichier, en grand**, tel qu'il est sur la branche par défaut du dépôt ; **l'affiche mène à
+  la page du produit** sur le site. **Un produit publié sans affiche n'en a pas dans son bloc**, qui
+  commence au badge de statut s'il n'a pas non plus d'image du README.
+- **Le badge de statut**, dessiné par shields.io depuis `{{{siteUrl}}}/brand/status/<produit>.json`, que le site réécrit à
+  chaque build : le statut du produit et, s'il en a une, le tag de sa dernière release.
+- **Le badge de licence logicielle**, `{{{siteUrl}}}/brand/badges/<produit>/software.svg`, dessiné par le site à chaque build :
+  la licence du fichier `LICENSE` à la racine du dépôt, telle que GitHub la détecte (`MIT`,
+  `GPL-3.0`…).
+- **Le badge de licence matérielle**, `{{{siteUrl}}}/brand/badges/<produit>/hardware.svg`, dessiné de même : la licence du
+  fichier `LICENSE-HARDWARE` à la racine du dépôt, reconnue à sa première ligne, son titre officiel
+  (« Open Community License (OCL v1.1) » donne `OCL v1.1`).
+
+Un dépôt sans `LICENSE`, ou sans `LICENSE-HARDWARE`, n'affiche rien à la place du badge
+correspondant : l'image existe, vide. Le badge apparaît au build du site qui suit l'arrivée du
+fichier, sans toucher au README. Sur le site, le porte-étiquette du produit montre la licence
+du fichier `LICENSE`, et `NONE` sans elle ; sa page dit la licence matérielle, seulement quand le
+dépôt la déclare.
+
+GitHub met en cache les images des README : après un build, un badge peut montrer l'ancienne valeur
+pendant quelques minutes.
+
+**L'affiche, facultative.** La fiche d'un produit peut nommer son affiche (`poster:` de
+`9_Assets/zurp.yml`) : la **boîte du logiciel**, que le site pose sur ses rayons, en haut de la page
+du produit et sur sa carte d'aperçu. Elle peut être carrée ou en hauteur : le site la montre
+entière, dans ses proportions, jamais rognée. Un produit sans affiche — la fiche n'en nomme pas, ou
+le fichier qu'elle nomme est absent, hors de `9_Assets/`, d'un format refusé ou illisible — **est
+publié quand même** : le site dessine à sa place une **boîte provisoire** à son nom, aux mêmes
+endroits ; l'en-tête de son README n'en montre aucune (plus haut). Rien n'est à copier dans le dépôt
+en attendant. Le jour où le dépôt pose son affiche et la nomme, elle remplace la boîte provisoire au
+build suivant.
+
+Le rapport du build du site et le contrôle en CI disent les deux cas, et ne les jugent pas pareil :
+
+- **ne pas nommer d'affiche est permis** : c'est un avis, pas une faute, et rien n'est à corriger ;
+- **nommer une affiche que le site ne peut pas montrer** (absente du dépôt, hors de `9_Assets/`, d'un
+  format refusé ou illisible) **est une faute, à corriger** : pose le fichier, corrige son nom, ou
+  retire le champ `poster:`.
+
+Dans les deux cas, le produit est publié, et le contrôle en CI passe, avec un avertissement.
+
+**L'image du README, facultative.** La fiche peut nommer une autre image pour l'en-tête du README
+(`readmeImage:` de `9_Assets/zurp.yml`), une capture de l'interface du logiciel par exemple :
+l'en-tête la montre **à la place de l'affiche**, plus large. Elle n'est que là : le site, la carte
+d'aperçu et le README de l'organisation gardent l'affiche.
+
+```yaml
+poster: gizmo.webp                  # la boîte : le site, la carte d'aperçu
+readmeImage: gizmo-screenshot.webp  # l'en-tête du README, à la place de l'affiche
+```
+
+Ses règles sont celles de l'affiche : un fichier de `9_Assets/`, nommé par son chemin dans ce dossier
+(ni `/` en tête, ni `..`), PNG, JPEG, WebP ou AVIF, dont les octets sont bien une image. Sans ce
+champ, l'en-tête montre l'affiche, et rien n'est signalé. Quand l'image nommée est absente du dépôt,
+hors de `9_Assets/`, d'un format refusé ou illisible, le produit est publié quand même : **l'en-tête
+revient à l'affiche**, ou à aucune image si le produit n'a pas d'affiche, et le rapport du build du
+site et le contrôle en CI le signalent, en avertissement. Ajouter, changer ou retirer ce champ demande
+de **recoller l'en-tête** (« Quand recoller l'en-tête », plus haut).
+
+**Un bloc collé avant cette version** est à **recoller une fois**, marqueurs compris, dans deux cas :
+
+- **il montre une image du README** (`readmeImage:`), et un clic sur elle mène à la page du produit :
+  le bloc recollé ouvre l'image en grand. Tant qu'il ne l'est pas, l'écart est signalé, sans rien
+  bloquer, même si l'image est la bonne et que personne n'a retouché le bloc ;
+- **il n'a pas les deux badges de licence** (affiche et badge de statut seulement, ou avec l'ancien
+  badge de licence de GitHub, `![licence](https://img.shields.io/github/license/…)`) : le bloc recollé
+  les porte.
+
+Un bloc qui a ces deux badges et montre l'affiche, ou aucune image, n'a pas changé : cette version ne
+lui demande rien. Un dépôt qui porte encore un ancien en-tête (nom, slogan, badges de licence, phrase
+de licence) : remplace-le de même par ce bloc.
+
+**Le pied de page**, le même pour tous les produits. Copie le bloc de `footer.md` (ce dossier :
+[`zUrp-SoftWorks/.github` → `readme-kit/footer.md`]({{{orgUrl}}}/.github/blob/main/readme-kit/footer.md))
+**à la fin** du `README.md` de chaque dépôt, après les deux parties de langue, **une seule fois**. Le
+bloc va du commentaire `<!-- {{{footerBegin}}} … -->` au commentaire `<!-- {{{footerEnd}}} -->`, tous
+deux inclus. Il **remplace la signature écrite à la main** : un README n'a pas d'autre signature.
+Il ne contient que des adresses, et il **se met à jour seul** : ne le recolle jamais, ne le modifie
+pas. Dans l'ordre :
+
+- **La plaque** zUrp SoftWorks, {{{siteUrl}}}/brand/zurp-plate.webp, l'enseigne lumineuse qui ouvre chaque page du site (opaque, dans son cadre noir : elle est la même sur le fond clair et sur le fond sombre de GitHub). Elle mène au site.
+- **La signature**, {{{siteUrl}}}/brand/signature.png, une image que le site dessine à chaque build depuis ses
+  textes (`content/site.yml` du dépôt du site : `signature` et `header.subtitle`) : changer la
+  signature, c'est changer ce fichier, et tous les README suivent au build suivant (après le cache de
+  GitHub, quelques minutes). Elle se lit sur le fond clair comme sur le fond sombre de GitHub.
+- **Les liens** vers le site et vers l'organisation GitHub, en texte.
+
+**Un README qui porte encore une signature écrite à la main** (`<p align="center"><sub><a
+href="{{{siteUrl}}}/">zUrp SoftWorks</a> — a zUrp Industries company. …</sub></p>`, ou toute
+autre) : remplace-la par ce bloc, une dernière fois.
+
+**La norme du README produit** (décisions de l'humain, 2026-10-10 et 2026-10-20). Elle vaut pour
+tous les produits.
+
+**Qui écrit quoi.** Le **projet écrit le fond** de son README, dans les deux langues, et de
+`9_Assets/` : sa fiche, son manuel (§ 7), ses images. **Les mainteneurs du site tiennent la
+forme** : cette norme, les blocs communs, et une relecture de forme avant la première publication du
+README et avant chaque release. Le projet leur envoie ses fichiers ; les mainteneurs du site
+renvoient des corrections de forme, jamais une réécriture du fond. En cas de désaccord, l'humain
+tranche. Le bloc d'en-tête et le bloc de pied de page ne sont ni écrits ni modifiés par le projet
+(ci-dessus).
+
+**Deux langues : le français, puis l'anglais.** Les deux parties portent les mêmes sections, dans le
+même ordre. De haut en bas :
+
+1. **La tête commune**, une seule fois : le bloc d'en-tête ; le nom en titre centré, le slogan
+   dessous ; une barre de liens (site, documentation si `7_Docs/` existe, releases, organisation) ;
+   la bannière de statut quand il y en a une (`wip` : « Work in progress — do not build yet » ;
+   `future` : « Design phase »).
+2. **La ligne de langue**, sous la tête : elle mène à la partie anglaise par une ancre.
+3. **La partie française**, de `## Pourquoi <Nom> ?` à `## Licence`.
+4. **La partie anglaise**, de `## Why <Nom>?` à `## License`. Elle commence par ce titre, et c'est
+   son ancre que vise la ligne de langue.
+5. **Le bloc de pied de page**, une seule fois, qui ferme le fichier : il porte la signature (ci-dessus),
+   à la place de toute signature écrite à la main.
+
+Le squelette, sur l'exemple de Basilisk (`…` : ce que le projet écrit) :
+
+```markdown
+<!-- {{{begin}}} … -->
+… le bloc d'en-tête de repos/<produit>.md, collé tel quel …
+<!-- {{{end}}} -->
+
+<h1 align="center">Basilisk</h1>
+
+<p align="center"><strong><em>Bend the glass to your will</em></strong></p>
+
+<p align="center">… la barre de liens …</p>
+
+<p align="center"><strong>Français</strong> · <a href="#why-basilisk"><strong>English below</strong></a></p>
+
+---
+
+## Pourquoi Basilisk ?
+…
+## Licence
+…
+
+---
+
+## Why Basilisk?
+…
+## License
+…
+
+---
+
+<!-- {{{footerBegin}}} … -->
+… le bloc de pied de page de footer.md, collé une fois …
+<!-- {{{footerEnd}}} -->
+```
+
+**L'ancre de la ligne de langue** est celle que GitHub donne au titre `## Why <Nom>?` : le texte du
+titre en minuscules, chaque espace remplacé par `-`, la ponctuation retirée (`?`, `.`, `&`… ; les
+`-` et `_` restent). `## Why Basilisk?` donne `#why-basilisk` ; un nom en deux mots, `## Why Iron
+Maiden?`, donne `#why-iron-maiden`.
+
+**Les sections**, dans chaque langue, dans cet ordre :
+
+| partie anglaise | partie française |
+|---|---|
+| `## Why <Nom>?` | `## Pourquoi <Nom> ?` |
+| `## At a glance` | `## En bref` |
+| `## Hardware` | `## Matériel` |
+| `## Assembly` | `## Assemblage` |
+| `## Software` | `## Logiciel` |
+| `## Build` | `## Fabrication` |
+| `## Documentation` | `## La documentation` |
+| `## Status & roadmap` | `## État et feuille de route` |
+| `## Credits` | `## Remerciements` |
+| `## Repository layout` | `## Contenu du dépôt` |
+| `## License` | `## Licence` |
+
+`Why <Nom>?` est le paragraphe qui promet de ridiculiser l'équivalent du commerce, bâti uniquement sur
+des faits du dépôt ; `At a glance`, les caractéristiques. **La liste n'est pas fermée** : un projet
+ajoute la section dont il a besoin, à sa place (Basilisk a une section `Flash`, entre `Software` et
+`Build`). **Une section n'existe que si le dépôt a de quoi la remplir** : un produit qui n'a rien à
+assembler n'a pas de section Assembly.
+
+**Assembly** résume l'assemblage : les pièces, les grandes étapes. Elle vient après Hardware et
+renvoie au détail : l'information brute reste dans les dossiers du dépôt (`1_Board/`, `2_Hardware/`,
+`3_3D-Models/`), le pas-à-pas complet dans l'onglet Assembly du manuel de la page produit (§ 7).
+
+**Le ton**, que relisent les mainteneurs du site : une seule voix, « we » / « nous » ; aucun texte qui vieillit (date relative, « cette semaine », numéro de version
+écrit dans la prose) — un état plutôt qu'une date. `Why <Nom>?` reste bâti uniquement sur des faits du dépôt.
+
+**Les images et la documentation.** Toute image est un chemin relatif vers `9_Assets/`, en WebP à la
+taille d'affichage ; l'original reste là où il est produit. Le détail technique vit dans `7_Docs/`,
+au projet.
+
+**Les deux fichiers de licence.** `LICENSE` porte la licence **logicielle** (MIT, GPL…) : c'est
+celle que GitHub reconnaît et affiche dans l'encadré « About » du dépôt. `LICENSE-HARDWARE` porte la
+licence **matérielle** (OCL v1.1, CERN-OHL…), son titre officiel en première ligne. Le site ne
+déplace ni ne corrige aucune licence : il affiche ce que le dépôt déclare, à l'endroit où il le
+déclare — une licence matérielle posée dans `LICENSE` s'affiche comme la licence logicielle du
+produit.
+
+## 3. Carte d'aperçu (Social preview) de chaque dépôt
+
+Chaque dépôt a sa carte, 1280 × 640 px, JPEG de moins de 1 Mo, servie par le site à une URL stable.
+Ouvre l'URL, enregistre l'image, puis dans le dépôt : **Settings → General → Social preview → Edit →
+Upload an image…** Les cartes sont produites par le build du site : elles sont en ligne une fois le
+site déployé.
+
+| Produit | En-tête à coller | Dépôt GitHub | Carte d'aperçu à téléverser |
+|---|---|---|---|
+{{#products}}
+| {{{name}}} | [`repos/{{{slug}}}.md`](repos/{{{slug}}}.md) | [{{{repoPath}}}]({{{repo}}}) | {{{siteUrl}}}/brand/social/{{{slug}}}.jpg |
+{{/products}}
+
+## 4. Avatar de l'organisation
+
+L'avatar (les trois bandes inclinées de l'enseigne, jaune, orange et rouge, 480 × 480 px, PNG) est servi par le site à
+{{{siteUrl}}}/brand/avatar.png : enregistre l'image, puis téléverse-la dans les **Settings** de l'organisation
+({{{orgSettingsUrl}}}), rubrique **Profile picture** (**Edit → Upload a photo…**). Il est produit
+par le build du site : en ligne une fois le site déployé.
+
+## 5. Arborescence et nommage des dépôts produit
+
+Chaque dépôt produit suit la même arborescence. Un dossier sans objet est absent ; chaque dossier
+présent porte un `README.md` d'une phrase (colonne de droite, adaptée au produit). Git refuse un
+fichier de plus de 100 Mo.
+
+| dossier | contenu | phrase du `README.md` du dossier |
+|---|---|---|
+| `0_Datasheets/` | datasheets des composants | Les datasheets des composants utilisés (PDF du fabricant, nom d'origine). |
+| `1_Board/` | fabrication de la carte électronique | Les fichiers de fabrication de la carte, tels que les sort l'outil de CAO. |
+| `2_Hardware/` | mécanique hors carte : boîtier, pièces, sources de conception (STEP, F3D), nomenclature mécanique | La mécanique hors carte. |
+| `3_3D-Models/` | fichiers prêts à imprimer (3MF, STL) | Les fichiers prêts à imprimer, tirés de `2_Hardware/`. |
+| `4_Firmware/` | firmware : sources, build, tests | Le firmware de la carte. |
+| `5_App/` | applications PC / téléphone, outils de configuration | Les applications qui parlent au produit. |
+| `6_Driver/` | drivers (INDI, ASCOM…) | Les drivers. |
+| `7_Docs/` | documentation du projet : protocole, notes de conception | La documentation du projet ; le README racine reste la porte d'entrée. |
+| `8_References/` | documents de référence externes (normes, projets amont) | Ce que le projet consulte, pas ce qu'il produit. |
+| `9_Assets/` | images des README et de la doc ; vitrine du site (`zurp.yml` et, s'il en a, l'affiche et l'image du README : § 2) ; manuel du produit, publié par le site (`manual/`, § 7) | Les ressources pour l'extérieur, et la vitrine lue par le site. |
+
+Hors de cette arborescence, chaque dépôt produit porte ce que donne ce kit pour ses workflows, posé
+une fois et jamais retouché : {{#signal}}le workflow de signal, `{{{workflow}}}` (plus bas, « Le
+workflow de signal »), et {{/signal}}le contrôle d'un membre : le workflow `{{{check.workflow.workflow}}}`,
+ou une étape de la CI que le projet a déjà (plus bas, « Le contrôle en CI »).
+
+### Fichiers de carte (`1_Board/`)
+
+`<Produit>-v<version>_<n>-<Nature>.<ext>`, où `n` dit la nature du fichier :
+
+| n | fichier | exemple |
+|---|---|---|
+| 0 | fiche de la carte, texte | `Basilisk-v1.0b_0-README.txt` |
+| 1 | schéma, PDF et PNG | `…_1-Schematics.pdf`, `…_1-Schematics.png` |
+| 2 | vues : 3D (PNG + STEP), dessus, dessous | `…_2-view_3D.png`, `…_2-view_3D.step`, `…_2-view_top.png`, `…_2-view_bot.png` |
+| 3 | Gerber RS-274X + perçages Excellon, zippés | `…_3-Gerber.zip` |
+| 4 | nomenclature (références LCSC) | `…_4-BoM.xlsx` |
+| 5 | placement, coordonnées en mm | `…_5-PnP.xlsx` |
+
+**Plusieurs cartes** : un sous-dossier par carte, `1_Board/<Carte>/` (ex. `1_Board/Main-board/`,
+`1_Board/SHC/`). Le nom de la carte entre dans le préfixe :
+`<Produit>-<Carte>-v<version>_<n>-<Nature>.<ext>`. Une carte unique reste à plat dans `1_Board/`.
+
+Modèle de la fiche `_0-README.txt` :
+
+```
+<Produit> - <Carte> v<X.Y>
+zUrp SoftWorks - lordzurp.dev@gmail.com
+Projet : <lien EasyEDA/OSHWLab>   Repo : <lien GitHub>
+
+FICHIERS
+  1-Schematics.pdf   schéma
+  2-Views            vues dessus / dessous / 3D
+  3-Gerber.zip       Gerbers RS-274X + perçages Excellon
+  4-BoM.xlsx         nomenclature, références LCSC
+  5-PnP.xlsx         placement, coordonnées en mm
+
+PCB
+  Couches      : <n>
+  Dimensions   : <L> x <l> mm
+  Épaisseur    : <mm>
+  Cuivre       : <oz>
+  Vernis       : <couleur>      Sérigraphie : <couleur>
+  Finition     : <HASL ROHS / ENIG>
+
+ASSEMBLAGE
+  Face         : <dessus uniquement / deux faces>
+  Composants   : <n> lignes BoM, <n> placements
+  Non montés   : <n>
+
+POINTS D'ATTENTION
+  - <à remplir>
+```
+
+### Les natures du projet (`kinds`)
+
+La fiche (`{{{members.sheet}}}`) dit ce qu'est le projet : ses **natures**, dans
+le champ facultatif `kinds`, une liste. Voici celles de l'organisation, chacune avec son
+**exigence**, ce que le dépôt doit porter pour la tenir. **Aucune nature n'a d'exigence
+aujourd'hui** : l'organisation n'en déclare pas d'avance (pas de section `natures` dans la
+configuration du site), et le tableau dit « aucune » pour chacune ; un projet qui a besoin d'une
+exigence la demande aux mainteneurs du site.
+
+| nature | exigence |
+|---|---|
+{{#natures}}
+| `{{{id}}}` | {{#custom}}aucune : la nature d'un projet que les autres ne disent pas ; la fiche porte son libellé, le champ `{{{field}}}`{{/custom}}{{^custom}}{{^requires}}aucune{{/requires}}{{#requires}}{{#manual}}une page `{{{manual}}}` du manuel : `{{{manualFile}}}`{{/manual}}{{#field}}le champ `{{{field}}}` de la fiche{{/field}}{{#repoFile}}le fichier `{{{repoFile}}}` à la racine du dépôt{{/repoFile}}{{#anyOf}}au choix, {{#requires}}{{#manual}}une page `{{{manual}}}` du manuel : `{{{manualFile}}}`{{/manual}}{{#field}}le champ `{{{field}}}` de la fiche{{/field}}{{#repoFile}}le fichier `{{{repoFile}}}` à la racine du dépôt{{/repoFile}}{{#anyOf}}l'un de ceux-ci : {{#requires}}{{#manual}}une page `{{{manual}}}` du manuel : `{{{manualFile}}}`{{/manual}}{{#field}}le champ `{{{field}}}` de la fiche{{/field}}{{#repoFile}}le fichier `{{{repoFile}}}` à la racine du dépôt{{/repoFile}}{{^last}}, ou {{/last}}{{/requires}}{{/anyOf}}{{^last}}, **ou** {{/last}}{{/requires}}{{/anyOf}}{{^last}} ; **et** {{/last}}{{/requires}}{{/custom}} |
+{{/natures}}
+
+Une page du manuel tient l'exigence quand elle est lisible et pas vide une fois son en-tête `---`
+retiré ; une seule langue suffit. Des champs facultatifs vont avec `kinds` :
+
+{{#natures}}
+{{#custom}}
+- **`{{{field}}}`** — un texte non vide, le libellé de la nature `{{{id}}}` (ce qu'est le projet) :
+  écrit quand `kinds` porte `{{{id}}}`, et seulement alors ;
+{{/custom}}
+{{/natures}}
+- **`url`** — une adresse `https://`, la page du projet ;
+- **`docs`** — une adresse `https://`, la documentation du projet, là où elle vit.
+
+```yaml
+kinds: [<nature>, <nature>]        # des natures du tableau ; [] : aucune nature déclarée
+{{#natures}}
+{{#custom}}
+# {{{field}}}: <ce qu'est le projet>  # seulement quand kinds porte {{{id}}}
+{{/custom}}
+{{/natures}}
+# url: https://…                   # la page du projet
+# docs: https://…                  # sa documentation, là où elle vit
+```
+
+Ce qu'en font le build du site et le contrôle en CI (plus bas, « Le contrôle en CI ») :
+
+- **Un champ mal formé est retiré**, comme tout champ facultatif de la fiche : `kinds` qui n'est pas
+  une liste ou qui porte une nature vide, {{#natures}}{{#custom}}`{{{field}}}` vide, {{/custom}}{{/natures}}`url`
+  ou `docs` qui n'est pas une adresse `https://`. Le build publie le produit sans ce champ, et son
+  rapport le nomme ; le contrôle l'écrit en avertissement.
+- **Une faute de déclaration n'écarte pas le produit, et ne fait pas échouer le contrôle, quel que
+  soit le statut du projet** : une nature inconnue, une nature écrite deux fois{{#natures}}{{#custom}},
+  `{{{id}}}` dans `kinds` sans le champ `{{{field}}}`, ou le champ `{{{field}}}` sans `{{{id}}}` dans
+  `kinds`{{/custom}}{{/natures}}. Le build publie le produit avec ses natures telles qu'écrites, son
+  rapport signale la faute, et le contrôle l'écrit en avertissement.
+- **Une exigence non remplie n'écarte jamais le produit, et ne fait jamais échouer le contrôle,
+  quel que soit le statut du projet** : le contrôle l'écrit en avertissement, et le build publie le
+  produit quand même, son rapport signalant l'exigence non remplie{{#releasedStatus}} — au statut
+  publié, `{{{releasedStatus}}}`, il la range à part{{/releasedStatus}}.
+- **Aucune nature déclarée** (`kinds` absent ou vide) : un avertissement du contrôle, jamais un
+  échec.
+
+**Le contrôle lit le manuel comme le moteur, pas comme le site.** Une page qu'exige une nature tient
+son exigence même quand son nom n'est pas un onglet du site (§ 7) : le site ne la publie pas, et son
+build la signale.
+
+### Les données facultatives de la fiche (`9_Assets/zurp.yml`)
+
+La fiche d'un produit peut porter, en plus de ses champs habituels, trois données **facultatives**
+que la page du produit montre : **ses mesures** (`measurements`), **l'état de son dossier**
+(`fileStatus`) et **sa commande d'installation** (`installCommand`). Une fiche sans aucune des trois
+reste valide : une lib sans mesures publiées reste publiée.
+
+```yaml
+measurements:
+  # illustrative: true              # facultatif : des données de test, pas des mesures (plus bas)
+  conditions:                       # les cinq, obligatoires dès qu'il y a des mesures
+    machine: ESP32-S3 at 240 MHz, ESP-IDF 5.3
+    runs: 50                        # le nombre de passes, un entier ≥ 1
+    statistic: median               # la statistique retenue sur les passes
+    date: 2026-11-20                # AAAA-MM-JJ
+    commit: '3f9c2e1'               # le commit mesuré, entre guillemets
+  results:
+    - quantity: Decode time, 1 KB document    # ce qui est mesuré
+      value: 412                              # un nombre
+      unit: µs
+      protocol: BENCHMARKS.md#decode          # obligatoire : voir plus bas
+      reference:                              # facultatif : la comparaison
+        name: ArduinoJson 7
+        value: 1030                           # dans la même unité
+        better: lower                         # lower : plus bas est mieux ; higher : plus haut est mieux
+    - quantity: Peak RAM, 1 KB document
+      value: 312
+      unit: bytes
+      protocol: 7_Docs/footprint.md#ram       # sans comparaison : le cas normal d'une lib neuve
+
+fileStatus:                         # une liste d'entrées, chacune un état et un texte
+  - state: done                     # done | in-progress | not-started | out-of-scope
+    text: Streaming parser, objects and arrays nested 32 deep.
+  - state: out-of-scope
+    text: A DOM.
+
+installCommand: pio pkg install --library "zurp-softworks/gremlin"
+```
+
+- **Une mesure** dit ce qui est mesuré (`quantity`), sa valeur (`value`, un nombre) et son unité
+  (`unit`), et la référence de son **protocole** (`protocol`). Les **conditions** (`conditions`)
+  valent pour toutes les mesures de la fiche : la machine, le nombre de passes, la statistique
+  retenue, la date et le commit mesuré. Un commit fait de chiffres seuls serait lu comme un nombre :
+  écris-le entre guillemets.
+- **Pas de protocole, pas de ligne.** Le protocole est un chemin dans le dépôt du produit, depuis sa
+  racine (`BENCHMARKS.md#decode`, `7_Docs/footprint.md`), sans `/` en tête ni `..`, ou une adresse
+  `https://`. Le site en fait un lien (le fichier sur GitHub, ou l'adresse) : il ne lit jamais le
+  fichier, et ne vérifie pas qu'il existe. Une mesure sans protocole n'est pas publiée.
+- **La comparaison est facultative** (`reference`) : le nom d'un projet de référence, sa valeur dans
+  la même unité, et le sens qui gagne. Une lib neuve n'a pas d'amont : une mesure sans comparaison
+  est un cas normal, pas un manque. Les deux valeurs d'une comparaison sont strictement positives.
+- **L'écart à la référence n'est jamais écrit dans la fiche : le site le déduit** des deux valeurs,
+  pour qu'il ne les contredise jamais. Il en tire le facteur (la plus grande valeur sur la plus
+  petite, au moins 1) et le côté qui gagne (le produit, ou la référence ; à égalité, aucun). Une
+  mesure qui écrit elle-même un écart (`factor`, `winner`, `gap`, `comparison`) n'est pas publiée.
+- **L'état du dossier** est une liste d'entrées : chacune a un état, `done` (fait), `in-progress`
+  (en cours), `not-started` (pas commencé) ou `out-of-scope` (hors champ), et un texte.
+- **La commande d'installation** est un texte, la commande telle que l'utilisateur la tape.
+- **Des données de test se déclarent** : `illustrative: true`, dans le bloc `measurements` (à côté
+  de `conditions`). Pose-le tant que les chiffres de la fiche ne sont pas des mesures — un jeu de
+  test, de la forme d'une mesure, posé avant que la lib ait son banc. La page du produit montre
+  alors ses chiffres, avec l'écart toujours déduit, mais elle porte dans le bloc des mesures la
+  mention `ILLUSTRATIVE DATA — NOT A MEASUREMENT` et le tampon SPECIMEN à la place du tampon
+  MEASURED, qu'elle ne porte jamais. Retire-le (ou écris
+  `illustrative: false`, la même chose) le jour où ce sont de vraies mesures, rejouables par leur
+  protocole. Absent, il vaut `false`. Des données de test nomment des références fictives
+  (`Lorem Stack 1.0`), jamais un projet réel : des chiffres inventés contre un vrai projet seraient une fausse affirmation sur lui. Toute autre valeur que `true` ou `false`
+  (`yes`, `'true'`, `1`) écarte toutes les mesures de la fiche, que le rapport du catalogue nomme :
+  un jeu dont on ne sait pas s'il est mesuré n'est publié ni comme mesure, ni comme test.
+
+Une donnée fautive ne retire jamais le produit du site : une mesure ou une entrée mal formée
+(valeur qui n'est pas un nombre, comparaison incomplète, état inconnu, champ inconnu), une mesure
+sans protocole, des conditions incomplètes ou un `illustrative` qui n'est ni `true` ni `false`
+(aucune mesure n'est alors publiée) ne sont pas publiées,
+et le rapport du catalogue (résumé du job `build` du déploiement du site, onglet **Actions**) les
+nomme, avec le dépôt et le champ. Le reste de la fiche est publié.
+
+### Le slogan, facultatif
+
+`slogan`, une phrase courte, paraît à deux endroits, et nulle part ailleurs : sur la plaque du produit mis en
+avant, à l'accueil du site, entre sa catégorie et le bouton qui mène à sa page, dans la langue du lecteur ;
+et sur la carte d'aperçu du dépôt (§ 3), qui ne change pas avec le lecteur : en anglais, sinon dans la
+première langue écrite. La page du produit ne le montre pas. Un seul produit est mis en avant à la fois : le
+slogan des autres n'est que sur leur carte. Sans slogan, rien n'est affiché à sa place.
+
+### Une fiche en plusieurs langues
+
+Chaque champ de la fiche propre à l'organisation — `tagline`, `slogan`, `category`, `description`,
+`basedOn`, `posterAlt`, et les trois données ci-dessus — s'écrit une fois, ou **une fois par
+langue** : sous le champ, une ligne par langue, son étiquette de langue (`en`, `fr`, `pt-BR`…) puis
+sa valeur. Les champs du moteur (`name`, `section`, `status`, `poster`,
+`readmeImage`…) s'écrivent une fois.
+
+```yaml
+tagline:
+  en: Sleek but deadly Sony E adapter for astro cameras.
+  fr: Adaptateur Sony E élégant mais redoutable pour caméras astro.
+category:
+  en: Adapter
+  fr: Adaptateur
+```
+
+- **Un texte écrit une fois est en anglais**, la langue du site : la page le marque ainsi, et un
+  lecteur d'écran le prononce en anglais, même pour un lecteur français. Un texte écrit seulement en
+  français s'écrit donc par langue, avec la seule ligne `fr:` ; de même pour toute autre langue.
+- **La page porte toutes les langues** d'un champ écrit par langue, et le lecteur en voit une :
+  celle qu'il a choisie avec le bouton des langues, sinon celle de son navigateur, sinon l'anglais,
+  la langue du site, sinon la première que le champ écrit. Son choix est retenu d'une page à
+  l'autre. Sans JavaScript, la page montre l'anglais, sinon la première langue écrite.
+- **Le bouton des langues** est sur chaque page, en haut de la page : le site écrit ses propres
+  textes en anglais et en français, et toute page porte donc ces deux langues, que la fiche soit
+  écrite une fois ou par langue. Un seul choix vaut pour toute la page, les textes du site comme
+  les champs de la fiche.
+- **Ce qui ne peut pas changer avec le lecteur** — la description de la page pour les moteurs de
+  recherche, la carte d'aperçu (§ 3), dessinée au build — prend l'anglais, sinon la première langue
+  écrite.
+- **Le README de l'organisation** écrit toutes les langues d'un champ (l'accroche, « based on »),
+  dans l'ordre de la fiche, séparées par ` / `.
+- **Les trois données** (`measurements`, `fileStatus`, `installCommand`) s'écrivent de même, chaque
+  langue étant la donnée entière ; chaque langue est jugée seule : une langue fautive n'est pas
+  publiée, et le rapport du catalogue la nomme (`measurements.fr`), les autres le sont. La page en
+  porte une version par langue — le tableau des mesures, leurs conditions et leur tampon, l'état du
+  dossier, la commande d'installation —, ses blocs une seule fois.
+- **Aucune traduction n'est exigée**, et rien ne signale qu'elle manque : une fiche en une seule
+  langue est valide. Une langue fautive (une étiquette qui n'en est pas une) écarte le champ entier,
+  signalé, comme un champ mal formé.
+
+### Le workflow de signal
+
+{{#signal}}
+Le site relit ses dépôts produit à chaque déploiement ; un dépôt lui dit qu'il a changé en lui
+envoyant un signal. Copie [`{{{file}}}`]({{{file}}}) (ce dossier) **tel quel** en `{{{workflow}}}`
+du dépôt produit, **une seule fois**, et ne l'édite pas : le kit le tient à jour ici. À chaque
+release publiée, dépubliée ou supprimée, et à chaque push sur `main` qui touche l'un des chemins
+ci-dessous, il envoie l'événement `{{{event}}}` au dépôt du site,
+[{{{siteRepo}}}](https://github.com/{{{siteRepo}}}), avec le secret de l'organisation `{{{secret}}}`
+(un jeton autorisé à envoyer un événement à ce dépôt), que le dépôt produit doit pouvoir lire. Le
+workflow de release du § 6 envoie le même signal, avec le même secret.
+
+Un push sur `main` l'envoie quand il modifie un fichier de l'un de ces chemins, comme GitHub Actions
+lit les `paths` d'un workflow (`*` : tout caractère sauf `/` ; `**` : tout caractère ; `[…]` : l'un
+des caractères listés) :
+
+{{#watched}}
+- `{{{path}}}`
+{{/watched}}
+
+Un push qui ne change aucun de ces fichiers n'envoie rien, même s'il change un autre workflow, celui du
+contrôle compris (plus bas, « Le contrôle en CI ») : le site le voit à son déploiement suivant.
+{{/signal}}
+{{^signal}}
+Le kit n'écrit aucun workflow de signal : il ne connaît pas le dépôt du site. Un dépôt produit
+attend le déploiement suivant du site.
+{{/signal}}
+
+### Le contrôle en CI
+
+Le contrôle d'un membre dit, dans la CI du dépôt produit, ce que le build du site fera de lui : sa
+fiche, son affiche, l'image de son README, son manuel, les natures qu'il déclare et leurs exigences (plus haut, « Les
+natures du projet »), et ses écarts au kit (plus bas, « Ce que le build compare au kit »). Lui-même n'est pas copié dans le dépôt : chaque déploiement du site le publie dans
+[`check/`](check/) (ce dossier), avec la configuration de l'organisation qu'il lit, et la CI les
+récupère à chaque exécution.
+
+**Un projet sans CI** copie [`{{{check.workflow.file}}}`]({{{check.workflow.file}}}) (ce dossier) **tel
+quel** en `{{{check.workflow.workflow}}}` du dépôt produit, **une seule fois**. C'est un workflow
+complet : à chaque push et à chaque pull request, il récupère le dépôt, pose Node
+{{{check.workflow.nodeVersion}}} et lance le contrôle, sans secret.
+
+**Un projet qui a déjà une CI** y colle plutôt l'étape de [`{{{check.file}}}`]({{{check.file}}}), **une
+seule fois**, dans un workflow de
+{{#check.folders}}`{{{path}}}/`{{^last}} ou {{/last}}{{/check.folders}},
+sous les `steps:` d'un job qui a récupéré le dépôt (checkout) ; il lui faut `node` {{{check.workflow.nodeVersion}}} ou plus récent :
+
+```yaml
+{{{check.step}}}
+```
+
+**La ligne du contrôle** est la même dans le workflow et dans l'étape, la même pour tous les dépôts
+produit, et ne change pas. Ne la modifie pas : le build la cherche, telle quelle, dans les fichiers
+`.yml` et `.yaml` placés directement dans
+{{#check.folders}}`{{{path}}}/`{{^last}} ou {{/last}}{{/check.folders}},
+pas dans un sous-dossier (plus bas, « Ce que le build compare au kit »). À chaque exécution, elle
+récupère `{{{check.script}}}` et `{{{check.config}}}` à <{{{check.source}}}> (les fichiers bruts de
+GitHub, jamais son API, sans jeton), puis contrôle le dépôt :
+
+- **elle échoue** quand le contrôle trouve une erreur, son journal nommant le fichier et le champ :
+  ce pour quoi le build écarterait le produit — sa fiche (illisible, ou son `name`, sa `section` ou
+  son `status` absent ou qui n'est pas un texte), son slug —, et rien d'autre ; elle échoue aussi quand la configuration de l'organisation est
+  refusée ;
+- **elle passe** sinon, les avertissements dans son journal : ce que le build publierait sans, ou
+  tel qu'écrit (un champ obligatoire absent, un champ mal formé, un champ inconnu, une section ou un
+  statut hors du vocabulaire : « Démarrer un projet »), aucune affiche nommée, ce qui est permis (§ 2,
+  « L'affiche, facultative »), une affiche ou une image du README absente, illisible ou dont
+  l'extension n'est pas le format de ses octets, une faute de déclaration des natures, une exigence de nature
+  non remplie, à tout statut, aucune nature déclarée, un fichier ou une image du manuel (§ 7), et les écarts
+  au kit (plus bas), avec les mots du rapport du build. Quand il ne peut pas lire un fichier du kit
+  qu'il compare, il le dit (`kit comparison not run`, en le nommant) et contrôle le reste. Un dépôt
+  sans `{{{members.sheet}}}` n'est pas un membre : le contrôle le dit en une ligne, et passe ;
+- **quand le contrôle ne peut pas être récupéré** (pas de réseau, GitHub injoignable, une erreur
+  HTTP, plus de 60 secondes), elle avertit que **no check ran** (`NO CHECK RAN` dans son journal), et
+  passe : aucun contrôle n'a tourné, ce vert ne dit rien du dépôt.
+
+**Un changement des règles met jusqu'à 5 minutes** à atteindre la CI des dépôts produit : GitHub
+garde un fichier brut en cache 5 minutes. Rien ne change dans le dépôt : l'exécution suivante
+récupère les fichiers à nouveau.
+
+### Ce que le build compare au kit
+
+À chaque build, le site compare chaque dépôt produit publié à ce kit. Chaque écart est signalé, avec
+le dépôt et le fichier, dans le journal de l'étape « README kit » et le résumé du job `build` du
+déploiement du site (onglet **Actions**). **Un écart n'empêche jamais la publication du produit**,
+et ne fait jamais échouer le build : le produit est publié quand même. Les écarts :
+
+- `README.md` absent, ou sans le bloc d'en-tête de son produit (§ 2), ou avec ce bloc retouché, ou
+  resté à l'image d'avant (§ 2, « Quand recoller l'en-tête »), ou collé avant cette version (§ 2, « Un
+  bloc collé avant cette version ») ;
+- de même pour le bloc de pied de page (§ 2) ;
+{{#signal}}
+- `{{{workflow}}}` absent, ou différent de [`{{{file}}}`]({{{file}}}) (plus haut, « Le workflow de
+  signal ») ;
+{{/signal}}
+- la ligne du contrôle, absente de tous les fichiers `.yml` et `.yaml` placés directement dans
+  {{#check.folders}}`{{{path}}}/`{{^last}} ou {{/last}}{{/check.folders}} (plus haut, « Le contrôle en CI »).
+
+Le bloc d'en-tête, le bloc de pied de page{{#signal}} et le workflow de signal{{/signal}} sont comparés
+tels quels : une différence est un écart, même dans un commentaire, même une fin de ligne. Du workflow du
+contrôle copié dans le dépôt, seule la ligne du contrôle est comparée, pas le reste. Recolle le bloc ou
+l'étape, ou recopie le workflow. Le contrôle en CI du dépôt dit les mêmes écarts, avec les mêmes mots, en
+avertissement (plus haut, « Le contrôle en CI ») : inutile d'attendre le rapport du site pour les voir.
+
+## 6. Publier un logiciel
+
+Un produit publie le logiciel de sa carte dans une release GitHub, construite par GitHub Actions.
+Voici ce que la page du produit en montre aujourd'hui, et rien de plus :
+
+- **le tag de la release.** Le site lit la plus récente release publiée du produit (brouillons
+  exclus, prereleases comprises) ; le porte-étiquette du produit montre son tag (« Version »), ou
+  « No release » quand le produit n'en a aucune, et la page du produit mène à cette release (« Get
+  your copy ») quand il y en a une ;
+- **la commande d'installation.** La page du produit montre la commande de sa fiche,
+  `installCommand` (§ 5, « Les données facultatives de la fiche »), telle qu'écrite, à copier ; une
+  fiche sans `installCommand` n'en montre aucune ;
+- **aucun fichier de release à installer.** La page n'affiche aucun des fichiers attachés à une
+  release : ni firmware, ni image de carte, ni binaire, ni bouton qui installe depuis le navigateur.
+
+### Publier quelque chose à installer
+
+Un produit qui veut publier, depuis sa page, quelque chose à installer — un firmware, une image de
+carte, un binaire — **le signale aux mainteneurs du site avant de publier**, en disant ce qu'il
+publie, pour quelle carte, et comment on l'installe. Le site ajoute ce qu'il faut — à la page du
+produit, et à ce guide, qui dira alors comment nommer et décrire ces fichiers — : rien n'est
+construit d'avance. Tant que ce n'est pas fait, une release peut porter ces fichiers, mais la page
+du produit ne les montre pas.
+
+Un produit qui tourne sous le firmware d'un projet amont **ne publie rien** : il n'a rien à
+signaler.
+
+### Le workflow de release
+
+1. **Un tag semver** (`v1.2.0`), poussé sur le dépôt, lance le workflow de release.
+2. **GitHub Actions construit** les fichiers, **crée la release** et les y attache, avec
+   `softprops/action-gh-release`.
+3. **Le workflow envoie ensuite le signal{{#signal}} `{{{event}}}`{{/signal}}** au site{{#signal}}, avec
+   `{{{secret}}}`{{/signal}}, le secret de l'org qu'utilise déjà le workflow de signal du dépôt (§ 5,
+   « Le workflow de signal »). Le workflow de signal l'a déjà envoyé à la publication de la release ;
+   celui-ci le renvoie une fois la release construite, pour que le build qui suit la lise telle
+   qu'elle est publiée.
+
+{{=<% %>=}}
+<%#signal%>
+```yaml
+on:
+  push:
+    tags: ['v*.*.*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      # … construire les fichiers de la release dans out/ …
+      - name: Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: out/*
+      - name: Signal the site (<%& event %>)
+        env:
+          GH_TOKEN: ${{ secrets.<%& secret %> }}
+        run: gh api repos/<%& siteRepo %>/dispatches -f event_type=<%& event %>
+```
+<%/signal%>
+<%={{ }}=%>
+
+{{#signal}}
+Le signal à la main, avec `gh` connecté sous un compte qui peut écrire dans le dépôt du site :
+`gh api repos/{{{siteRepo}}}/dispatches -f event_type={{{event}}}` — ou, dans l'onglet **Actions**
+du site, « Deploy to GitHub Pages » → **Run workflow**.
+{{/signal}}
+{{^signal}}
+Le déploiement à la main : dans l'onglet **Actions** du site, « Deploy to GitHub Pages » → **Run
+workflow**.
+{{/signal}}
+
+## 7. Le manuel d'un produit
+
+La page d'un produit sur le site est sa **documentation d'utilisation** et sa vitrine : elle montre
+son **manuel d'assemblage et d'utilisation** ; son README est la documentation de ses développeurs,
+qui présente le projet et le contenu du dépôt. Le projet écrit le fond du manuel ; le site en tient
+la forme : mêmes onglets, mêmes titres, même style sur toutes les pages. Ce qui s'écarte de cette
+norme est signalé au build, jamais corrigé en silence.
+
+Chaque onglet que le projet écrit est **un bloc de la page du produit**, titré par le site. Les blocs
+se suivent dans l'ordre du vocabulaire (ci-dessous), après la commande d'installation de la fiche : le
+premier onglet d'abord — ce qu'est le produit —, puis les mesures de la fiche, puis les autres
+onglets, puis l'état du dossier. La page les montre tous, l'un sous l'autre, sans JavaScript (seul le
+choix de la langue en demande, plus bas) ; une liste, sous le nom du produit, mène à chacun.
+
+### Les fichiers
+
+Les onglets forment un **vocabulaire commun**, tenu par les mainteneurs du site et le même pour
+tous les produits. Le voici, dans l'ordre de la page ; chaque onglet est un fichier de
+`9_Assets/manual/`, au nom fixe, facultatif pour le site — une nature du projet peut en exiger un
+(§ 5, « Les natures du projet ») :
+
+| onglet | fichier | ce qu'il porte |
+|---|---|---|
+{{#manualTabs}}
+| {{{title}}} | `{{{id}}}.<langue>.md` | {{{holds}}} |
+{{/manualTabs}}
+
+- **Seuls ces noms sont publiés**, et seulement rangés directement dans `9_Assets/manual/`. Un
+  fichier `.md` de ce dossier dont le nom n'est pas `<onglet>.<langue>.md`, avec un onglet de ce
+  vocabulaire, n'est pas publié, et il est **signalé
+  au build** (voir plus bas) : `api.en.md`, `notes.en.md`, `Overview.md`, `setup.md`… Un tel
+  fichier peut pourtant tenir l'exigence d'une nature, sans être publié (§ 5, « Les natures du
+  projet »).
+- **Un sous-dossier de `9_Assets/manual/` n'est pas lu** : ses fichiers ne sont ni publiés ni
+  signalés, même au nom d'un onglet.
+- **Les titres des onglets sont ceux du site**, pas ceux du projet : le fichier n'en porte pas.
+- **Un onglet sans fichier n'apparaît pas** : la page n'a pas son bloc. Un produit sans aucun
+  fichier de manuel a une page sans bloc de manuel : sa fiche seule.
+
+### La langue
+
+Chaque onglet s'écrit dans une langue ou plusieurs, un fichier par langue : `<onglet>.en.md`,
+`<onglet>.fr.md`… — toute langue écrite comme une étiquette de langue (`en`, `fr`, `pt-BR`). **Le
+site publie toutes les langues livrées** : aucun fichier n'est écarté pour sa langue, et les images
+de chacun sont servies.
+
+- **Un onglet écrit en deux langues ou plus** : son bloc les porte toutes, et le lecteur en voit une,
+  comme pour un champ de la fiche écrit par langue (§ 5, « Une fiche en plusieurs langues ») —
+  celle qu'il a choisie avec le bouton des langues, sinon celle de son navigateur, sinon l'anglais,
+  sinon la première que l'onglet écrit ; sans JavaScript, l'anglais, sinon la première.
+- **Un onglet écrit dans une seule langue** est montré dans cette langue à tout lecteur. Écrit dans
+  une autre langue que l'anglais, une ligne en tête de son bloc le dit, pour les langues dont le site
+  a la phrase (aujourd'hui le français) : le site est en anglais.
+- **Aucune traduction n'est exigée** : un manuel en une seule langue est complet.
+
+### Le Markdown
+
+- **Un en-tête facultatif** entre deux lignes `---`, en tête du fichier (date, statut…) : il n'est
+  jamais affiché.
+- **Pas de titre de niveau 1** (`# …`) : le site pose le nom du produit et le titre du bloc. Les
+  sections commencent à `##`. La page range les titres du fichier sous le titre du bloc : le
+  premier titre du fichier prend le niveau juste en dessous, et chaque titre se range un niveau
+  sous le plus proche titre de niveau supérieur qui le précède, sans sauter de niveau (un `##`
+  suivi d'un `####` donne deux niveaux qui se suivent). Un `#` est rangé de la même façon, sous le
+  titre du bloc, jamais au niveau du nom du produit (un `#` suivi d'un `##` donne deux niveaux,
+  l'un sous l'autre), et il est signalé.
+- **Pas de HTML** : une balise écrite dans un manuel s'affiche en texte, elle n'est pas interprétée.
+  Tout ce qui se met en forme passe par le Markdown.
+- **Les liens** s'écrivent comme pour GitHub, et mènent au même endroit sur la page : vers un autre
+  fichier du manuel (`[Setup](setup.en.md)`), au bloc de son onglet ; vers une section d'un autre fichier
+  (`[Mise au point](usage.en.md#focus)`) ou du même (`[Installer](#installer)`), à cette section (voir
+  « Les ancres »). Un lien relatif vers un autre fichier du dépôt (`[schéma](../../1_Board/…pdf)`, relatif
+  au fichier `.md`), vers un fichier du manuel que la page ne montre pas, ou qui porte une requête
+  (`usage.en.md?plain=1`), mène à ce fichier sur GitHub ; un lien absolu (`https://…`) est inchangé.
+
+### Les images
+
+- **Relatives au fichier `.md`** (`![légende](images/vue.png)`, depuis `9_Assets/manual/`), et
+  **seulement sous `9_Assets/`**.
+- **PNG, JPEG, WebP ou AVIF.** Le site les décode et les sert lui-même, réencodées en WebP : aucune
+  image de plus de 600 Ko dans le site construit. Une source plus lourde passe, mais elle alourdit le
+  dépôt : vise moins de 1 Mo, 1600 px de large au plus (le site ne sert pas plus large).
+- **Une image est écartée dans cinq cas** : absente du dépôt (un chemin faux, un fichier pas poussé) ;
+  hors de `9_Assets/` ; donnée par une adresse en ligne (`https://…`, un badge par exemple) ; d'un autre
+  format que ces quatre (`.svg`, `.gif`…) ; illisible (un fichier abîmé, ou qui n'est pas une image).
+  Elle n'est pas affichée, ni un lien qui ne contenait qu'elle (`[![vue](vue.png)](page.md)`). Elle est
+  signalée avec le fichier du manuel qui l'appelle, le reste du manuel est publié, et le contrôle en CI
+  passe, avec un avertissement.
+- **Seules les images d'un fichier d'un onglet sont servies**, dans toutes ses langues : une image
+  du dossier qu'aucun fichier d'un onglet n'affiche n'est pas publiée.
+
+### Les ancres
+
+Chaque onglet a son ancre, stable, son nom de fichier sans la langue : {{#manualTabs}}`{{{siteUrl}}}/<slug>/#{{{id}}}`{{^last}}, {{/last}}{{/manualTabs}}.
+Elle mène à son bloc sur la page du produit, quand le produit écrit cet onglet. Les blocs de la fiche
+ont aussi la leur : `#installation`, `#measurements`, `#conditions` (la phrase des conditions de
+mesure) et `#status`. Un produit qui a
+quelque chose à installer (§ 6) n'a pas de bloc Setup pour autant : seul un fichier `setup.*.md` en
+fait un.
+
+Dans un fichier, l'ancre d'un titre est celle que GitHub lui donne : en minuscules, accents gardés,
+ponctuation retirée, un tiret par espace (`## Étape 2 : régler` → `#étape-2--régler`), `-1`, `-2`… à la suite
+pour un titre répété. Écris tes liens avec elle :
+
+- **dans le même fichier**, `#…` : le lien cherche d'abord un titre de ce fichier, donc dans la langue lue,
+  puis un bloc de la page. Une ancre qui n'est ni l'un ni l'autre ne mène nulle part : le lien est publié
+  tel qu'écrit, et signalé ;
+- **vers un autre fichier du manuel**, `usage.en.md#focus` : vise la section, le lien y mène. Un lecteur à
+  qui l'onglet visé est montré dans une autre langue arrive au bloc de cet onglet, dans sa langue : le site
+  ne devine pas quel titre français répond à un titre anglais. Une section que le fichier visé n'a pas mène
+  aussi au bloc, et elle est signalée.
+
+Sur la page du produit, l'ancre d'un titre porte son onglet et sa langue, `#<onglet>.<langue>.<ancre>`
+(`#usage.en.focus`) : c'est l'adresse à partager. Un lecteur à qui l'onglet est montré dans une autre langue
+arrive à son bloc (sans JavaScript, il reste en haut de la page). Pour un lien venu d'ailleurs qui doit durer,
+vise le bloc : son ancre ne change pas quand un titre change.
+
+### Demander un onglet
+
+Un dépôt qui a besoin d'une page de manuel que le site n'affiche pas — un onglet absent du
+vocabulaire — ne l'invente pas : il le signale aux mainteneurs du site, en disant
+ce que la page porterait. Les conditions pour qu'il soit ajouté, et ce que devient son fichier en
+attendant, sont dans « Demander un élément nouveau » (avant le § 1). Une fois l'onglet au vocabulaire,
+le projet écrit son fichier, et le site le publie au build suivant.
+
+### Ce que le site signale
+
+Le rapport du catalogue (résumé du job `build` du déploiement du site, onglet **Actions**) dit, par
+produit, quels fichiers de manuel ont été lus et dans quelle langue, puis chaque problème de manuel,
+en nommant le dépôt et le fichier :
+
+- un fichier hors vocabulaire : un `.md` de `9_Assets/manual/` dont le nom n'est pas celui d'un
+  onglet (voir « Demander un onglet ») ;
+- une image écartée : absente, hors de `9_Assets/`, en ligne, d'un autre format ou illisible
+  (« Les images ») ;
+- un titre de niveau 1 (`# …`) ;
+- un lien vers une ancre qui n'existe pas (`#…`), nommée ;
+- un lien vers une section que le fichier visé n'a pas (`usage.en.md#…`), avec ce fichier et la section ;
+- un fichier illisible (pas du texte UTF-8).
+
+Aucun de ces problèmes ne retire le produit du site ni n'interrompt le build : le site publie, le
+rapport signale, et la correction se fait dans le dépôt du produit.

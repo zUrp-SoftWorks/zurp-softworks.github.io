@@ -1,0 +1,9 @@
+# The texts of content/licences.yml a page shows, in French: the label of a licence the site does not
+# recognise — src/lib/translations.mjs (SHOWN_TEXTS). The names of the licences and the badges of the
+# READMEs (images) stay as content/licences.yml writes them.
+
+software:
+  unrecognised: Autre licence
+
+hardware:
+  unrecognised: Autre licence

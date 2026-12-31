@@ -1,0 +1,32 @@
+---
+// What the <head> of a page holds for its languages, after its <title> (src/layouts/Layout.astro),
+// on a page that holds two languages or more (src/lib/languages.mjs) — every page, since the site's
+// own texts are written in English and in French; nothing on a page that would hold one:
+//   - the engine's mechanism (zurp-o-matic/lang/page.mjs, langHead): a <style> that hides, without
+//     JavaScript, every version but the one the build shows (English, else the first a content
+//     writes), and an inline <script> that shows the reader's language before the first paint — the
+//     one chosen with the button, else the browser's, else English — and wires the button; it makes
+//     no request: every language is in the page.
+// The site's own look of the groups and of the button is with its other styles (src/styles/shop.css).
+// scripts/check-dist.mjs checks the mechanism's head, and the languages of the site, on every page
+// (scripts/lib/check-languages.mjs, langPageProblems), and that the page without JavaScript shows no
+// French (noScriptProblems).
+import { headOf } from '../lib/languages.mjs';
+
+interface Props {
+  /** The languages the page holds. */
+  langs: string[];
+}
+
+const { langs } = Astro.props;
+const head = langs.length > 1 ? headOf(langs) : null;
+---
+
+{
+  head && (
+    <Fragment>
+      <style is:inline set:html={head.style}></style>
+      <script is:inline set:html={head.script}></script>
+    </Fragment>
+  )
+}

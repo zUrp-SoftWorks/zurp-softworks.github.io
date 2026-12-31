@@ -1,0 +1,47 @@
+# The catalog's vocabulary: sections, status labels, status badge texts — read by src/lib/vocabulary.mjs
+# (site, README kit, status badge JSON).
+
+# The titles of the sections and the labels of the statuses are in French in content/fr/catalog.yml,
+# under the same ids: change the two together (src/lib/translations.mjs, SHOWN_TEXTS).
+
+# Catalog sections, in display order (home page shelves, org README). `id` is what a product sheet
+# names in its `section:` field — change an id only together with every sheet using it; `title` is
+# free text, which the home page shows only when two sections or more hold a product. Inside a section, the order of the products is not set here: the latest release first,
+# then by name (zurp-o-matic/catalog/assemble.mjs). The ids are also the engine's vocabulary
+# (zurp-o-matic.yml `vocabulary.sections`, `vocabulary.statuses`): the two change together. A
+# section a sheet writes out of this list has its shelf after these, by name, titled by its value as
+# written (src/lib/vocabulary.mjs, sectionTitle).
+sections:
+  - id: software
+    title: SoftWare
+
+# Status of a product: its label (its shelf label, org README, status badge of the product README),
+# the colour of that badge (a shields.io colour name), and `soon: true` for a product still to come:
+# without a release, its page says so (content/site.yml, `product.soon`). A status out of this list is
+# shown by its value, as written (src/lib/vocabulary.mjs, statusLabel).
+statuses:
+  wip:
+    label: WIP
+    badgeColor: orange
+    soon: true
+  future:
+    label: Future
+    badgeColor: lightgrey
+    soon: true
+  released:
+    label: Released
+    badgeColor: brightgreen
+
+# The status badge at the top of each product README: shields.io renders it from a JSON the site
+# publishes at each build, https://zurp-softworks.github.io/brand/status/<slug>.json
+# (src/lib/status-badge.mjs). `label` is the left part of the badge; `message`, the right part, is a
+# Mustache template: {{status}} is the label of the product's status (above), and
+# {{#release}}…{{/release}} shows only when the product has a release, {{release}} being the tag of
+# its latest one. The colour is the status's `badgeColor`. A status a sheet writes out of `statuses`
+# (the engine publishes it as written) is shown by its value, as written, on a badge of `otherColor`,
+# a neutral grey.
+statusBadge:
+  label: status
+  message: '{{status}}{{#release}} · {{release}}{{/release}}'
+  otherColor: lightgrey
+

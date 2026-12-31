@@ -1,0 +1,122 @@
+# The texts of content/site.yml a page shows, in French: the same keys, the same markers ({{…}}, said
+# beside each text in content/site.yml), nothing else — src/lib/translations.mjs (SHOWN_TEXTS) lists them,
+# and the build fails on a text missing here or on one no page shows. What stays English in every
+# language (the name, the <title>, the README kit's texts) is not written here:
+# src/lib/translations.mjs (UNSHOWN_TEXTS) says each one and why. A tab of the manual is found by its `id`.
+#
+# French as it is written: every accent, the non-breaking space before « : », and the tone of the
+# site, never a word-for-word copy of the English. Names are not translated (zUrp SoftWorks,
+# zurp-o-matic, GitHub, the products), nor the values of a sheet.
+
+header:
+  homeLabel: zUrp SoftWorks — accueil
+  subtitle: Notre labeur. Votre bonheur.
+
+footer:
+  maker:
+    label: Fabricant
+    phrase:
+      - Une société de
+      - "zUrp\u00A0Industries"
+  shelves:
+    label: Rayons par
+  restocked:
+    label: Réassort
+    rev: 'rév. {{rev}}'
+  source:
+    label: Code source
+  stock:
+    label: En stock
+
+languages:
+  label: Langue
+  names:
+    en: EN
+    fr: FR
+
+home:
+  newTitle: Nouveau en rayon
+  tellMore: Dites-m’en plus !
+  catalogTitle: Rayon logiciels
+  moreTitle: Autres logiciels
+  moreText: Emplacement réservé aux prochaines sorties.
+  sticker: 'Autocollant usé : Low-Tech & DIY, 100 % compatible DIY, avec un chat en pixels qui traîne un arc-en-ciel.'
+  carton: "Petit carton zUrp Industries posé à l'envers : les flèches de son étiquette « This side up » pointent vers le sol."
+
+label:
+  licence: Licence
+  noLicence: NONE
+  version: Version
+  noRelease: Aucune version
+  status: Statut
+  price: Prix
+  amount: $0.00
+
+box:
+  alt: 'La boîte de {{product}}'
+  provisional: 'Boîte provisoire de {{product}}'
+
+product:
+  information: Fiche produit
+  category: Catégorie
+  software: Licence logicielle
+  hardware: Licence matérielle
+  copy: Prenez votre exemplaire
+  soon: Bientôt dans votre rayon
+  source: Code source inclus
+  newTabArrow: ↗
+  contents: 'Sur la page de {{product}}'
+  install:
+    title: Installation
+    prompt: $
+  value: '{{value}} {{unit}}'
+  factor: '×{{factor}}'
+  none: —
+  wins: '{{name}} l’emporte'
+  tie: Égalité
+  measurements:
+    title: Mesures
+    quantity: Grandeur
+    reference: Référence
+    product: '{{product}}'
+    gap: Rapport
+    referenceValue: '{{name}} · {{value}}'
+    conditions: >-
+      Conditions de mesure : {{machine}}, {{runs}}, {{statistic}}. Chaque grandeur renvoie
+      à son protocole, rejouable. Une ligne sans protocole n’est pas publiée.
+    run: '{{runs}} passe'
+    runs: '{{runs}} passes'
+    commit: Commit
+    passes: Passes
+    passesValue: '{{runs}} · {{statistic}}'
+    machine: Machine
+    date: Date
+    valid: Valable pour le seul commit ci-dessus.
+    stamp: MESURÉ
+    specimen: SPÉCIMEN
+    illustrative: DONNÉES ILLUSTRATIVES — PAS UNE MESURE
+  fileStatus:
+    title: État du dossier
+    state: État
+    item: Élément
+    states:
+      done: FAIT
+      in-progress: EN COURS
+      not-started: PAS COMMENCÉ
+      out-of-scope: HORS CHAMP
+  manual:
+    label: Mode d’emploi
+    frames:
+      code: Bloc de code
+      table: Tableau
+    fallback:
+      fr: Écrite en français seulement — cette page du manuel n’a pas encore sa version anglaise.
+    tabs:
+      - id: overview
+        title: Vue d’ensemble
+      - id: assembly
+        title: Assemblage
+      - id: setup
+        title: Mise en route
+      - id: usage
+        title: Utilisation

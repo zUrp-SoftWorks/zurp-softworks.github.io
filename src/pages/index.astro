@@ -1,0 +1,521 @@
+---
+// The home page, the software shelves of the shop, in this order: under the full header, which
+// says the motto and the pitch (src/components/SiteHeader.astro: this page does not repeat them),
+// the shelving, one piece of furniture (src/styles/shelf.css) on three levels, the first two under
+// a canopy each; the foot.
+// - « New on the shelf », with the human's sticker stuck on its canopy — neither a link nor a button —:
+//   the product put forward — content/site.yml `featured` or the catalog says which
+//   (src/lib/shelves.mjs, featuredOf), never this page —, its box on the shelf, its plate hung in the holes
+//   of the panel, the whole of it a link to its page, its button stretched over it, but the pegs;
+// - the catalog: every product a box standing over its label, both leading to its page (Box.astro,
+//   ShelfLabel.astro), in rows of four places at most, each row with its shelf and its edge; then the
+//   place kept for the next releases, « More software », and the free places of its row, an empty
+//   holder each, an ornament;
+// - a low shelf, a decoration: a small box alone on it (src/components/LowShelf.astro). Then the plinth,
+//   which stands on the foot of the page.
+// Two versions, a telephone's and a computer's, and one width where all of it changes, the header's: 720 px
+// (src/components/SiteHeader.astro). Over it, other widths fit to the window the places of a row, the plate, its
+// texts and its button, the room around the box put forward, and the sticker.
+// The sections and their order are content/catalog.yml's, then those a sheet writes out of it, by name
+// (shelvesOf); inside a section, the catalog's order. A section is titled only when there are two or
+// more: alone, it is what the canopy says. The texts are content/'s, each in every language of
+// the site (inSiteLangs), in a group of the engine's mechanism (src/components/Lang.astro).
+// `data-home`, `data-shelf-title`, `data-slot`, `data-reserved`, `data-free`, `data-sticker`, `data-ornament`, `data-plate` are what
+// scripts/lib/check-page.mjs, check-shelves.mjs and check-clicks.mjs read. The social card is the layout's default.
+import { Image } from 'astro:assets';
+import sticker from '../assets/brand/diy-sticker.png';
+import Box from '../components/Box.astro';
+import Canopy from '../components/Canopy.astro';
+import Lang from '../components/Lang.astro';
+import LowShelf from '../components/LowShelf.astro';
+import ShelfBack from '../components/ShelfBack.astro';
+import ShelfEdge from '../components/ShelfEdge.astro';
+import ShelfLabel from '../components/ShelfLabel.astro';
+import { getCatalog } from '../data/catalog';
+import PlateBack from '../components/PlateBack.astro';
+import Layout from '../layouts/Layout.astro';
+import { siteContent } from '../lib/content.mjs';
+import { catalogContent, sectionTitle } from '../lib/vocabulary.mjs';
+import { langAttributesOf, inSiteLangs, memberLang, pageLangs, slotFieldsOf, versionsOf, withSiteLangs } from '../lib/languages.mjs';
+import { pageOptionsIn, soonText } from '../lib/sheet-page.mjs';
+import { featuredOf, featuredWarning, freePlaces, shelvesOf } from '../lib/shelves.mjs';
+import { widestWord } from '../lib/word-width.mjs';
+
+const site = siteContent();
+const catalog = await getCatalog();
+const shelves = shelvesOf(catalogContent().sections, catalog);
+const titled = shelves.length > 1;
+/** The heading of a label: under the title of its section, else under the canopy's. */
+const LabelHeading = titled ? 'h4' : 'h3';
+const free = freePlaces((shelves.at(-1)?.products.length ?? 0) + 1);
+const featured = featuredOf(catalog, site.featured);
+/** The name, the tagline and the slogan on the plate are no larger than their widest word lets them be, in any language: no word of them is cut while the plate can hold it. */
+const widestStyle = (text: unknown) => `--widest:${Math.max(...(versionsOf(text)?.versions.map((v) => String(v.value)) ?? [String(text)]).map(widestWord)).toFixed(3)}`;
+/** A sign French sets apart from its word is never alone on a line: the space before it, as a sheet writes it, does not break. */
+const tied = (text: string) => text.replace(/\s+(?=[?!:;»])/g, '\u00a0');
+const sloganOf = (value: unknown) => (typeof value === 'string' ? tied(value) : Object.fromEntries(Object.entries(value as Record<string, string>).map(([lang, text]) => [lang, tied(text)])));
+const slogan = featured?.slogan ? sloganOf(featured.slogan) : null;
+const warning = featuredWarning(catalog, site.featured);
+if (warning) console.warn(`\n[WARN] ${warning}`);
+const texts = inSiteLangs((lang) => {
+  const { home } = siteContent(undefined, lang);
+  return {
+    newTitle: home.newTitle,
+    tellMore: home.tellMore,
+    soon: featured && soonText(featured, pageOptionsIn(undefined, lang)),
+    catalogTitle: home.catalogTitle,
+    moreTitle: home.moreTitle,
+    moreText: home.moreText,
+    sticker: home.sticker,
+  };
+});
+/** A section the site does not know is said as its sheet writes it. */
+const shelfLang = (id: string) => (catalogContent().sections.some((s: { id: string }) => s.id === id) ? {} : memberLang(id));
+const shelfTitle = (id: string) => inSiteLangs((lang) => sectionTitle(catalogContent(undefined, lang).sections, id));
+const langs = withSiteLangs(pageLangs(catalog.flatMap((p) => slotFieldsOf(p, p === featured).map((f) => (p as Record<string, unknown>)[f]))));
+---
+
+<Layout title={site.name} home langs={langs}>
+  <main>
+    <div class="rack">
+      {featured && (
+        <section aria-labelledby="new-title" data-home="new" data-product={featured.slug}>
+          <Canopy id="new-title" title={texts.newTitle} paint="yellow">
+            <Image src={sticker} {...langAttributesOf({ alt: texts.sticker })} width={864} widths={[216, 324, 432, 648, 864]} sizes="(max-width: 719px) 150px, 216px" format="webp" quality={80} class="sticker" data-sticker />
+          </Canopy>
+          <div class="new-level">
+            <ShelfBack />
+            <ShelfEdge />
+            <div class="new-place"><Box product={featured} widths={[320, 480, 640, 960, 1200]} sizes="(max-width: 719px) calc(100vw - 80px), 600px" eager href={`/${featured.slug}/`} /></div>
+            <div class="plate new-plate" data-plate>
+              <PlateBack />
+              <div class="plate-face new-card">
+                <div class="new-texts">
+                  <h3 class="new-name" style={widestStyle(featured.name)} data-new-name>{featured.name}</h3>
+                  <span class="stripes" aria-hidden="true" data-ornament="stripes"></span>
+                  {featured.tagline && <p class="new-tagline titling" style={widestStyle(featured.tagline)} {...memberLang(featured.tagline)} data-new-tagline><Lang value={featured.tagline} /></p>}
+                  {featured.category && <p {...memberLang(featured.category)} data-new-category><Lang value={featured.category} /></p>}
+                  {slogan && <p class="new-slogan titling" style={widestStyle(slogan)} {...memberLang(slogan)} data-new-slogan><Lang value={slogan} /></p>}
+                </div>
+                <div class="new-row">
+                  <p><a class="button" href={`/${featured.slug}/`} data-new-link><Lang value={texts.tellMore} /></a></p>
+                  {texts.soon && <p class="new-soon" data-soon><Lang value={texts.soon} /></p>}
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      )}
+
+      <section id="catalog" aria-labelledby="catalog-title" data-home="catalog">
+        <Canopy id="catalog-title" title={texts.catalogTitle} paint="ivory" />
+        {shelves.map((shelf, i) => (
+          <section aria-labelledby={titled ? shelf.anchor : undefined} data-shelf={shelf.id}>
+            {titled && <h3 id={shelf.anchor} class="shelf-title" {...shelfLang(shelf.id)} data-shelf-title><Lang value={shelfTitle(shelf.id)} /></h3>}
+            <ul class="shelf rows" data-rows>
+              {shelf.products.map((p) => (
+                <li class="slot" data-slot={p.slug}>
+                  <div class="place"><ShelfBack /><Box product={p} widths={[280, 420, 600]} sizes="(max-width: 719px) calc(100vw - 80px), 240px" href={`/${p.slug}/`} /></div>
+                  <div class="holder"><ShelfEdge /><ShelfLabel product={p} as={LabelHeading} href={`/${p.slug}/`} /></div>
+                </li>
+              ))}
+              {i === shelves.length - 1 && (
+                <Fragment>
+                  <li class="slot" data-reserved>
+                    <div class="place"><ShelfBack /></div>
+                    <div class="holder">
+                      <ShelfEdge />
+                      <div class="label paper">
+                        <LabelHeading class="label-name titling" data-more-title><Lang value={texts.moreTitle} /></LabelHeading>
+                        <p class="more-text" data-more><Lang value={texts.moreText} /></p>
+                      </div>
+                    </div>
+                  </li>
+                  {free.map((places) => (
+                    <li class="slot" aria-hidden="true" data-free={places.join(' ')}>
+                      <div class="place"></div>
+                      <div class="holder"><span class="holder-empty"></span></div>
+                    </li>
+                  ))}
+                </Fragment>
+              )}
+            </ul>
+          </section>
+        ))}
+      </section>
+
+      <LowShelf />
+      <div class="plinth" aria-hidden="true" data-ornament="plinth"></div>
+    </div>
+  </main>
+</Layout>
+
+<style>
+  /* Not stretched, unlike the other pages': in a window higher than the page, the foot takes the room left
+     (src/components/SiteFooter.astro), never a gap under the unit. */
+  main {
+    flex: none;
+    padding-top: 40px;
+  }
+
+  /* The unit: two uprights, in one piece from the first canopy to the floor, their slots in a row. */
+  .rack {
+    position: relative;
+    width: calc(100% - 2 * var(--rack-side));
+    max-width: var(--rack);
+    margin: 0 auto;
+    padding: 0 var(--post);
+  }
+
+  .rack::before,
+  .rack::after {
+    content: '';
+    position: absolute;
+    top: 20px;
+    bottom: 0;
+    left: 0;
+    width: var(--post);
+    background:
+      url('../assets/furniture/post.webp'),
+      radial-gradient(ellipse 2.5px 7px, var(--void) 0 90%, transparent) center / 100% 30px,
+      linear-gradient(90deg, var(--abs), color-mix(in srgb, var(--ivory) 27%, var(--smoked)) 22%, color-mix(in srgb, var(--ivory) 11%, var(--smoked)) 55%, var(--sheet-dark));
+  }
+
+  .rack::after {
+    right: 0;
+    left: auto;
+    transform: scaleX(-1);
+  }
+
+  /* A canopy stands out of the unit, on both sides. */
+  .rack :global(.canopy) {
+    margin: 0 calc(-1 * var(--post) - var(--out, 4px));
+  }
+
+  .plinth {
+    height: 30px;
+    background:
+      url('../assets/furniture/rail.webp') 0 0 / var(--matter),
+      linear-gradient(color-mix(in srgb, var(--ivory) 21%, var(--smoked)) 0 2px, var(--sheet) 3px, var(--abs));
+  }
+
+  /* The human's sticker, askew, on the sheet of the canopy: raised a little, since its image, once
+     turned, leaves more empty over it than under it. */
+  .sticker {
+    flex: none;
+    width: clamp(86px, 60vw - 106px, 150px);
+    rotate: 9deg;
+    translate: 0 -1.5%;
+    filter: drop-shadow(0 2px 1px var(--shadow)) drop-shadow(3px 6px 7px var(--shadow-cast));
+  }
+
+  /* The first level, on a narrow screen: the box on its shelf, the plate under the edge. */
+  .new-level {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    padding-bottom: 28px;
+    background: linear-gradient(transparent 60%, var(--void));
+  }
+
+  .new-level > :global(.depth) {
+    grid-area: 1 / 1 / 2 / -1;
+  }
+
+  .new-level > :global(.under) {
+    grid-area: 2 / 1 / 3 / -1;
+  }
+
+  .new-place {
+    --box-width: calc(100vw - 80px);
+    --box-height: 420px;
+    grid-area: 1 / 1;
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    min-width: 0;
+    padding: 52px calc(var(--cheek) + 10px) calc(var(--deck) * 0.26);
+  }
+
+  .new-plate {
+    grid-area: 2 / 1;
+    margin: 62px 12px 8px;
+  }
+
+  .new-card,
+  .new-texts {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  /* The name, the tagline and the slogan are sized by the width of the plate (cqi), not by the screen's. The button is
+     out of this container, which would hold the link stretched from it. */
+  .new-texts {
+    container-type: inline-size;
+  }
+
+  .new-name {
+    font-size: clamp(1.5rem, calc(100cqi / var(--widest)), 4.6rem);
+    line-height: 0.95;
+    text-transform: uppercase;
+  }
+
+  /* The three stripes of the sign. */
+  .stripes {
+    width: 82px;
+    height: 32px;
+    margin: 4px 0 8px 9px;
+    background: linear-gradient(90deg, var(--yellow) 0 24px, transparent 24px 29px, var(--orange) 29px 53px, transparent 53px 58px, var(--red) 58px);
+    transform: skewX(-28deg);
+  }
+
+  .new-tagline {
+    font-size: clamp(1.5rem, calc(100cqi / var(--widest)), 2.6rem);
+    line-height: 1.05;
+  }
+
+  /* Read with the button, not with the tagline: much smaller than it, and set apart from the texts above. */
+  .new-slogan {
+    margin-top: 14px;
+    font-size: max(1rem, min(clamp(1.25rem, 8.5cqi, 1.75rem), 100cqi / var(--widest)));
+    line-height: 1.15;
+  }
+
+  /* The button and what is said under it, at the foot of the plate. */
+  .new-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+    margin-top: auto;
+    padding-top: 14px;
+    text-align: center;
+  }
+
+  .new-row .button {
+    display: block;
+    padding: 14px 8px;
+    font-size: 1.125rem;
+  }
+
+  /* The button is stretched over the whole plate; lit when the box or the plate is under the pointer. */
+  .new-row .button::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+
+  .new-level:has(:global(a:hover)) .button {
+    border-color: var(--yellow);
+    background-color: var(--yellow);
+  }
+
+  .new-soon {
+    color: var(--yellow);
+    font-weight: 700;
+    line-height: 1.25;
+  }
+
+  /* A strip of sheet under the canopy, in front of its shadow: no shadow falls on its text. */
+  .shelf-title {
+    position: relative;
+    z-index: 3;
+    padding: 8px calc(var(--cheek) + var(--label-side)) 10px;
+    border-top: 2px solid var(--metal-lit);
+    background: url('../assets/furniture/metal.webp') var(--sheet);
+    box-shadow: 0 12px 16px -4px var(--shadow);
+    font-size: 1.75rem;
+  }
+
+  .rows {
+    --box-width: calc(100vw - 80px);
+    --box-height: 340px;
+  }
+
+  /* The furniture of a row is shown by its first place, a free place by the rows that have it. */
+  .rows :global(.depth),
+  .rows :global(.under),
+  .slot[data-free] {
+    display: none;
+  }
+
+  .more-text {
+    margin-top: 6px;
+    font-size: 0.9375rem;
+    line-height: 1.35;
+  }
+
+  @media (width < 720px) {
+    .rows .slot :global(.depth),
+    .rows .slot :global(.under) {
+      display: block;
+    }
+  }
+
+  @media (width >= 720px) {
+    .rows {
+      --box-width: 240px;
+      --box-height: 290px;
+    }
+  }
+
+  @media (720px <= width < 920px) {
+    .rows {
+      --places: 2;
+    }
+
+    .rows .slot:nth-child(2n + 1) :global(.depth),
+    .rows .slot:nth-child(2n + 1) :global(.under) {
+      display: block;
+    }
+
+    .slot[data-free~='2'] {
+      display: grid;
+    }
+  }
+
+  @media (920px <= width < 1200px) {
+    .rows {
+      --places: 3;
+    }
+
+    .rows .slot:nth-child(3n + 1) :global(.depth),
+    .rows .slot:nth-child(3n + 1) :global(.under) {
+      display: block;
+    }
+
+    .slot[data-free~='3'] {
+      display: grid;
+    }
+  }
+
+  @media (width >= 1200px) {
+    .rows {
+      --places: 4;
+    }
+
+    .rows .slot:nth-child(4n + 1) :global(.depth),
+    .rows .slot:nth-child(4n + 1) :global(.under) {
+      display: block;
+    }
+
+    .slot[data-free~='4'] {
+      display: grid;
+    }
+  }
+
+  /* The box on the left; on its right the plate, upright, hung on the panel over the shelf: `--columns` and
+     `--rows`, the holes from its first pegs to its last ones, both counted. The holes are counted from the
+     right side of the panel and from its top, as the plate is placed: its pegs are in them at any width.
+     The columns leave the box more room than the plate takes. */
+  @media (width >= 720px) {
+    .rack {
+      --out: 12px;
+    }
+
+    .sticker {
+      width: 170px;
+      margin-right: 14px;
+    }
+
+    .new-level {
+      --deck: 84px;
+      --holes-from: 100%;
+      --columns: 8;
+      --rows: 10;
+      grid-template-columns: minmax(0, 1fr) auto;
+      padding-bottom: 44px;
+    }
+
+    .new-place {
+      --box-width: 600px;
+      --box-height: 575px;
+      padding: 34px 10px calc(var(--deck) * 0.26) 20px;
+    }
+
+    .new-plate {
+      /* From the edge of the plate to the middle of its pegs, and from the edge of the panel to its first hole. */
+      --in: calc(var(--rim) + var(--hole) / 2);
+      --first: calc(var(--hole) / 2);
+      grid-area: 1 / 2;
+      align-self: start;
+      width: calc(var(--columns) * var(--hole) + 2 * var(--rim));
+      min-height: calc(var(--rows) * var(--hole) + 2 * var(--rim));
+      margin: calc(2 * var(--hole) + var(--first) - var(--in)) calc(var(--cheek) + var(--hole) + var(--first) - var(--in)) calc(var(--deck) + var(--hole)) 0;
+    }
+  }
+
+  /* The box is small there: the plate, higher than it, would leave a void over it. Its texts are tightened. */
+  @media (720px <= width < 860px) {
+    .new-card,
+    .new-texts {
+      gap: 6px;
+    }
+
+    .stripes {
+      margin-block: 2px;
+    }
+
+    .new-tagline {
+      font-size: clamp(1.5rem, calc(100cqi / var(--widest)), 2rem);
+    }
+
+    .new-row {
+      gap: 10px;
+      padding-top: 8px;
+    }
+
+    .new-row .button {
+      padding-block: 10px;
+    }
+  }
+
+  @media (760px <= width < 860px) {
+    .new-level {
+      --columns: 9;
+    }
+  }
+
+  @media (860px <= width < 960px) {
+    .new-level {
+      --columns: 10;
+      --rows: 13;
+    }
+  }
+
+  @media (960px <= width < 1060px) {
+    .new-level {
+      --columns: 11;
+      --rows: 14;
+    }
+  }
+
+  @media (1060px <= width < 1200px) {
+    .new-level {
+      --columns: 12;
+      --rows: 16;
+    }
+  }
+
+  @media (width >= 1060px) {
+    .sticker {
+      width: 200px;
+    }
+  }
+
+  @media (width >= 1200px) {
+    .new-level {
+      --columns: 13;
+      --rows: 17;
+    }
+
+    .new-place {
+      padding-right: 26px;
+      padding-left: 44px;
+    }
+
+    .new-row .button {
+      font-size: 1.25rem;
+    }
+  }
+</style>

@@ -1,0 +1,22 @@
+---
+// The script of an address that names a heading of a manual in a language the reader does not see
+// (src/lib/manual-arrival.mjs): it takes them to its block, as the page loads and when the address changes.
+// Only the page of a product with a tab of its manual in two languages or more loads it: elsewhere every
+// heading is displayed. Without it, such an address leaves the page where it is.
+//
+// THE ADDRESS becomes the block's, in the place of the one that was asked for (no step more in the history).
+// The browser then goes there as to any anchor: under the bar (scroll-padding-top), again if the page is
+// still loading, the keyboard going on from there. A script that scrolled would have to redo all of it, and
+// would take the reader away from where they were at each reload.
+---
+
+<script>
+  import { blockInstead } from '../lib/manual-arrival.mjs';
+
+  const arrive = () => {
+    const block = blockInstead(window.location.hash, (id) => document.getElementById(id));
+    if (block) window.location.replace(`#${block}`);
+  };
+  window.addEventListener('hashchange', arrive);
+  arrive();
+</script>

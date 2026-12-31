@@ -1,0 +1,97 @@
+---
+// The last level of the shelving, at the foot of the home page: a low shelf, empty but for a small box,
+// set down upside down on its right. A decoration, whatever the catalog holds: no canopy, no title, no
+// label, no place, and nothing to click. It is made of the furniture of the other levels (ShelfBack.astro,
+// ShelfEdge.astro, src/styles/shelf.css); the joke is in the image, and only its alt text says it.
+// The box is the human's image, whole. As a product's, it stands by its visible foot (`--foot`,
+// src/lib/box-foot.mjs) and has the shadow of what stands on a shelf (`--standing`): nothing in front of
+// it on the shelf. But its nearest corner is over the edge, by `--past`: there, and there only, a short
+// shadow falls on the front of the edge.
+// `data-home`, `data-carton` and `data-ornament` are what scripts/lib/check-page.mjs and check-shelves.mjs read.
+import { Image } from 'astro:assets';
+import carton from '../assets/brand/zurp-industries-carton.webp';
+import { footOf } from '../lib/box-foot.mjs';
+import { sourcePath } from '../lib/source-path';
+import { siteContent } from '../lib/content.mjs';
+import { langAttributesOf, inSiteLangs } from '../lib/languages.mjs';
+import ShelfBack from './ShelfBack.astro';
+import ShelfEdge from './ShelfEdge.astro';
+
+const alt = inSiteLangs((lang) => siteContent(undefined, lang).home.carton);
+const foot = `--foot:${((await footOf(sourcePath(carton))) * 100).toFixed(3)}%`;
+---
+
+<div class="low" data-home="low">
+  <div class="low-inside">
+    <ShelfBack />
+    <div class="carton">
+      <span class="carton-shade" aria-hidden="true" data-ornament="shade"></span>
+      <Image src={carton} {...langAttributesOf({ alt })} width={432} widths={[144, 216, 288, 432]} sizes="(max-width: 719px) 144px, 216px" format="webp" quality={80} loading="lazy" class="carton-image" style={foot} data-carton />
+    </div>
+  </div>
+  <ShelfEdge />
+</div>
+
+<style>
+  /* Placed, so that the box is in front of the edge, which comes after it. */
+  .low-inside {
+    position: relative;
+    height: 176px;
+  }
+
+  .low-inside > :global(.depth) {
+    position: absolute;
+    inset: 0;
+  }
+
+  /* The dark between the edge and the plinth. */
+  .low > :global(.under) {
+    padding-bottom: 16px;
+  }
+
+  /* Its foot is the lowest point one sees of the box, `--past` under the shelf. */
+  .carton {
+    --past: 5px;
+    position: absolute;
+    right: 10%;
+    bottom: calc(-1 * var(--past));
+    width: 144px;
+  }
+
+  .carton-image {
+    width: 100%;
+    translate: 0 var(--foot);
+    filter: var(--standing);
+  }
+
+  /* Blurred, then cut at the front of the shelf (--cut): it never goes up on it. */
+  .carton-shade {
+    --cut: 4px;
+    position: absolute;
+    top: calc(100% - var(--past) - var(--cut));
+    left: 38%;
+    width: 56%;
+    height: 26px;
+    filter: blur(2px);
+    clip-path: inset(var(--cut) 0 0);
+  }
+
+  .carton-shade::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: color-mix(in srgb, var(--void) 82%, transparent);
+    clip-path: polygon(8% 0, 90% 0, 84% 58%, 74% 68%);
+  }
+
+  @media (width >= 720px) {
+    .low-inside {
+      height: 214px;
+    }
+
+    .carton {
+      --past: 7px;
+      width: 216px;
+    }
+  }
+</style>

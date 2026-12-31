@@ -1,0 +1,23 @@
+---
+// The canopy of a level of the shelving: a folded sheet standing out of the unit, the title of the level
+// in relief, its lip in the paint of the level — yellow for what is new, ivory for the catalog. What the
+// page puts in it stands beside the title. Drawn by src/styles/shelf.css.
+import Lang from './Lang.astro';
+
+interface Props {
+  /** The id of the title, which the section of the level is labelled by. */
+  id: string;
+  title: unknown;
+  paint: 'yellow' | 'ivory';
+}
+
+const { id, title, paint } = Astro.props;
+---
+
+<div class:list={['canopy', `canopy-${paint}`]}>
+  <div class="canopy-face">
+    <h2 id={id} class="headline"><Lang value={title} /></h2>
+    <slot />
+  </div>
+  <span class="lip canopy-lip" aria-hidden="true"></span>
+</div>

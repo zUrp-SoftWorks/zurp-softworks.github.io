@@ -1,0 +1,45 @@
+---
+// A block of a product's page: a sheet of ivory paper, its title an <h2>, anchored by `id` — a stable
+// address, linked from the outside. Every block is shown whole, one after the other, without a script.
+// `data-block` and `data-section-title` are what scripts/lib/check-page.mjs reads.
+import Lang from './Lang.astro';
+
+interface Props {
+  id: string;
+  title: unknown;
+  /** A line over the title: what the block is part of. */
+  kicker?: unknown;
+  [attribute: `data-${string}`]: string | undefined;
+}
+
+const { id, title, kicker, ...rest } = Astro.props;
+---
+
+<section class="block paper" id={id} aria-labelledby={`${id}-title`} data-block={id} {...rest}>
+  <header>
+    {kicker && <p class="block-kicker"><Lang value={kicker} /></p>}
+    <h2 id={`${id}-title`} class="block-title" data-section-title><Lang value={title} /></h2>
+  </header>
+  <slot />
+</section>
+
+<style>
+  .block {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+    padding: 28px clamp(18px, 4vw, 40px) 36px;
+    border-top: 10px solid var(--orange);
+  }
+
+  .block-kicker {
+    color: var(--quiet);
+    font-family: var(--font-mono);
+    font-size: 0.875rem;
+  }
+
+  .block-title {
+    font-size: clamp(1.875rem, 5vw, 2.75rem);
+    text-transform: uppercase;
+  }
+</style>

@@ -1,0 +1,178 @@
+---
+// The block of the measurements, only when the product's sheet publishes some
+// (src/lib/sheet-page.mjs, `measurements`): the stamp — MEASURED, or SPECIMEN on test data, with the
+// line that says it in words —, the table (each quantity linked to its protocol, the reference, the
+// product's value, the gap and who wins), the sentence of the conditions, anchored `conditions`, and
+// the conditions one by one, the commit whole.
+// The table scrolls across in its own frame on a narrow screen, which the keyboard reaches: the page never does.
+// The quantity is the header of its row: a screen reader says it again before each number of a column.
+//
+// One version per language of the site and of the datum (`versions`, src/lib/sheet-page.mjs
+// productVariants), in groups of the engine's mechanism; the block, its title and the anchor of the
+// conditions are one. `written` says the language of the words of the sheet where the version does not
+// (src/lib/languages.mjs, memberLang): the quantities and the statistic; the rest is names, numbers and
+// units. The `data-*` are what scripts/lib/check-page.mjs reads.
+import type { productPage } from '../lib/sheet-page.mjs';
+import Block from './Block.astro';
+import LangBox from './LangBox.astro';
+import Pieces from './Pieces.astro';
+
+type Measurements = NonNullable<ReturnType<typeof productPage>['measurements']>;
+interface Props {
+  id: string;
+  title: unknown;
+  /** The anchor of the sentence of the conditions. */
+  conditionsId: string;
+  group: Record<string, string>;
+  versions: Array<{ lang: string; attrs: Record<string, string>; written: { lang?: string }; measurements: Measurements }>;
+}
+
+const { id, title, conditionsId, group, versions } = Astro.props;
+/** The columns of numbers: the product's value and the gap. */
+const NUMERIC = [2, 3];
+---
+
+<Block id={id} title={title} data-measurements="">
+  <LangBox attrs={group}>{versions.map(({ attrs, written, measurements: m }) => (<LangBox attrs={attrs}>
+    <div class="proof">
+      {m.stamp && <p class="stamp titling" data-stamp>{m.stamp}</p>}
+      {m.specimen && <p class="stamp titling stamp-specimen" data-specimen>{m.specimen}</p>}
+      {m.notice && <p class="notice" data-illustrative>{m.notice}</p>}
+    </div>
+    <div class="frame" tabindex="0" role="group" aria-labelledby={`${id}-title`}>
+      <table class="measures" aria-labelledby={`${id}-title`}>
+        <thead>
+          <tr>{m.heads.map((head: string, i: number) => <th scope="col" class:list={{ num: NUMERIC.includes(i) }} data-head>{head}</th>)}</tr>
+        </thead>
+        <tbody>
+          {m.rows.map((row) => (
+            <tr data-measure data-winner={row.winner ?? undefined}>
+              <th scope="row" {...written} data-cell="quantity"><a href={row.protocol} data-protocol>{row.quantity}</a></th>
+              <td data-cell="reference">{row.reference}</td>
+              <td class="num" data-cell="value">{row.value}</td>
+              <td class="num" data-cell="gap"><span data-gap>{row.gap}</span>{row.wins && <span class="wins" data-wins>{row.wins}</span>}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </LangBox>))}</LangBox>
+  <p class="conditions" id={conditionsId} data-conditions><span {...group}>{versions.map(({ attrs, written, measurements: m }) => (<span {...attrs}><Pieces pieces={m.conditionsPieces} written={written} /></span>))}</span></p>
+  <LangBox attrs={group}>{versions.map(({ attrs, written, measurements: m }) => (<LangBox attrs={attrs}>
+    <dl class="fields">
+      {m.fields.map((f) => (
+        <div class="field">
+          <dt>{f.label}</dt>
+          <dd data-field={f.key}>{f.pieces ? <Pieces pieces={f.pieces} written={written} /> : f.value}</dd>
+        </div>
+      ))}
+    </dl>
+    <p class="valid" data-valid>{m.valid}</p>
+  </LangBox>))}</LangBox>
+</Block>
+
+<style>
+  .proof {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 20px;
+  }
+
+  .stamp {
+    min-width: 0;
+    padding: 2px 14px 4px;
+    border: 3px solid var(--red-ink);
+    color: var(--red-ink);
+    font-size: 1.75rem;
+    line-height: 1.2;
+    letter-spacing: 0.06em;
+  }
+
+  .stamp-specimen {
+    border-style: dashed;
+    border-color: var(--charcoal);
+    color: var(--charcoal);
+  }
+
+  .notice {
+    min-width: 0;
+    font-family: var(--font-mono);
+    font-weight: 600;
+  }
+
+  .frame {
+    overflow-x: auto;
+    border: 1px solid var(--paper-rule);
+  }
+
+  /* A word of the table stays whole: its frame scrolls. */
+  .measures {
+    width: 100%;
+    border-collapse: collapse;
+    overflow-wrap: normal;
+    font-family: var(--font-mono);
+    font-size: 0.9375rem;
+    line-height: 1.4;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .measures th,
+  .measures td {
+    padding: 10px 14px;
+    text-align: left;
+    vertical-align: top;
+  }
+
+  .measures thead th {
+    background-color: var(--paper-shade);
+    font-weight: 600;
+  }
+
+  .measures tbody th,
+  .measures td {
+    border-top: 1px solid var(--paper-rule);
+  }
+
+  /* A header to a screen reader, a cell like the others to the eye. */
+  .measures tbody th {
+    font-weight: 400;
+  }
+
+  .measures .num {
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  .wins {
+    display: block;
+    color: var(--quiet);
+    font-size: 0.8125rem;
+  }
+
+  .conditions {
+    max-width: 76ch;
+  }
+
+  .fields {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+    gap: 12px 24px;
+    font-family: var(--font-mono);
+    font-size: 0.9375rem;
+  }
+
+  .field {
+    min-width: 0;
+  }
+
+  .field dt {
+    color: var(--quiet);
+    font-size: 0.8125rem;
+  }
+
+  .valid {
+    color: var(--quiet);
+    font-size: 0.9375rem;
+  }
+</style>

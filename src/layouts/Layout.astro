@@ -1,0 +1,89 @@
+---
+// The frame of every page: its head (the font of the titles, robots, icons, social card), the sign,
+// the motto and the languages (src/components/SiteHeader.astro), the page, the foot, the label of the shop (SiteFooter.astro). The look the
+// pages share is src/styles/shop.css, its shelves src/styles/shelf.css, its fonts src/styles/fonts.css.
+//
+// The font of the titles is asked for first: the name of a product is sized by it (src/lib/word-width.mjs),
+// and a browser would find it only once it has read the stylesheets. The other fonts wait for those.
+//
+// Languages (src/lib/languages.mjs): `<html lang>` is the site's default language, English; every page
+// holds two languages or more (`langs`, given by the page), the engine's mechanism after the <title>
+// (src/components/LangHead.astro). The <title>, the meta description and the og:* tags stay English:
+// read without JavaScript, they cannot change with the reader.
+//
+// For the curious, a listing in BASIC (src/lib/listing.mjs): a comment at the top of the source — after the
+// charset, which a browser looks for in the first bytes —, and the same in the console.
+import titleFont from '@fontsource/barlow-condensed/files/barlow-condensed-latin-800-italic.woff2?url';
+import '../styles/fonts.css';
+import '../styles/shop.css';
+import '../styles/shelf.css';
+import LangHead from '../components/LangHead.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import { SITE_CARD_PATH } from '../lib/brand-images';
+import { siteContent } from '../lib/content.mjs';
+import { listingComment, listingScript, siteListing } from '../lib/listing.mjs';
+import { PALETTE, mix } from '../lib/palette.mjs';
+
+interface Props {
+  title: string;
+  /** Meta description; default: the site's (content/site.yml, `description`). */
+  description?: string;
+  /** Social card; default: the site's (src/lib/brand-images.ts, SITE_CARD_PATH). */
+  ogImage?: string;
+  /** The home page: the sign large, the title of the page; the shelving standing on the foot. */
+  home?: boolean;
+  /** The languages the page holds (src/lib/languages.mjs). */
+  langs: string[];
+}
+
+/** The ground of the header, which a browser may give its own bar, at the top of the page: --abs (src/styles/shop.css), written as a colour every browser reads. scripts/lib/check-bar.mjs fails when the two differ. */
+const HEADER_GROUND = mix(PALETTE.charcoal, '#000000', 0.7);
+
+const site = siteContent();
+const listing = siteListing();
+const { title, description = site.description, ogImage = `/${SITE_CARD_PATH}`, home = false, langs } = Astro.props;
+const canonicalURL = new URL(Astro.url.pathname, Astro.site).toString();
+const ogImageURL = new URL(ogImage, Astro.site).toString();
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <Fragment set:html={listingComment(listing)} />
+    <link rel="preload" as="font" type="font/woff2" href={titleFont} crossorigin />
+    <meta name="description" content={description} />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="theme-color" content={HEADER_GROUND} />
+    <!-- The large icon first, the tab sizes last: Firefox has long taken the last declared icon
+         whatever its `sizes`. /favicon.ico is there for clients that request it on their own. -->
+    <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <meta name="generator" content={Astro.generator} />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalURL} />
+    <meta property="og:image" content={ogImageURL} />
+    <meta property="og:site_name" content={site.name} />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImageURL} />
+
+    <title>{title}</title>
+    <LangHead langs={langs} />
+    <script is:inline set:html={listingScript(listing)}></script>
+  </head>
+  <body>
+    <SiteHeader home={home} langs={langs} />
+    <slot />
+    <SiteFooter home={home} />
+  </body>
+</html>

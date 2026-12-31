@@ -1,0 +1,30 @@
+{
+  "name": "zurp-softworks.github.io",
+  "version": "0.1.0",
+  "description": "zUrp SoftWorks corporate site — professional software for the personal computer.",
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "astro": "astro",
+    "readme-kit": "node zurp-o-matic/readme-kit.mjs",
+    "test": "node --test test/*.test.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/archivo": "6.0.1",
+    "@fontsource/barlow-condensed": "6.0.1",
+    "@fontsource/ibm-plex-mono": "6.0.1",
+    "astro": "^7.3.5",
+    "esbuild": "0.28.2",
+    "esp-web-tools": "10.4.0",
+    "github-slugger": "2.0.0",
+    "js-yaml": "^4.3.2",
+    "markdown-it": "^14.3.2",
+    "mustache": "4.2.0",
+    "sharp": "^0.35.5"
+  },
+  "engines": {
+    "node": ">=24"
+  }
+}

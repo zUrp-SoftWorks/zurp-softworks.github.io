@@ -1,0 +1,89 @@
+---
+// The box of a product, whole and in its own proportions, square or high: its poster, else the box the
+// site draws for it (src/lib/provisional-box.mjs). Three bounds: `--box-width` and `--box-height`, set by
+// the caller, and its column. `sizes` tells the browser the width `--box-width` does: change both together.
+// Its place is kept before its image comes, so that nothing moves when it does: its width is computed,
+// from the bounds and `--ratio`, its width over its height, never left to the image (`auto` is 0 until
+// then); its height follows, by the attributes `width` and `height`
+// (scripts/lib/check-shelves.mjs, reservedProblems).
+// It stands by its visible foot, not by the edge of its file: an image with a transparent margin under
+// the box is lowered by it (`--foot`, src/lib/box-foot.mjs). Its shadow follows its shape, the same rule
+// for a cut-out box, an opaque poster and the box the site draws: that of whatever stands on a shelf,
+// behind it and never in front, where its edge touches the metal (`--standing`, src/styles/shelf.css,
+// which says why). The alt text is the model's (src/lib/sheet-page.mjs, productBox), in each language it
+// is written in (langAttributesOf). A poster is shown upright, at the widths asked, or lighter when an image of
+// it would be too heavy to publish (src/lib/poster-images.ts).
+// Where it leads to the product's page (`href`: the home page, not that page itself), a link is laid over
+// its image, exactly: as large, lowered as much. It is for the pointer: the keyboard and a screen reader
+// have the link beside it — the name on the label, the button of the plate —, and the image keeps its
+// alt text, out of any link.
+// `data-box`, `data-slug` and `data-box-link` are what scripts/lib/check-page.mjs, check-shelves.mjs and check-clicks.mjs read.
+import { Image } from 'astro:assets';
+import sharp from 'sharp';
+import type { CatalogProduct } from '../data/catalog';
+import { footOf } from '../lib/box-foot.mjs';
+import { posterImage } from '../lib/poster-images';
+import { sourcePath } from '../lib/source-path';
+import { SITE_LANG, langAttributesOf, inSiteLangs, memberLang } from '../lib/languages.mjs';
+import { BOX_SIZE } from '../lib/provisional-box.mjs';
+import { pageOptionsIn, productBox } from '../lib/sheet-page.mjs';
+
+interface Props {
+  product: CatalogProduct;
+  /** The widths the page may ask of it, ascending, and the `sizes` that choose. */
+  widths: number[];
+  sizes: string;
+  /** Seen at once: loaded first. */
+  eager?: boolean;
+  /** Where a click on it leads. */
+  href?: string;
+}
+
+const { product, widths, sizes, eager = false, href } = Astro.props;
+const alt = inSiteLangs((lang) => productBox(product, pageOptionsIn(undefined, lang)).alt);
+/** The words of the sheet, not the site's: their language. */
+const altLang = product.poster && product.posterAlt ? memberLang(product.posterAlt) : {};
+const { src } = productBox(product, pageOptionsIn(undefined, SITE_LANG));
+// Of its height, as `translate` counts; the box the site draws fills its image.
+const foot = product.poster ? await footOf(sourcePath(product.poster)) : 0;
+const size = product.poster ? (await sharp(sourcePath(product.poster)).metadata()).autoOrient : BOX_SIZE;
+const image = product.poster ? await posterImage(product.poster, widths, size) : null;
+const lowered = foot > 0 ? `--foot:${(foot * 100).toFixed(3)}%` : undefined;
+const style = [`--ratio:${(size.width / size.height).toFixed(5)}`, lowered].filter(Boolean).join(';');
+const loading = eager ? 'eager' : 'lazy';
+/** What the link is laid in: as large as the image. Without a link, the image alone. */
+const Frame = href ? 'span' : Fragment;
+---
+
+<Frame class="box-frame">
+  {image ? (
+    <Image {...image} {...langAttributesOf({ alt })} {...altLang} sizes={sizes} loading={loading} class="box" style={style} data-box="own" data-slug={product.slug} />
+  ) : (
+    <img src={src} {...langAttributesOf({ alt })} width={BOX_SIZE.width} height={BOX_SIZE.height} loading={loading} decoding="async" class="box" style={style} data-box="provisional" data-slug={product.slug} />
+  )}
+  {href && <a class="box-link" href={href} style={lowered} tabindex="-1" aria-hidden="true" data-box-link></a>}
+</Frame>
+
+<style>
+  .box {
+    width: min(var(--box-width, 360px), var(--box-height, 360px) * var(--ratio));
+    max-width: 100%;
+    height: auto;
+    filter: var(--standing);
+  }
+
+  .box,
+  .box-link {
+    translate: 0 var(--foot, 0%);
+  }
+
+  .box-frame {
+    position: relative;
+    min-width: 0;
+  }
+
+  .box-link {
+    position: absolute;
+    inset: 0;
+  }
+</style>

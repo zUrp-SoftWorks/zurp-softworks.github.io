@@ -1,0 +1,140 @@
+# The organisation's configuration of its update engine, zurp-o-matic (the folder zurp-o-matic/
+# beside this file). Everything the engine knows of THIS organisation is here, and only here: the
+# engine is replaced by replacing its folder, this file stays the organisation's.
+# Read by zurp-o-matic/config.mjs, which says what each key is and refuses a malformed one,
+# naming it. Paths of the `files` section are relative to this file's folder (the site's root).
+
+# The GitHub organisation whose public repositories are its members (the products).
+org: zUrp-SoftWorks
+
+# The site's absolute URL (Astro's `site`, astro.config.mjs; the URLs of the README kit).
+site: https://zurp-softworks.github.io
+
+# The slugs no product may have: the folders of the site's own pages and files (a product's page is
+# /<slug>/). A member repository whose slug is one of them is skipped, the report says why.
+reservedSlugs: [brand, fonts]
+
+# The repository of the organisation README, in the organisation: the README kit, the snapshot of
+# the catalog and its report are published there after each deployment (.github/workflows/deploy.yml,
+# job `org-readme`); the next build compares itself with that snapshot.
+orgReadmeRepo: .github
+
+# The strict mode: true, and a build whose read of the catalog leaves something out (a product
+# skipped, a release ignored, a part of a manual, an optional datum of a sheet left out by
+# the site's interpretation…) fails, listing them: nothing is published. false (also when the key is
+# left out): the site publishes what it discovers, and the catalog report says what was left out.
+strict: false
+
+# Where a member repository keeps what the engine reads: the folder of its assets, its sheet in
+# that folder (a repository without it is not a member), the folder of its manual in that folder.
+members:
+  assets: 9_Assets
+  sheet: zurp.yml
+  manual: manual
+
+# The identifiers of the catalog. Their titles, labels and colours are the site's (content/). A
+# sheet whose section or status is none of them, its case aside, is published as written, and the catalog report
+# says it (`sheet-off-vocabulary`; the human's principle of 2026-12-03): the site shows a section
+# out of them after the others, a status out of them by its value, as written.
+vocabulary:
+  # The sections of the catalog, in display order (content/catalog.yml `sections`).
+  sections: [software]
+  # The statuses a sheet may declare (content/catalog.yml `statuses`).
+  statuses: [wip, future, released]
+  # The tabs a manual may have, in their order (content/site.yml `product.manual.tabs`): for the
+  # README kit's guide (the engine delivers every file of a manual, whatever its name).
+  manualTabs: [overview, assembly, setup, usage]
+
+# How the README kit groups the organisation README: the released products in a list of their own,
+# the others by section. No `futureSection`: it would name a section of the vocabulary to list on its
+# own, and there is none for the products to come — their status, `future`, says it.
+readmeKit:
+  releasedStatus: released
+
+# The fields of a member's sheet that are this organisation's own, in the order of a product. The
+# engine's own fields (name, section, status, poster, readmeImage; kinds, custom, url, docs, the
+# natures of a project: zurp-o-matic/catalog/natures.mjs; and those it deduces: slug, release…) are not
+# declared here, and cannot be: zurp-o-matic/catalog/fields.mjs. A field of a sheet that is neither
+# the engine's nor declared here is ignored, and the catalog report says so (a typo is caught, its
+# product published without it). Each field has a `type` (text, number, list, opaque) and is
+# expected unless `optional: true`: a sheet without an expected field is published without it, and
+# the catalog report says it (`sheet-field-missing`); a field ill-formed, expected or not, is left
+# out, and said.
+#
+# Two fields of the organisation are expected, `tagline` and `category`: the line of the product and
+# what kind of software it is, the two pieces of the theme's common baseline every product fills (decided
+# with that baseline, ticket #58). A sheet without one is published without it, and the catalog
+# report says it (`sheet-field-missing`), as the check of a member does in its CI, as a warning;
+# `strict: false`, it never fails the build. Every other field of the organisation is optional (the
+# human's decision, 2026-12-03: the site dresses what the members write, it does not choose what
+# shows, and a product never leaves the site for a field the page can do without — which still
+# holds for the two expected ones): only the engine's required fields keep a product out. A page, a
+# shelf label, a social card and a row of the projects table show the fields a sheet writes and nothing
+# in place of one it does not — no tagline, no category, no slogan; a poster without `posterAlt`
+# is named by the product's name; the page's meta description falls back to the site's. The slogan is
+# said on the plate of the product put forward, on the home page, and on the social card, not on the
+# product's page.
+# The optional ones stay declared, so that a member's sheet that writes them gets no notice of a
+# field ignored.
+#
+# Three optional data of a sheet — `measurements`, `fileStatus`, `installCommand` — are `opaque`: the
+# engine passes them on as the sheet writes them, and checks nothing of them, not even their first level. The site's interpretation judges them (src/lib/sheet-data.mjs, through
+# src/lib/interpretation.mjs): a datum that is wrong is left out alone, reported, and never
+# skips its product. Declared `text`, a wrong install command would be left out by the engine,
+# never judged by the site.
+sheetFields:
+  tagline: { type: text }
+  slogan: { type: text, optional: true }
+  category: { type: text }
+  description: { type: list, items: { type: text }, optional: true }
+  basedOn: { type: text, optional: true }
+  posterAlt: { type: text, optional: true }
+  # The page no longer shows it; every sheet of the organisation still writes it.
+  accent: { type: text, pattern: '^#[0-9a-fA-F]{6}$', means: 'a #rrggbb colour', optional: true }
+  measurements: { type: opaque, optional: true }
+  fileStatus: { type: opaque, optional: true }
+  installCommand: { type: opaque, optional: true }
+
+# The files attached to a member's releases the engine reads (zurp-o-matic/catalog/artifacts.mjs),
+# by kind: `match`, a file name where `*` stands for one character or more (case included), and
+# `fetch`, `download` (its bytes, beside the snapshot) or `link` (its URL only). Only ONE release is
+# read: the latest published one (drafts left out, prereleases included) carrying a file of a kind of
+# `select`. What the files mean is the site's interpretation (src/lib/install.mjs): the ESP Web
+# Tools manifest and the images it names, the web bench (beside an install only), the STM32 .hex and
+# the Raspberry Pi .img.xz.
+artifacts:
+  kinds:
+    esp-manifest: { match: manifest.json, fetch: download }
+    esp-image: { match: '*.bin', fetch: download }
+    bench: { match: '*_bench.html', fetch: download }
+    hex: { match: '*.hex', fetch: link }
+    img: { match: '*.img.xz', fetch: link }
+  # A bench alone does not make a release the one read: it follows an install.
+  select: [esp-manifest, hex, img]
+
+# The files at the root of a member repository the engine reads, each delivered as its text (null
+# when absent): the hardware licence (src/lib/license-stamp.mjs).
+repoFiles: [LICENSE-HARDWARE]
+
+# No `natures` section, on purpose: the engine's natures require nothing
+# (zurp-o-matic/catalog/natures.mjs), and the organisation requires nothing in advance (the human's
+# decision, 2026-12-03); a project that needs a requirement asks for it.
+
+# The files of the site the engine reads, and nothing else.
+files:
+  # The imitation repositories of the offline build (ZURP_CATALOG=simulator).
+  simulator: catalog-simulator
+  # The README kit: its templates and short texts (content/readme-kit/: every template of the engine
+  # but signal-workflow.md, and kit.yml), the texts it shows (the site's name, signature and the
+  # titles of the manual's tabs), the titles of the sections, the pitch of the organisation README.
+  readmeKitTemplates: content/readme-kit
+  readmeKitSiteTexts: content/site.yml
+  readmeKitSections: content/catalog.yml
+  readmeKitPitch: content/home/pitch.md
+  # The site as built: every URL of the site the README kit cites must be a file of it
+  # (zurp-o-matic/kit-urls.mjs, after the build and the kit).
+  dist: dist
+  # The site's interpretation of what the engine reads: the optional data of a
+  # sheet, what a product installs, its hardware licence, the norm of its manual, the values the
+  # README kit's guide shows. The one module of the site the engine imports.
+  interpretation: src/lib/interpretation.mjs

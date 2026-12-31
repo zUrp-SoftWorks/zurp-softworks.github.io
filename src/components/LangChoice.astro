@@ -1,0 +1,34 @@
+---
+// The button of the languages: one choice per language the page holds, named by content/site.yml
+// `languages` (its `label` the name of the group for screen readers, in each language of the site,
+// set by the mechanism — langAttributesOf —; `names` the name of each) — the
+// engine's mechanism (zurp-o-matic/lang/page.mjs, in the head: src/components/LangHead.astro)
+// wires each `data-lang-choice`, marks the one shown (`aria-pressed`) and keeps the choice from page
+// to page. Native <button>s: a tab stop each, Enter or Space chooses. Without JavaScript the buttons
+// would do nothing: they are hidden, and the page shows English. Drawn once in each form of the header
+// (src/components/SiteHeader.astro): the mechanism marks and hears them all, so that they always agree.
+// Its look is in src/styles/shop.css (.lang-choices), its place in the header's.
+import { siteContent } from '../lib/content.mjs';
+import { SITE_LANG, langAttributesOf, inSiteLangs, langChoices } from '../lib/languages.mjs';
+
+interface Props {
+  langs: string[];
+}
+
+const { langs } = Astro.props;
+const texts = siteContent().languages;
+const label = inSiteLangs((lang) => siteContent(undefined, lang).languages.label);
+const choices = langs.length > 1 ? langChoices(langs, texts) : [];
+---
+
+{
+  choices.length > 0 && (
+    <nav class="lang-choices" {...langAttributesOf({ 'aria-label': label })} data-langs>
+      {choices.map((c) => (
+        <button type="button" class="lang-choice" lang={c.lang} data-lang-choice={c.lang} aria-pressed={c.lang === SITE_LANG ? 'true' : 'false'}>
+          {c.name}
+        </button>
+      ))}
+    </nav>
+  )
+}

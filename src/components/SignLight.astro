@@ -1,0 +1,31 @@
+---
+// The script of the light of the signs (src/components/SiteHeader.astro), on every page: from time to
+// time it makes the one the reader sees falter, the large one or the small one of the bar
+// (src/lib/sign-light.mjs says which, and when the large one plays FORK instead). Without it they stay lit.
+// The bar is shown when it is not `inert`: on a product's page, always; on the home page, as the script
+// of its fade says (src/components/HeaderFade.astro).
+---
+
+<script>
+  import { FALTERS, FORKS, keepFaltering, signToFalter } from '../lib/sign-light.mjs';
+
+  const signOf = (name: string) => document.querySelector(`[data-sign="${name}"]`)?.closest('.sign');
+  const signs = { home: signOf('home'), small: signOf('small') };
+  const bar = document.querySelector('[data-fascia="bar"]');
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+  for (const sign of Object.values(signs)) {
+    // Cancelled: a reduced motion is asked for while the light falters.
+    for (const over of ['animationend', 'animationcancel']) sign?.addEventListener(over, () => sign.classList.remove(FALTERS, FORKS));
+  }
+  keepFaltering(
+    (name, mark) => signs[name]?.classList.add(mark),
+    () =>
+      signToFalter({
+        hidden: document.hidden,
+        reduced: reduced.matches,
+        bar: bar?.hasAttribute('inert') === false,
+        large: signs.home?.getBoundingClientRect() ?? null,
+        height: window.innerHeight,
+      }),
+  );
+</script>

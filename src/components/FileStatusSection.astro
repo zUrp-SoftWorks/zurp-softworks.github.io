@@ -1,0 +1,97 @@
+---
+// The block of the file status, only when the product's sheet writes one: its entries in the sheet's
+// order, each with the label of its state. The states differ by their form as well as their colour: a
+// solid area, an outline, dashes. A table of data: its header cells are for a screen reader, the labels
+// and the texts say it to the eye. Their row stays in the table, empty to the eye: it is what each holds that
+// is hidden, for a <thead> taken out of the table is no longer tied to its columns by every screen reader.
+// It scrolls across in its own frame on a narrow screen, which the keyboard reaches.
+//
+// One version per language (src/lib/sheet-page.mjs, productVariants), in a group of the engine's
+// mechanism; the block and its title are one. `written` says the language of the texts of the sheet where the
+// version does not (src/lib/languages.mjs, memberLang). The `data-*` are what scripts/lib/check-page.mjs reads.
+import type { productPage } from '../lib/sheet-page.mjs';
+import Block from './Block.astro';
+import LangBox from './LangBox.astro';
+
+type FileStatus = NonNullable<ReturnType<typeof productPage>['fileStatus']>;
+interface Props {
+  id: string;
+  title: unknown;
+  group: Record<string, string>;
+  versions: Array<{ lang: string; attrs: Record<string, string>; written: { lang?: string }; fileStatus: FileStatus }>;
+}
+
+const { id, title, group, versions } = Astro.props;
+---
+
+<Block id={id} title={title} data-file-status="">
+  <LangBox attrs={group}>{versions.map(({ attrs, written, fileStatus }) => (<LangBox attrs={attrs}>
+    <div class="frame" tabindex="0" role="group" aria-labelledby={`${id}-title`}>
+      <table class="states" aria-labelledby={`${id}-title`}>
+        <thead>
+          <tr>{fileStatus.heads.map((head: string) => <th scope="col" data-head><span class="sr-only">{head}</span></th>)}</tr>
+        </thead>
+        <tbody>
+          {fileStatus.entries.map((e) => (
+            <tr data-entry data-state={e.state}>
+              <td><span class="state" data-state-label>{e.label}</span></td>
+              <td {...written} data-entry-text>{e.text}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </LangBox>))}</LangBox>
+</Block>
+
+<style>
+  /* Positioned, so that what is hidden in it never widens the page. */
+  .frame {
+    position: relative;
+    overflow-x: auto;
+  }
+
+  .states {
+    border-collapse: collapse;
+    overflow-wrap: normal;
+  }
+
+  .states td {
+    padding: 6px 16px 6px 0;
+    vertical-align: baseline;
+  }
+
+  .state {
+    display: inline-block;
+    padding: 2px 10px;
+    border: 2px solid var(--charcoal);
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  [data-state='done'] .state {
+    background-color: var(--charcoal);
+    color: var(--ivory);
+  }
+
+  [data-state='in-progress'] .state {
+    background-color: var(--yellow);
+    color: var(--charcoal);
+  }
+
+  [data-state='out-of-scope'] .state {
+    border-style: dashed;
+  }
+
+  /* Read by a screen reader, not shown. */
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+</style>

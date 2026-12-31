@@ -1,0 +1,61 @@
+---
+// The shelf label of a product: a printed ivory card in its holder, on the edge of the shelf (its look:
+// src/styles/shelf.css, shared with the label « More software » of the home page and with the foot of every
+// page, SiteFooter.astro, whose stock looks like the price here: .label-figure). What it says is
+// src/lib/sheet-page.mjs's (shelfLabel): the name, then the licence, the version, the status, the price,
+// always the four: without a licence, or without a release, the line says that there is none.
+// Where it leads to the product's page (`href`: the home page), its name is the link, and the link is
+// stretched over the whole label: one link, named by the product, its data still read beside it.
+// `data-label`, `data-label-name` and `data-label-field` are what scripts/lib/check-page.mjs reads.
+import type { CatalogProduct } from '../data/catalog';
+import { langAttributesOf, inSiteLangs, memberLang } from '../lib/languages.mjs';
+import { pageOptionsIn, shelfLabel } from '../lib/sheet-page.mjs';
+import Lang from './Lang.astro';
+
+interface Props {
+  product: CatalogProduct;
+  /** The element of the name: a heading on the home page, where it links to the product's page. */
+  as?: 'h3' | 'h4' | 'p';
+  href?: string;
+}
+
+const { product, as: Name = 'p', href } = Astro.props;
+const label = inSiteLangs((lang) => shelfLabel(product, pageOptionsIn(undefined, lang)));
+---
+
+<div class="label paper" data-label={product.slug}>
+  <Name class="label-name titling" data-label-name>{href ? <a href={href}>{label.name}</a> : label.name}</Name>
+  <dl class="label-data">
+    {label.fields.map((f) => (
+      <div class:list={['label-field', { 'label-figure': f.key === 'price' }]}>
+        <dt><Lang value={f.label} /></dt>
+        <dd class={f.key === 'price' ? 'titling' : undefined} data-label-field={f.key} {...langAttributesOf({ title: f.title ?? null })} {...(f.written ? memberLang(product.status) : {})}><Lang value={f.value} /></dd>
+      </div>
+    ))}
+  </dl>
+</div>
+
+<style>
+  .label-name a {
+    text-decoration: none;
+  }
+
+  .label-name a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+
+  .label-name a:hover {
+    text-decoration: underline;
+  }
+
+  /* The box or the label under the pointer: the name underlined, the holder of the label lit. */
+  :global(.slot:has(a:hover)) .label {
+    --holder: var(--yellow);
+  }
+
+  :global(.slot:has(a:hover)) .label-name a {
+    text-decoration: underline;
+  }
+</style>

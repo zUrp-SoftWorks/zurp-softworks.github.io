@@ -1,0 +1,217 @@
+---
+// The foot of every page: the shelf label of the shop itself, and nothing else, under the line that ends
+// the page. What it says is src/lib/foot-label.mjs's: the name, then the maker, the engine that fills the
+// shelves, the day of the build and the commit built, the source code, the number of products in stock.
+// Its paper, its holder, its letters are a product's label's (src/styles/shelf.css, .label, .label-name,
+// .label-data, .label-figure for the stock, as for a price), but it is no product's: it has no `data-label`,
+// and stands in no place (.slot).
+// The link to GitHub opens a new tab, and is followed by the arrow that says so (`product.newTabArrow`).
+//
+// Three forms, each at the widths it fills: one stretched past them leaves holes in the label, or crowds it.
+// The two widths where they change, 576 and 1100 px, are this label's alone, on purpose: 720 px, the
+// header's, only changes how wide it is (below).
+//   Under 576 px, the square: the name, then the maker on a whole row, then two columns read one after the
+//   other, the shelves (who fills them, when) and what one may take away (the code, the stock).
+//   From 576 px, two rows of one grid: the name and the maker; under them, the four other data. The left half
+//   is the shop and its shelves; the right one, the parent company and what one may take away: the maker
+//   starts where the source code does.
+//   From 1100 px, one row: the name, then the five data, the same room between two neighbours, the last one
+//   ending at the right edge; the maker on two lines, a piece of its sentence to each (content/site.yml).
+// The width of the window chooses, not the label's: it is narrower at 720 px than at 719. The room in the
+// label (the container `foot`, in rem) only holds a form back when its texts would not have theirs: a text the
+// reader enlarged takes the narrower form, whole: two rows for the one row, the square for the two rows, one
+// column for the square.
+//
+// From 720 px, it is centred, and as wide as what is between the first label of the page and its mirror:
+// its left side is under that label's at any width. That label stands in the unit on the home page, in the
+// niche of the wall on a product's: two widths, each computed from the measures of the furniture it is in, which
+// are written once, on :root (src/styles/shelf.css, src/styles/shop.css): it follows them.
+// On the home page (`home`), the foot is the floor the shelving stands on: no room above it, and in a
+// window higher than the page it takes the room left, down to the bottom (src/pages/index.astro, `main`).
+// `data-footer`, `data-foot-label` and `data-foot-field` are what scripts/lib/check-page.mjs reads.
+import { getCatalog } from '../data/catalog';
+import { ENGINE_SLUG, buildStamp } from '../../zurp-o-matic/build-stamp.mjs';
+import { siteContent } from '../lib/content.mjs';
+import { footLabel, inStock } from '../lib/foot-label.mjs';
+import { inSiteLangs } from '../lib/languages.mjs';
+import Lang from './Lang.astro';
+
+interface Props {
+  /** The home page: the shelving stands on the foot. */
+  home?: boolean;
+}
+
+const { home = false } = Astro.props;
+const { newTabArrow } = siteContent().product;
+const { date, rev } = buildStamp();
+const products = await getCatalog();
+const engineHref = products.some((p) => p.slug === ENGINE_SLUG) ? `/${ENGINE_SLUG}/` : null;
+const label = inSiteLangs((lang) => footLabel(siteContent(undefined, lang), { date, rev, engineHref, stock: inStock(products) }));
+---
+
+<footer class:list={['foot', { 'foot-floor': home }]} data-footer>
+  <div class="label paper foot-label" data-foot-label>
+    <div class="foot-face">
+      <p class="label-name titling foot-name">{label.name}</p>
+      <dl class="label-data foot-data">
+        {label.fields.map(({ key, label: term, lines, href, newTab }) => (
+          <div class:list={['label-field', { 'foot-maker': key === 'maker', 'label-figure': key === 'stock' }]} data-foot-field={key}>
+            <dt><Lang value={term} /></dt>
+            <dd class={key === 'stock' ? 'titling' : undefined}>
+              {lines.map((line, i) => (
+                <Fragment>
+                  {i > 0 && (key === 'maker' ? ' ' : <br />)}
+                  {key === 'maker' ? <span class="foot-piece"><Lang value={line} /></span> : href ? <a href={href} {...(newTab ? { target: '_blank', rel: 'noopener' } : {})}><Lang value={line} />{newTab && <Fragment>{' '}<span aria-hidden="true">{newTabArrow}</span></Fragment>}</a> : <Lang value={line} />}
+                </Fragment>
+              ))}
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .foot {
+    margin-top: 72px;
+    padding: 28px 0 36px;
+    border-top: 5px solid var(--metal-lit);
+    background-color: var(--abs);
+  }
+
+  .foot-floor {
+    flex: 1 0 auto;
+    margin-top: 0;
+  }
+
+  /* The paper covers the label in its own proportions: on a wide one, its grain would be stretched. */
+  .foot-label {
+    width: calc(100% - 48px);
+    margin: 0 auto;
+    background-position: center;
+    background-size: cover;
+    container: foot / inline-size;
+  }
+
+  .foot-data {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* The square: a row for the maker, then two columns of two. */
+  @container foot (width >= 14.5rem) {
+    .foot-data {
+      grid-template-rows: repeat(3, auto);
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-auto-flow: column;
+    }
+
+    .foot-maker {
+      grid-column: 1 / -1;
+      grid-row: 1;
+    }
+  }
+
+  /* Less than the sentence of the maker needs, in French, on one line: smaller letters, which hold it down
+     to a screen of 320 px. */
+  @container foot (width < 16rem) {
+    .foot-data {
+      font-size: 0.8125rem;
+    }
+  }
+
+  /* Two rows: the name and the data share the lines of one grid. The two columns on the left are never
+     narrower than their longest line, which stays whole; the two on the right hold the sentence of the maker,
+     in French, on one line, down to the narrowest label there is, at 576 and 720 px, a scrollbar of 17 px
+     taken off: their shares are set for that. The room asked for (29rem) is less than any window of 576 px or
+     more leaves, unless its text is enlarged. */
+  @media (width >= 576px) {
+    @container foot (width >= 29rem) {
+      .foot-face {
+        display: grid;
+        grid-template-rows: repeat(2, auto);
+        grid-template-columns: repeat(2, minmax(max-content, 1fr)) minmax(0, 1.36fr) minmax(0, 1fr);
+        gap: 12px 14px;
+      }
+
+      .foot-name {
+        grid-area: 1 / 1 / 2 / 3;
+        align-self: center;
+        min-width: 0;
+      }
+
+      .foot-data {
+        display: grid;
+        grid-area: 1 / 1 / -1 / -1;
+        grid-template-rows: subgrid;
+        grid-template-columns: subgrid;
+        grid-auto-flow: row;
+        gap: inherit;
+        min-width: 0;
+        margin-top: 0;
+      }
+
+      .foot-maker {
+        grid-column: 3 / -1;
+      }
+
+      .foot-data > div {
+        min-width: 0;
+      }
+
+      .foot-data > div:not(.foot-maker) {
+        grid-row: 2;
+      }
+    }
+  }
+
+  /* One row. Before the maker, an item without a width: the room the name leaves is shared in five. The room
+     asked for (54.75rem) is what a window of 1100 px leaves on the home page, but 4 px, and keeps 45 px between
+     two neighbours: a scrollbar that takes room there puts the row off, by its own width at most. */
+  @media (width >= 1100px) {
+    @container foot (width >= 54.75rem) {
+      .foot-face {
+        display: flex;
+        align-items: center;
+        gap: 0;
+      }
+
+      .foot-name {
+        flex: none;
+      }
+
+      .foot-data {
+        display: flex;
+        flex: 1;
+        justify-content: space-between;
+        gap: 0;
+      }
+
+      .foot-data::before {
+        content: '';
+      }
+
+      .foot-data > div {
+        flex: none;
+      }
+
+      .foot-piece {
+        display: block;
+      }
+    }
+  }
+
+  /* Its width, from 720 px. */
+  @media (width >= 720px) {
+    /* On a product's page: the column of the page, the frame of the niche, then the side of the shelf and the
+       room beside a label. */
+    .foot-label {
+      width: calc(min(100%, var(--aisle)) - 2 * (var(--aisle-side) + var(--band) + var(--cheek) + var(--label-side)));
+    }
+
+    /* On the home page: the unit and its uprights, then the same side and the same room. */
+    .foot-floor .foot-label {
+      width: calc(min(100% - 2 * var(--rack-side), var(--rack)) - 2 * (var(--post) + var(--cheek) + var(--label-side)));
+    }
+  }
+</style>

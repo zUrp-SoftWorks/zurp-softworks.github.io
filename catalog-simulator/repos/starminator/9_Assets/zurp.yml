@@ -1,0 +1,11 @@
+# Fiche de Starminator pour le simulateur : le produit de la première mise en ligne, tel qu'il y
+# sera — ni release, ni licence, ni manuel, ni mesures. Ses textes sont les décisions de l'humain du
+# 2026-12-26.
+
+name: Starminator
+tagline: I'll be stack.
+category: Live astronomical imaging
+section: software         # software
+status: wip               # wip | future | released
+
+poster: starminator.webp  # à côté de cette fiche — la boîte, sur fond transparent, avec une marge (1200 × 1310)

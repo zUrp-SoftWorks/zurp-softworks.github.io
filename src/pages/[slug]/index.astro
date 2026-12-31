@@ -1,0 +1,296 @@
+---
+// The page of a product, computed from the built catalog and content/ (src/lib/sheet-page.mjs, which
+// says the rules: a part exists only when its datum does). In its order: the box on its shelf, made as
+// those of the home page (src/styles/shelf.css) but alone, set in the wall of the page: a frame of painted
+// sheet around the opening, the edge of the shelf under it, and the label hung from that edge, in front of
+// the wall; the name, the tagline, the category and the hardware licence; « Get your copy », the latest
+// release, only when there is one; « Source code included », the repository; the list of the blocks;
+// then the blocks, each a sheet of paper with its own stable anchor, all shown: the installation, the
+// manual, the measurements, the file status. Three scripts: the engine's, for the
+// languages, the listing for the curious, in the console (src/lib/listing.mjs), and the light of the sign
+// (src/components/SignLight.astro); a fourth where a tab of the manual is written in several languages, for
+// an address that names a heading of one the reader does not see (src/components/ManualArrival.astro). The
+// page is whole without them.
+//
+// A text the site or the sheet writes by language is in the page in each, in a group of the engine's
+// mechanism; the three optional data have a version per language (productVariants). The meta
+// description and the <title> cannot change with the reader: English, else the first language written.
+// The `data-*` are what scripts/lib/check-page.mjs and check-manual.mjs read.
+import Block from '../../components/Block.astro';
+import Box from '../../components/Box.astro';
+import FileStatusSection from '../../components/FileStatusSection.astro';
+import Lang from '../../components/Lang.astro';
+import ManualArrival from '../../components/ManualArrival.astro';
+import ManualSection from '../../components/ManualSection.astro';
+import MeasurementsSection from '../../components/MeasurementsSection.astro';
+import ShelfBack from '../../components/ShelfBack.astro';
+import ShelfEdge from '../../components/ShelfEdge.astro';
+import ShelfLabel from '../../components/ShelfLabel.astro';
+import { getCatalog } from '../../data/catalog';
+import Layout from '../../layouts/Layout.astro';
+import { brandSocialPath } from '../../lib/brand-images';
+import { fill, siteContent } from '../../lib/content.mjs';
+import { langAttributesOf, fixedOf, inSiteLangs, memberLang, pageLangsOf, versionsOf, withSiteLangs } from '../../lib/languages.mjs';
+import { manualHtml, manualTabs } from '../../lib/manual.mjs';
+import { ANCHORS, pageOptionsIn, productPage, productVariants } from '../../lib/sheet-page.mjs';
+import { widestWord } from '../../lib/word-width.mjs';
+
+export async function getStaticPaths() {
+  return (await getCatalog()).map((p) => ({ params: { slug: p.slug }, props: { product: p } }));
+}
+
+const { product } = Astro.props;
+const optionsIn = (lang: string) => pageOptionsIn(undefined, lang);
+const page = inSiteLangs((lang) => productPage(product, optionsIn(lang)));
+
+/** The versions of the page by the languages of one of the three optional data, in a group; `written`, what says in each the language of the words of the sheet. */
+const byLang = (field: 'measurements' | 'fileStatus') => {
+  const grouped = versionsOf(Object.fromEntries(productVariants(product, optionsIn, [field]).map((v) => [v.lang, v.page])));
+  return { group: grouped.group, versions: grouped.versions.map((v) => ({ lang: v.lang, attrs: v.attrs, written: memberLang(product[field], v.lang), ...v.value })) };
+};
+const measured = byLang('measurements');
+const statuses = byLang('fileStatus');
+
+const tabs = manualTabs(product) ?? [];
+// A link of the manual to the file of one of its blocks stays on the page.
+const manualIds = page.manual.map((b) => b.id);
+/** The files of a block of the manual, rendered, when it is written in two languages or more. */
+const manualVersions = (id: string) => {
+  const files = tabs.find((t) => t.id === id)?.files ?? [];
+  if (files.length < 2) return null;
+  const grouped = versionsOf(Object.fromEntries(files.map((f) => [f.lang, f])));
+  return { group: grouped.group, versions: grouped.versions.map((v) => ({ lang: v.lang, attrs: v.attrs, html: manualHtml(product, id, manualIds, v.lang) })) };
+};
+const langs = withSiteLangs(pageLangsOf(product, tabs));
+---
+
+<Layout title={fill(siteContent().product.title, { product: product.name })} description={fixedOf(product.tagline) as string | undefined} ogImage={`/${brandSocialPath(product.slug)}`} langs={langs}>
+  <main class="aisle" data-product={product.slug}>
+    <div class="top">
+      <div class="shelf top-shelf">
+        <div class="slot">
+          <div class="place top-place"><ShelfBack /><Box product={product} widths={[320, 480, 720, 1080]} sizes="(max-width: 859px) calc(100vw - 112px), 420px" eager /></div>
+          <div class="holder"><ShelfEdge /><ShelfLabel product={product} /></div>
+        </div>
+      </div>
+      <div class="top-card">
+        <p class="kicker" data-information><Lang value={page.information} /></p>
+        <h1 class="name" style={`--widest:${widestWord(page.name).toFixed(3)}`} data-product-name>{page.name}</h1>
+        {page.tagline && <p class="tagline titling" {...memberLang(page.tagline)} data-tagline><Lang value={page.tagline} /></p>}
+        {page.details.length > 0 && (
+          <dl class="details">
+            {page.details.map((d) => (
+              <div>
+                <dt><Lang value={d.label} /></dt>
+                <dd {...(d.key === 'category' ? memberLang(product.category) : {})} data-detail={d.key}><Lang value={d.value} />{d.title && <span class="full-name">{d.title}</span>}</dd>
+              </div>
+            ))}
+          </dl>
+        )}
+        {page.soon && <p class="soon" data-soon><Lang value={page.soon} /></p>}
+        <p class="actions">
+          {page.copy && <a class="button" href={page.copy.href} target="_blank" rel="noopener" data-copy><Lang value={page.copy.text} />{' '}<span aria-hidden="true">{page.copy.arrow}</span></a>}
+          <a class="button button-quiet" href={page.source.href} target="_blank" rel="noopener" data-source><Lang value={page.source.text} />{' '}<span aria-hidden="true">{page.source.arrow}</span></a>
+        </p>
+        {page.blocks.length > 0 && (
+          <nav {...langAttributesOf({ 'aria-label': page.contents.label })} data-contents>
+            <ul class="contents">
+              {page.contents.links.map((l) => <li><a href={l.href}><Lang value={l.text} /></a></li>)}
+            </ul>
+          </nav>
+        )}
+      </div>
+    </div>
+
+    {page.blocks.length > 0 && (
+      <div class="blocks">
+        {page.blocks.map((block) =>
+          block.kind === 'install' ? (
+            <Block id={block.id} title={block.title} data-install="">
+              <pre class="screen command"><span class="prompt" aria-hidden="true" data-prompt>{page.install.prompt}{' '}</span><code {...memberLang(product.installCommand)} data-command><Lang value={product.installCommand} /></code></pre>
+            </Block>
+          ) : block.kind === 'measurements' ? (
+            <MeasurementsSection id={block.id} title={block.title} conditionsId={ANCHORS.conditions} {...measured} />
+          ) : block.kind === 'fileStatus' ? (
+            <FileStatusSection id={block.id} title={block.title} {...statuses} />
+          ) : (
+            <ManualSection section={page.manual.find((b) => b.id === block.id)} html={manualHtml(product, block.id, manualIds)} versions={manualVersions(block.id)} />
+          ),
+        )}
+      </div>
+    )}
+  </main>
+  {tabs.some((t) => t.files.length > 1) && <ManualArrival />}
+</Layout>
+
+<style>
+  .top {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 36px;
+    padding-top: 40px;
+  }
+
+  .top-shelf {
+    min-width: 0;
+    align-self: start;
+    padding: var(--band) calc(var(--cheek) + var(--band)) 0;
+  }
+
+  .top-place {
+    --box-width: calc(100vw - 112px);
+    --box-height: 600px;
+  }
+
+  @media (width >= 860px) {
+    .top-place {
+      --box-width: 420px;
+    }
+  }
+
+  /* The frame: one sheet behind the opening, seen around it on three sides; the edge of the shelf closes
+     the fourth. Lit from above and from the left. */
+  .top-place::before {
+    content: '';
+    position: absolute;
+    inset: calc(-1 * var(--band)) calc(-1 * (var(--cheek) + var(--band))) 0;
+    border-radius: 3px 3px 0 0;
+    background:
+      linear-gradient(90deg, var(--metal-rim) 0 1px, transparent 2px calc(100% - 2px), var(--void) calc(100% - 1px)),
+      linear-gradient(color-mix(in srgb, var(--ivory) 55%, var(--smoked)) 0 2px, transparent 3px),
+      url('../../assets/furniture/metal.webp'),
+      color-mix(in srgb, var(--ivory) 16%, var(--smoked));
+    box-shadow: 0 2px 12px var(--shadow-half);
+  }
+
+  /* The fold where the frame meets the opening. */
+  .top-place > :global(.depth) {
+    box-shadow: 0 0 0 1px var(--void);
+  }
+
+  /* The edge runs under the whole frame; under it, the wall, and a short shadow. */
+  .top-shelf :global(.under) {
+    left: calc(-1 * (var(--cheek) + var(--band)));
+    width: calc(100% + 2 * (var(--cheek) + var(--band)));
+    background: none;
+  }
+
+  .top-shelf :global(.under-edge) {
+    box-shadow: 0 14px 16px -6px var(--shadow-cast);
+  }
+
+  .top-shelf .holder {
+    padding-bottom: 6px;
+  }
+
+  /* The name is sized by the width of this column (cqi). */
+  .top-card {
+    container-type: inline-size;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+    align-content: start;
+  }
+
+  .kicker {
+    color: var(--yellow);
+    font-family: var(--font-mono);
+    font-weight: 600;
+    text-transform: uppercase;
+  }
+
+  /* Smaller where its widest word would not hold in the column, so that no word is cut; under 1.5rem, it
+     would not be read: a word longer still breaks. The 4px are for a browser that rounds the width of each
+     letter to a whole pixel: on a long word in small letters, more than what widestWord adds. */
+  .name {
+    font-size: max(1.5rem, min(clamp(3rem, 10vw, 4.7rem), calc((100cqi - 4px) / var(--widest))));
+    text-transform: uppercase;
+  }
+
+  .tagline {
+    font-size: clamp(1.5rem, 4vw, 2rem);
+    line-height: 1.15;
+  }
+
+  .details {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+
+  .details dt {
+    color: var(--quiet);
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+  }
+
+  /* The full name of a licence, under the short one. */
+  .full-name {
+    display: block;
+  }
+
+  .soon {
+    color: var(--yellow);
+    font-weight: 700;
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+  }
+
+  .actions > a {
+    min-width: 0;
+  }
+
+  .contents {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 20px;
+    padding-top: 16px;
+    border-top: 2px solid var(--smoked);
+    list-style: none;
+  }
+
+  .contents li {
+    min-width: 0;
+  }
+
+  .contents a {
+    display: block;
+    padding: 8px 0;
+  }
+
+  .blocks {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 36px;
+    margin-top: 56px;
+  }
+
+  /* A long command wraps, inside a word if it must: it is read and copied whole. */
+  .command {
+    white-space: pre-wrap;
+  }
+
+  .command code {
+    font-family: inherit;
+  }
+
+  /* The prompt and its blank: seen, never selected with the command, so never copied. */
+  .prompt {
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
+  /* Five parts for the shelf, six for the card, which gives up the width of the frame: the frame takes
+     nothing from the box. */
+  @media (width >= 860px) {
+    .top {
+      --between: 56px;
+      grid-template-columns: calc((100% - var(--between)) * 5 / 11 + 2 * var(--band)) minmax(0, 1fr);
+      gap: var(--between);
+    }
+  }
+</style>

@@ -1,0 +1,542 @@
+---
+// The top of every page, in two forms, each with the sign, the motto of the house and the button of the
+// languages; no menu: the site has one section, and the sign, in both, leads back to it.
+// - THE FULL HEADER, on the home page alone: the illuminated sign, large, whole and never redrawn, the
+//   title of the page (its h1) and, in it, a link to the home page, as the small one, the only link of the
+//   full header: it loads the page again, and the tube lights up again, on purpose. The alt text, the site's
+//   name, names both the title and the link; an aria-label on the link would be read as the title too. Under
+//   it the motto, then its sentence, the pitch, both in the middle; the languages beside the sign. It scrolls
+//   away with the page;
+// - THE BAR, on the plain black of the full header, with a yellow lip, as the canopies of the shelves: the
+//   sign, small, a link to the home page and the only one of the bar, the motto over the pitch, the
+//   languages, on one row (on a telephone, a lower bar: the sign in the middle, the languages at the right
+//   edge, the motto under them, and no room for the pitch: it is not displayed, so not read by a screen
+//   reader either). On a product's page it is the <header>, on top of the screen from the start: no script
+//   brings it in. On the home page it is a second one, a <div> after the full header, invisible and inert at
+//   the top of the page: it fades in as the page scrolls, while what the full header holds fades out
+//   (src/components/HeaderFade.astro, src/lib/header-fade.mjs), then stays on top. Without JavaScript the
+//   home page has its full header alone.
+// THE MEASURES. Two versions, and one width where both forms change, and all the home page with them: a
+// computer is 720 px wide or more, a telephone less. These measures are those of the three sites of the
+// house (Astronomics, Embedded, SoftWorks), which change them on the three at once: not here alone; but the
+// end of the full header and, on a telephone, that of the lip, which are this site's own. In px, from the top
+// of the page, the same at every width of a version:
+//                                 computer                     telephone
+//   the large sign                450 wide, its top at 50      300 wide, its top at 30, its middle at 76
+//   the motto, middle of a line   225                          150
+//   the pitch, middle of a line   270                          185
+//   end of the full header        320                          225                  its rule included; this site's own
+//   end of the black of the bar   92                           81
+//   end of its lip                100                          89                   on a telephone, this site's own
+//   the sign of the bar           170 wide                     120 wide, its top at 12
+//   the motto of the bar          over the pitch               middle of its line at 64
+//   the languages                 their top at 30, in the      right of the sign: in the full header one over
+//                                 two forms                    the other, their middle its own; in the bar
+//                                                              side by side at the right edge, their top at
+//                                                              12, as its own, not their middle, on purpose
+// The languages: two keys of 44 x 32, 6 apart, EN then FR (src/styles/shop.css, .lang-choices), never on the sign nor on a text;
+// on a computer, at the right edge of the column, where the sign ends before them at any width. On a
+// telephone too narrow for a sign of 300 and the languages (under 390 px), the sign shrinks around its
+// middle, and nothing else moves; it is off the centre of the screen, on purpose: the middle is that of the
+// sign and the languages together. The small sign, in the bar, is at the centre of the screen; where it would
+// touch the languages (under 360 px), it slides to the left, just enough to stay 6 px from them, as large.
+// The heights are least ones: a reader who enlarges the texts gets a higher header, never a cut one.
+// THE MOTTO holds on one line from 320 px up, in both languages (test/home.test.mjs), with room beside it:
+// in the full header its size follows the screen on a telephone, up to 32 px, and is fixed on a computer; in
+// the bar it is fixed in both versions, 16 px on a telephone, 24 on a computer, where the French one at 720 px
+// is what limits it. A longer one wraps.
+// The pitch, a smaller line under it, breaks between its sentences when it does not hold on one. In the bar of a
+// computer the two are in the middle of what the sign and the languages leave between them, not of the page:
+// the sign is the wider of the two. Everywhere else they are in the middle of the page.
+// Only what the full header holds fades, never its ground: the page does not show through it.
+// THE LIGHT of the two signs is an old neon tube's. The large one, as the page loads, is low, hiccups
+// twice, then holds, in CSS alone; the small one is whole as soon as it shows. From time to time the one
+// the reader sees falters, twice in less than half a second, when the script of every page says
+// (src/components/SignLight.astro, src/lib/sign-light.mjs); the small one, under the eyes of who reads,
+// less deeply. One falter of the large sign in five, at random, is another one, FORK: all goes out but the
+// letters f, o, r, k of « SoftWorks », one second, then the sign lights up again: a secret of the house,
+// whose code is open, for who looks. No text says it, a screen reader is told nothing. It plays at every
+// size of the large sign, and never on the small one, where it could not be read.
+// The images never change: a dark pane laid on the glass, inside the frame (::after; for FORK it has two
+// windows, before the four letters), and the light around the sign (::before) change their opacity, and
+// nothing else, so that the browser redraws nothing. Between two falters, and always for a reader who
+// asked for reduced motion, no animation runs, the pane is invisible and the light whole. Without
+// JavaScript nothing falters.
+// The light never falls on the motto nor on the pitch, which no guard would say (check-contrast.mjs reads no shadow): under the
+// large sign, 10 px over the motto, it is shorter than around it, and the ground of the texts covers what is
+// left; the small sign has the same light, as strong, at its own scale: in the bar it stops short of them.
+// `data-fascia`, `data-sign`, `data-motto`, `data-pitch` are what scripts/lib/check-page.mjs,
+// check-bar.mjs, check-contrast.mjs and check-shelves.mjs read.
+import { Image } from 'astro:assets';
+import sign from '../assets/brand/zurp-softworks-sign.png';
+import { readMarkdown, sentenceSpans, siteContent } from '../lib/content.mjs';
+import { langAttributesOf, inSiteLangs } from '../lib/languages.mjs';
+import HeaderFade from './HeaderFade.astro';
+import Lang from './Lang.astro';
+import LangChoice from './LangChoice.astro';
+import SignLight from './SignLight.astro';
+
+interface Props {
+  home: boolean;
+  langs: string[];
+}
+
+const { home, langs } = Astro.props;
+const { name } = siteContent();
+const texts = inSiteLangs((lang) => {
+  const { homeLabel, subtitle } = siteContent(undefined, lang).header;
+  return { homeLabel, motto: subtitle, pitch: sentenceSpans(readMarkdown('home/pitch.md', undefined, lang)) };
+});
+/** The bar: the header of a product's page; on the home page, which has its own, a second one. */
+const Bar = home ? 'div' : 'header';
+---
+
+{home && (
+  <header class="full" data-fascia="full">
+    <div class="aisle full-row">
+      <h1><a class="sign" href="/"><Image src={sign} alt={name} width={1350} widths={[300, 450, 600, 900, 1350]} sizes="(max-width: 719px) min(300px, calc(100vw - 90px)), 450px" format="webp" quality={82} loading="eager" fetchpriority="high" data-sign="home" /></a></h1>
+      <div class="words">
+        <p class="motto titling" data-motto><Lang value={texts.motto} /></p>
+        <p class="pitch" data-pitch><Lang value={texts.pitch} html /></p>
+      </div>
+      <LangChoice langs={langs} />
+    </div>
+  </header>
+)}
+<Bar class:list={['bar', home ? 'bar-fade' : 'bar-stick']} data-fascia="bar" inert={home ? true : undefined}>
+  <div class="aisle bar-row">
+    <a class="sign" href="/" {...langAttributesOf({ 'aria-label': texts.homeLabel })}><Image src={sign} alt={name} width={510} widths={[170, 340, 510]} sizes="(max-width: 719px) 120px, 170px" format="webp" quality={82} loading="eager" data-sign="small" /></a>
+    <div class="bar-words">
+      <p class="motto titling" data-motto><Lang value={texts.motto} /></p>
+      <p class="pitch" data-pitch><Lang value={texts.pitch} html /></p>
+    </div>
+    <LangChoice langs={langs} />
+  </div>
+  <span class="lip bar-lip" aria-hidden="true"></span>
+</Bar>
+{home && <HeaderFade />}
+<SignLight />
+
+<style>
+  /* The ground of the full header, and its rule. */
+  .full {
+    --rule: 5px;
+    --tall: 225px;
+    border-bottom: var(--rule) solid var(--metal-lit);
+    background-color: var(--abs);
+  }
+
+  /* The sign, whole, in its own proportions. */
+  .sign {
+    position: relative;
+    display: block;
+    width: 100%;
+  }
+
+  .sign img {
+    width: 100%;
+  }
+
+  /* The motto of the house. */
+  .motto {
+    min-width: 0;
+    line-height: 1.02;
+    text-align: center;
+    text-transform: uppercase;
+  }
+
+  /* On a telephone: the sign and the languages, a group in the middle, the texts under them. The sign takes
+     what the languages leave it. Every row has a least height, that of the sign at its largest for the first
+     one, and what it holds in its middle: a smaller sign, or smaller letters, move nothing. */
+  .full-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 300px) auto minmax(0, 1fr);
+    grid-template-rows: minmax(94px, auto) auto;
+    align-items: center;
+    align-content: start;
+    min-height: calc(var(--tall) - var(--rule));
+    padding-top: 29px;
+    padding-bottom: 10px;
+  }
+
+  .full-row > h1 {
+    grid-area: 1 / 2;
+  }
+
+  .full-row > :global([data-langs]) {
+    flex-direction: column;
+    grid-area: 1 / 3;
+    margin-left: 6px;
+  }
+
+  /* As wide as the screen on a narrow one. Its ground is the header's, and rises over what is left of the
+     light of the sign, which has gone out when the motto begins. */
+  .words {
+    --dusk: 9px;
+    display: grid;
+    grid-area: 2 / 1 / auto / -1;
+    grid-template-rows: minmax(36px, auto) minmax(34px, auto);
+    grid-template-columns: minmax(0, 1fr);
+    align-items: center;
+    min-width: 0;
+    margin: 0 calc(-1 * var(--aisle-side));
+    padding: var(--dusk) var(--aisle-side) 0;
+    background: linear-gradient(transparent, var(--abs) calc(var(--dusk) - 2px));
+    text-align: center;
+  }
+
+  .full .motto {
+    font-size: clamp(1.4rem, 7vw, 2rem);
+  }
+
+  .pitch {
+    font-size: clamp(1rem, 4vw, 1.125rem);
+    line-height: 1.4;
+  }
+
+  /* Too wide for one line, the pitch breaks between its sentences; inside one only when it alone is wider. */
+  .pitch :global(.sentence) {
+    display: inline-block;
+  }
+
+  /* All of it: the languages are drawn by a component of their own (:global). */
+  .full-row > :global(*) {
+    opacity: calc(1 - var(--bar-shown, 0));
+  }
+
+  /* The light of a sign falls around it, under all that its header holds: the row of the full header, the
+     bar (by its z-index), not the sign, is what it is stacked in, or it would lie over the texts. */
+  .full-row {
+    isolation: isolate;
+  }
+
+  .sign::before {
+    --glow: color-mix(in srgb, var(--ivory) 35%, transparent);
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+  }
+
+  /* The motto is 10 px under the sign: the wide light starts from higher than its bottom edge, and is all but
+     out there; a short one, under that edge alone, takes its place. */
+  .full .sign::before {
+    bottom: 40px;
+    box-shadow: 0 0 60px var(--glow), 0 46px 9px -6px var(--glow);
+  }
+
+  /* The glass when the tube is off, a little less dark along the tube. Its edges are those of the glass
+     in the image: the frame stays as it is. */
+  .sign::after {
+    content: '';
+    position: absolute;
+    inset: 5.4% 1.65% 6.6%;
+    border-radius: 4px;
+    background: linear-gradient(var(--glass-off), var(--glass-tube) 50%, var(--glass-off));
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  /* The bar is above everything a page holds. */
+  .bar {
+    --lip: 8px;
+    top: 0;
+    z-index: 20;
+    background-color: var(--abs);
+  }
+
+  /* The lip of a canopy (src/styles/shelf.css, .lip), less high. An element, not a pseudo-element: it is
+     beside the texts of the bar, never under them. */
+  .bar-lip {
+    --paint: var(--yellow);
+    --lit-to: 1px;
+    --flat-from: 2px;
+    --flat-to: 5px;
+    --shade-at: 8px;
+    height: var(--lip);
+  }
+
+  .bar-stick {
+    position: sticky;
+  }
+
+  .bar-fade {
+    position: fixed;
+    right: 0;
+    left: 0;
+    visibility: hidden;
+    opacity: var(--bar-shown, 0);
+  }
+
+  .bar-fade.is-shown {
+    visibility: visible;
+  }
+
+  /* On a telephone: the sign between two equal columns, the languages at the end of the second, which is
+     never narrower than they are: on a narrow screen the first one gives way, and the sign goes to the left.
+     The sign is the higher of the two: it makes the row, and the languages hang from its top.
+     The motto is under them. No grid-template-rows here: the build would write the three as one
+     grid-template, which test/home.test.mjs (test 10) does not read. */
+  .bar-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 120px minmax(auto, 1fr);
+    grid-template-areas: '. sign langs' 'words words words';
+    align-items: center;
+    align-content: start;
+    gap: 7px 0;
+    min-height: 81px;
+    padding-top: 12px;
+    padding-bottom: 8px;
+  }
+
+  .bar .sign {
+    grid-area: sign;
+  }
+
+  /* The light of the large sign, at the scale of this one. The motto is 7 px under it: as there, the wide
+     light starts from higher than its bottom edge, a short one takes its place; both end before the motto. */
+  .bar .sign::before {
+    bottom: 11px;
+    box-shadow: 0 0 16px var(--glow), 0 14px 6px -3px var(--glow);
+  }
+
+  .bar .sign::after {
+    border-radius: 1px;
+  }
+
+  .bar-words {
+    grid-area: words;
+    min-width: 0;
+    text-align: center;
+  }
+
+  .bar .motto {
+    font-size: 1rem;
+  }
+
+  /* No room for it on a telephone. */
+  .bar .pitch {
+    display: none;
+  }
+
+  .bar-row > :global([data-langs]) {
+    grid-area: langs;
+    align-self: start;
+    justify-self: end;
+    margin-left: 6px;
+  }
+
+  /* An anchor lands under the bar, whole: the height of the bar, and 20 px of room. */
+  :global(html) {
+    scroll-padding-top: 6.8125rem;
+  }
+
+  @media (width >= 720px) {
+    :global(html) {
+      scroll-padding-top: 7.5rem;
+    }
+
+    .full {
+      --tall: 320px;
+    }
+
+    /* The sign and the texts in the middle, the languages in the corner: all of one size, counted from the
+       top, at any width. The languages start in the first row, above the sign, and end beside it. */
+    .full-row {
+      grid-template-rows: 20px minmax(139px, auto) auto;
+      grid-template-columns: minmax(0, 1fr) 450px minmax(0, 1fr);
+      padding-top: 30px;
+    }
+
+    .full-row > h1 {
+      grid-area: 2 / 2;
+      align-self: start;
+    }
+
+    .full-row > :global([data-langs]) {
+      flex-direction: row;
+      grid-area: 1 / 1 / 3 / -1;
+      align-self: start;
+      justify-self: end;
+      margin-left: 0;
+    }
+
+    .words {
+      grid-area: 3 / 1 / auto / -1;
+      grid-template-rows: minmax(54px, auto) minmax(36px, auto);
+    }
+
+    .full .motto {
+      font-size: 3.3rem;
+    }
+
+    .pitch {
+      font-size: 1.25rem;
+    }
+
+    .bar-row {
+      grid-template-columns: 170px minmax(0, 1fr) auto;
+      grid-template-areas: 'sign words langs';
+      align-content: center;
+      gap: 0 16px;
+      min-height: calc(100px - var(--lip));
+      padding-top: 0;
+      padding-bottom: 0;
+    }
+
+    /* The gap of the row is all that keeps the texts from them: a margin would move their middle. */
+    .bar-row > :global([data-langs]) {
+      align-self: center;
+      margin-left: 0;
+    }
+
+    /* The motto is beside it, 61 px away at the least. */
+    .bar .sign::before {
+      bottom: 0;
+      box-shadow: 0 0 22px var(--glow);
+    }
+
+    .bar .motto {
+      font-size: 1.5rem;
+    }
+
+    .bar .pitch {
+      display: block;
+      margin-top: 2px;
+      font-size: 1rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    /* FORK: the pane, with two windows, one before the « f », one before « ork »; the light goes a little
+       past them, on a part of their neighbours, on none whole. Two grounds, one on the other: the first is
+       dark above and under the line of the letters, the second beside them. In hundredths of the pane, so
+       that the windows follow the image at every size; measured on its file: another image, others. This
+       pane goes a little under the frame: so dark, the other would leave a bright line around it. */
+    .full .sign.is-forking::after {
+      --glass-low: color-mix(in srgb, var(--glass-off), var(--glass-tube));
+      inset: 4.6% 1.2% 5.8%;
+      border-radius: 0;
+      background:
+        linear-gradient(var(--glass-off), var(--glass-tube) 50%, var(--glass-low) 67.5%, transparent 69.2%, transparent 85%, var(--glass-low) 86.7%, var(--glass-off)),
+        linear-gradient(90deg, var(--glass-low) 68.8%, transparent 69.4%, transparent 72.4%, var(--glass-low) 73%, var(--glass-low) 80.1%, transparent 80.7%, transparent 90.7%, var(--glass-low) 91.3%);
+    }
+
+    .bar-fade {
+      transform: translateY(calc((var(--bar-shown, 0) - 1) * 12px));
+    }
+
+    .full .sign::before {
+      animation: halo-lights 1.5s linear;
+    }
+
+    .full .sign::after {
+      animation: glass-lights 1.5s linear;
+    }
+
+    /* The first animation, over, stays in the list: taken out then put back, it would play again. */
+    .full .sign.is-faltering::before {
+      animation: halo-lights 1.5s linear, halo-falters 0.42s linear;
+    }
+
+    .full .sign.is-faltering::after {
+      animation: glass-lights 1.5s linear, glass-falters 0.42s linear;
+    }
+
+    .full .sign.is-forking::before {
+      animation: halo-lights 1.5s linear, halo-forks 1.6s linear;
+    }
+
+    .full .sign.is-forking::after {
+      animation: glass-lights 1.5s linear, glass-forks 1.6s linear;
+    }
+
+    .bar .sign.is-faltering::before {
+      animation: small-halo-falters 0.42s linear;
+    }
+
+    .bar .sign.is-faltering::after {
+      animation: small-glass-falters 0.42s linear;
+    }
+  }
+
+  /* Each ends at what it is at rest. The two of a pair turn at the same moments; three flashes at most in
+     any second (scripts/lib/check-motion.mjs, animationProblems). */
+  @keyframes glass-lights {
+    0%, 18% { opacity: 0.74; }
+    20% { opacity: 0.2; }
+    25% { opacity: 0.34; }
+    28%, 48% { opacity: 0.72; }
+    51% { opacity: 0.1; }
+    58% { opacity: 0.22; }
+    61%, 70% { opacity: 0.56; }
+    75% { opacity: 0.16; }
+    100% { opacity: 0; }
+  }
+
+  @keyframes halo-lights {
+    0%, 18% { opacity: 0.05; }
+    20% { opacity: 0.75; }
+    25% { opacity: 0.55; }
+    28%, 48% { opacity: 0.08; }
+    51% { opacity: 0.9; }
+    58% { opacity: 0.7; }
+    61%, 70% { opacity: 0.25; }
+    75% { opacity: 0.8; }
+    100% { opacity: 1; }
+  }
+
+  @keyframes glass-falters {
+    0% { opacity: 0; }
+    10%, 20% { opacity: 0.5; }
+    32%, 45% { opacity: 0.06; }
+    55%, 68% { opacity: 0.6; }
+    100% { opacity: 0; }
+  }
+
+  @keyframes halo-falters {
+    0% { opacity: 1; }
+    10%, 20% { opacity: 0.4; }
+    32%, 45% { opacity: 0.92; }
+    55%, 68% { opacity: 0.25; }
+    100% { opacity: 1; }
+  }
+
+  /* FORK: a hiccup, the four letters alone for one second, a hiccup, the light. */
+  @keyframes glass-forks {
+    0% { opacity: 0; }
+    5% { opacity: 0.65; }
+    11% { opacity: 0.2; }
+    17%, 80% { opacity: 0.94; }
+    85% { opacity: 0.25; }
+    90% { opacity: 0.5; }
+    100% { opacity: 0; }
+  }
+
+  @keyframes halo-forks {
+    0% { opacity: 1; }
+    5% { opacity: 0.3; }
+    11% { opacity: 0.75; }
+    17%, 80% { opacity: 0.06; }
+    85% { opacity: 0.7; }
+    90% { opacity: 0.45; }
+    100% { opacity: 1; }
+  }
+
+  /* The small sign's: the same moments, less deep. */
+  @keyframes small-glass-falters {
+    0% { opacity: 0; }
+    10%, 20% { opacity: 0.36; }
+    32%, 45% { opacity: 0.05; }
+    55%, 68% { opacity: 0.45; }
+    100% { opacity: 0; }
+  }
+
+  @keyframes small-halo-falters {
+    0% { opacity: 1; }
+    10%, 20% { opacity: 0.55; }
+    32%, 45% { opacity: 0.94; }
+    55%, 68% { opacity: 0.42; }
+    100% { opacity: 1; }
+  }
+</style>

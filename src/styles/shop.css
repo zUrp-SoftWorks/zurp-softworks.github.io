@@ -1,0 +1,236 @@
+/* The shop: what every page shares. The charter is « Computer Store, 1986 » — the software shelves of
+   an ordinary computer shop: charcoal ABS, smoked plastic, painted sheet metal, ivory labels. The
+   furniture is drawn in CSS, here and, for the shelves, in shelf.css; its wear is a layer of matter,
+   drawn by computation (src/assets/furniture/, scripts/draw-wear.mjs): no photograph. A page's own
+   layout is in the page.
+
+   COLOURS. The seven of the charter, below, the same as src/lib/palette.mjs; every other colour is a
+   color-mix() of them (with black for a shadow), never a literal. A shade used once stays where it is used;
+   one used in several places has a name, declared on :root with what it dresses: the furniture's in
+   shelf.css, the others here. --phosphor is for what is on a screen (.screen), nothing else.
+   scripts/lib/check-style.mjs fails the build when a colour is none of these.
+   FONTS. --font-title for the titles, --font-text to read, --font-mono for references and data. Their
+   files are the site's own (src/styles/fonts.css).
+   GROUNDS. The page is dark; .paper turns an element into printed ivory paper, and sets with it the
+   colours that depend on the ground: --text, --quiet, --link, --ring (the focus). So does any ground that
+   carries a link or a quiet text; one that carries a plain text alone (.screen, a state of the file, the key
+   of the language shown) sets the colour of that text. A text stands on an
+   opaque ground of its own or of an ancestor; the matter laid on that ground is a calm one, whose every
+   pixel the guard of the contrast reads (scripts/lib/check-contrast.mjs). Bare metal, a hole, a shadow:
+   beside a text, never under it.
+   MOTION. Two, both of the header (SiteHeader.astro): on the home page, the fade of the bar, led by the
+   scroll; on every page, the light of the sign, an old neon tube that falters now and then — the large
+   one lights up, too, as the home page loads, and one of its falters in five leaves only four of its
+   letters lit. If another comes, it goes in @media (prefers-reduced-motion: no-preference); an animation
+   plays once and changes opacity or transform alone (scripts/lib/check-motion.mjs, animationProblems). */
+
+:root {
+  --charcoal: #22211f;
+  --smoked: #383632;
+  --ivory: #e8d8b5;
+  --yellow: #f4bb19;
+  --orange: #ed7517;
+  --red: #c51c24;
+  --phosphor: #9ccb83;
+
+  --abs: color-mix(in srgb, var(--charcoal) 70%, black); /* what is in the shadow */
+  --void: color-mix(in srgb, var(--charcoal) 20%, black); /* a hole, the bottom of a shadow */
+  --panel: color-mix(in srgb, var(--ivory) 10%, var(--smoked)); /* the perforated panel */
+  --metal-lit: color-mix(in srgb, var(--ivory) 35%, var(--smoked)); /* the lit edge of the sheet metal */
+  --ivory-dim: color-mix(in srgb, var(--ivory) 78%, var(--charcoal)); /* quiet text on the dark */
+  --paper-shade: color-mix(in srgb, var(--ivory) 88%, var(--charcoal)); /* a tinted area of the paper */
+  --paper-rule: color-mix(in srgb, var(--ivory) 60%, var(--charcoal)); /* a rule on the paper */
+  --ink-soft: color-mix(in srgb, var(--charcoal) 82%, var(--ivory)); /* quiet text on the paper */
+  --glass-off: color-mix(in srgb, var(--yellow) 5%, black); /* the glass of the sign, its tube off */
+  --glass-tube: color-mix(in srgb, var(--yellow) 12%, black); /* the same, where the tube passes */
+  --red-ink: color-mix(in srgb, var(--red) 80%, black); /* the red, dark enough to print text */
+
+  --font-title: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+  --font-text: 'Archivo', system-ui, sans-serif;
+  --font-mono: 'IBM Plex Mono', Menlo, monospace;
+
+  --text: var(--ivory);
+  --quiet: var(--ivory-dim);
+  --link: var(--yellow);
+  --ring: var(--yellow);
+
+  /* The column of a page: its widest, and the room on each side of it. The label of the foot of a product's
+     page is placed from them (src/components/SiteFooter.astro). */
+  --aisle: 1180px;
+  --aisle-side: 20px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+/* The size of the texts is the reader's: Safari, on a telephone turned on its side, does not enlarge some of
+   them by itself. */
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  color-scheme: dark;
+  background-color: var(--charcoal);
+}
+
+/* A word longer than its line breaks, everywhere: no text widens a page. */
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  background: url('../assets/furniture/wall.webp') var(--charcoal);
+  color: var(--text);
+  font-family: var(--font-text);
+  font-size: 1.0625rem;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+main {
+  flex: 1 0 auto;
+}
+
+/* The letters of the titles, for a heading and for what is set like one (.titling). */
+h1,
+h2,
+h3,
+h4,
+.titling {
+  font-family: var(--font-title);
+  font-style: italic;
+  font-weight: 800;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  line-height: 1.02;
+}
+
+a {
+  color: var(--link);
+  text-underline-offset: 0.18em;
+}
+
+a:hover {
+  text-decoration-thickness: 0.16em;
+}
+
+:focus-visible {
+  outline: 3px solid var(--ring);
+  outline-offset: 3px;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+/* The column of a page. */
+.aisle {
+  width: 100%;
+  max-width: var(--aisle);
+  margin: 0 auto;
+  padding: 0 var(--aisle-side);
+}
+
+/* The title of a department. */
+.headline {
+  font-size: clamp(2.25rem, 7vw, 4rem);
+  text-transform: uppercase;
+}
+
+/* Printed ivory paper: labels, sheets. */
+.paper {
+  --text: var(--charcoal);
+  --quiet: var(--ink-soft);
+  --link: var(--charcoal);
+  --ring: var(--charcoal);
+  background-color: var(--ivory);
+  color: var(--text);
+}
+
+/* What is on a screen: the only green of the shop. */
+.screen {
+  padding: 18px 20px;
+  border: 10px solid var(--smoked);
+  border-radius: 14px;
+  background-color: var(--abs);
+  color: var(--phosphor);
+  font-family: var(--font-mono);
+}
+
+/* A button: the main action in orange, another outlined. */
+.button {
+  --ring: var(--yellow);
+  display: inline-block;
+  padding: 12px 20px;
+  border: 2px solid var(--orange);
+  background-color: var(--orange);
+  color: var(--charcoal);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.button:hover {
+  border-color: var(--yellow);
+  background-color: var(--yellow);
+}
+
+.button-quiet {
+  border-color: var(--ivory);
+  background-color: transparent;
+  color: var(--ivory);
+}
+
+.button-quiet:hover {
+  border-color: var(--yellow);
+  background-color: transparent;
+  color: var(--yellow);
+}
+
+/* A group of the engine's mechanism of languages, and its versions (src/lib/languages.mjs): neither has a box
+   of its own, the layout is the page's, as written once. */
+.lang-group,
+.lang-version {
+  display: contents;
+}
+
+/* The button of the languages (src/components/LangChoice.astro): two keys of 44 x 32 px, 6 px apart, the same
+   on the three sites of the house, the choice shown filled; the header places them
+   (src/components/SiteHeader.astro). Each is opaque: the light of the sign, beside it, stays off its text. */
+.lang-choices {
+  display: flex;
+  gap: 6px;
+}
+
+/* Without JavaScript it would do nothing: the engine's script has not marked the root, and it does not show. */
+html:not([data-lang-shown]) .lang-choices {
+  display: none;
+}
+
+.lang-choice {
+  flex: none;
+  min-width: 44px;
+  min-height: 32px;
+  padding: 0;
+  cursor: pointer;
+  border: 2px solid var(--ivory);
+  background-color: var(--abs);
+  color: var(--ivory);
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.lang-choice[aria-pressed='true'] {
+  background-color: var(--ivory);
+  color: var(--charcoal);
+}

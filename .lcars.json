@@ -1,0 +1,9 @@
+{
+  "_schema": "lcars/declaration",
+  "declared_at": "2026-12-26",
+  "declared_by": "starfleet",
+  "justification": "Site de l'org GitHub zUrp-SoftWorks, importé à la demande du capitaine le 2026-12-26 depuis une copie du site zUrp-Embedded. La carte code est celle que cette copie déclarait déjà ; elle ne change pas, seule la justification héritée de zUrp-Embedded est corrigée.",
+  "org": {},
+  "pipeline_default": "code",
+  "upstream": "https://github.com/zUrp-SoftWorks/zurp-softworks.github.io"
+}

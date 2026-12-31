@@ -1,0 +1,237 @@
+# The site's short texts: its name, its motto, its titles, labels and alt texts — read by
+# src/lib/content.mjs (pages, layout, components, images) and by zurp-o-matic/readme-kit.mjs.
+#
+# Edit the texts freely: the code only places them. `{{…}}` are markers the code fills (`{{product}}`
+# the product's name; the others are named beside their text). Prose (several sentences) is in the
+# .md files of content/, see content/README.md. Each text a page shows is in French in
+# content/fr/site.yml, under the same key: change the two together (src/lib/translations.mjs, SHOWN_TEXTS;
+# what stays English, and why: UNSHOWN_TEXTS).
+
+# The name, as everywhere: <title> of the home page, the alt text of the sign on every page (on the
+# home page, its h1) and in the org README's header, og:site_name, the images the site draws.
+name: zUrp SoftWorks
+
+# The tagline: under the name at the top of the org README. The same words as `header.subtitle` below.
+tagline: Our pain. Your gain.
+
+# What we do, said plainly: the description of a page to search engines and in shared links (meta
+# description, og:description, twitter:description). The page of a product gives its sheet's tagline
+# instead, when the sheet has one.
+description: Professional software for the personal computer.
+
+# Who owns us, for the signature just below, which takes it through its `{{affiliation}}` marker. The foot of
+# every page says it too, as a sentence of its own, in each language: `footer.maker.phrase`. Change the two
+# together.
+affiliation: a zUrp Industries company
+
+# The signature: foot of the org README, and the signature image of the product READMEs' footer
+# (/brand/signature.png, with `header.subtitle`). `{{name}}` / `{{affiliation}}` are the two texts above.
+signature: '{{name}} — {{affiliation}}.'
+
+# The organisation on GitHub: the link of the foot of every page, the README kit, the end of the listing for
+# the curious (src/lib/listing.mjs).
+org:
+  url: https://github.com/zUrp-SoftWorks
+
+# `homeLabel`: the accessible name of the small sign of the bar on top of the screen, a link to the home
+# page. The large sign of the home page, a link to it too, is the title of the page: it is read as `name`.
+# `subtitle`: the motto, on one line in the header of every page, over the pitch (home/pitch.md) — under the
+# large sign of the home page, and in the bar on top of the screen, where a telephone has the motto alone —,
+# on the signature image and on the social card of the site (/brand/site-card.jpg); in capitals, in the
+# listing for the curious, in the source and the console of every page (src/lib/listing.mjs).
+header:
+  homeLabel: zUrp SoftWorks — home
+  subtitle: Our pain. Your gain.
+
+# The foot of every page, the shelf label of the shop itself: `name` above, then five data, each a `label`
+# and its value — `maker`, who makes it: `phrase`, the whole sentence that ties us to zUrp Industries;
+# `shelves`, the engine that fills the shelves, a link to its page when the catalog has one; `restocked`, the
+# day of the build (UTC, YYYY-MM-DD) and, on the next line, `rev`, `{{rev}}` the commit built, short: no such
+# line when the build does not know its commit; `source`, the link to the organisation (`org.url`), which
+# opens a new tab and is followed by `product.newTabArrow`; `stock`, how many products of the catalog have a
+# release, counted by the build: nothing to write here, 0 included.
+# The two `name`s are never translated; `phrase` is: « A zUrp Industries company ». It is written in two
+# pieces, one to a line on a wide screen, one after the other on a single line elsewhere. In it, `\u00A0`
+# (between double quotes) is a space where a line never breaks: the name of the parent company is never cut.
+footer:
+  maker:
+    label: Maker
+    phrase:
+      - "A zUrp\u00A0Industries"
+      - company
+  shelves:
+    label: Shelves by
+    name: zurp-o-matic
+  restocked:
+    label: Restocked
+    rev: 'rev {{rev}}'
+  source:
+    label: Source code
+    name: GitHub
+  stock:
+    label: In stock
+
+# The button of the languages, on every page: `label`, its name for screen readers; `names`, the name
+# of each language on it — a language not named here shows its tag in capitals.
+languages:
+  label: Language
+  names:
+    en: EN
+    fr: FR
+
+# OPTIONAL — the product put forward on the home page (« New on the shelf »), chosen by its slug: the
+# `<slug>` of the address of its page, https://zurp-softworks.github.io/<slug>/ (the name of its
+# repository, in lower case; between quotes when it is made of digits only). It holds for both
+# languages: nothing to write in content/fr/site.yml. To choose, take the `#` off the line below and
+# write the slug. Absent or empty: the product of the latest release, else the first of the catalog. A
+# slug no product has: the same, and the log of the build warns, the site is published all the same.
+# TO STOP CHOOSING, empty the value or delete the line. Do not put a `#` back before a line that holds a
+# real slug: `npm test` fails when this file names the first product of the site out of the setting.
+# featured: the-slug
+
+# The home page, a shelving on three levels. The first, the product put forward (which one: `featured`
+# above, else the catalog says): on its canopy `newTitle` and the human's sticker, `sticker` its alt
+# text; on the plate of the product, `tellMore`, the button to its page. The second, the catalog:
+# `catalogTitle` on its canopy; `moreTitle` and `moreText`, the label of the place after the last product.
+# The third, at the foot, a decoration without a title nor a label: a low shelf, empty but for a small box
+# set down upside down, `carton` its alt text, which alone says the joke.
+home:
+  newTitle: New on the shelf
+  tellMore: Tell me more!
+  catalogTitle: Software department
+  moreTitle: More software
+  moreText: Shelf space reserved for future releases.
+  sticker: 'Worn sticker: Low-Tech & DIY, 100% DIY compatible, with a pixel cat trailing a rainbow.'
+  carton: 'Small cardboard box from zUrp Industries, set down upside down: its “This side up” arrows point at the floor.'
+
+# The shelf label under every box: the label of each datum, `noLicence` in place of the licence of a
+# product whose repository has no LICENSE (the human's word, to the letter, the same in every
+# language), `noRelease` in place of the tag of a product without a release, and the price, the same
+# for every product.
+label:
+  licence: Licence
+  noLicence: NONE
+  version: Version
+  noRelease: No release
+  status: Status
+  price: Price
+  amount: $0.00
+
+# The box of a product: `alt`, the alt text of its own poster when the sheet writes no `posterAlt`;
+# `provisional`, the one of the box the site draws for a product without a poster.
+box:
+  alt: 'The box of {{product}}'
+  provisional: 'Provisional box of {{product}}'
+
+# Product pages. The licences are in licences.yml, the status labels in catalog.yml (`statuses`).
+product:
+  title: '{{product}} — zUrp SoftWorks'
+  # The line over the name.
+  information: Product information
+  category: Category
+  # `software`: the label of the full name of the software licence, whose short name is on the shelf label.
+  software: Software licence
+  hardware: Hardware licence
+  # `copy`: the link to the latest release, only when there is one. `soon`: said in its place while
+  # the product is still to come (content/catalog.yml, `statuses.*.soon`). `source`: the link to the
+  # repository. A link that opens a new tab is followed by `newTabArrow`.
+  copy: Get your copy
+  soon: Coming to a shelf near you
+  source: Source code included
+  newTabArrow: ↗
+  # The list of the blocks of the page, for screen readers.
+  contents: 'On the page of {{product}}'
+  # The install block, only when the sheet writes an install command.
+  install:
+    title: Installation
+    prompt: $
+  # The numbers of a measurement. `value`: a value and its unit ({{value}}, {{unit}}); `factor`: the gap
+  # to the reference, the larger value over the smaller, one decimal, whole from 10 — ×2.5, ×500
+  # ({{factor}}); `none`: no comparison, in the reference and gap columns.
+  value: '{{value}} {{unit}}'
+  factor: '×{{factor}}'
+  none: —
+  # Who wins a comparison: {{name}} is the product's or the reference's name.
+  wins: '{{name}} wins'
+  tie: Tie
+  # The block of the measurements: the heads of the four columns of its table, the sentence of the
+  # conditions ({{machine}}, {{runs}}, {{statistic}}; its `{{runs}}` is `run` for one run, `runs` for
+  # several, where `{{runs}}` is their number), the conditions one by one (`commit`, `passes` —
+  # `passesValue`: {{runs}}, {{statistic}} —, `machine`, `date`, then `valid`), and the stamp: `stamp` on
+  # measurements, `specimen` on test data (`measurements.illustrative: true` in the sheet), with
+  # `illustrative`, the line that says it in words.
+  measurements:
+    title: Measurements
+    quantity: Quantity
+    reference: Reference
+    product: '{{product}}'
+    gap: Ratio
+    referenceValue: '{{name}} · {{value}}'
+    conditions: >-
+      Measurement conditions: {{machine}}, {{runs}}, {{statistic}}. Each quantity links to
+      its protocol, replayable. A line without a protocol is not published.
+    run: '{{runs}} pass'
+    runs: '{{runs}} passes'
+    commit: Commit
+    passes: Passes
+    passesValue: '{{runs}} · {{statistic}}'
+    machine: Machine
+    date: Date
+    valid: Valid for the commit above only.
+    stamp: MEASURED
+    specimen: SPECIMEN
+    illustrative: ILLUSTRATIVE DATA — NOT A MEASUREMENT
+  # The block of the file status: its title, the heads of its two columns, the label of each state.
+  fileStatus:
+    title: File status
+    state: State
+    item: Item
+    states:
+      done: DONE
+      in-progress: IN PROGRESS
+      not-started: NOT STARTED
+      out-of-scope: OUT OF SCOPE
+  # The manual of a product, written by its repository (9_Assets/manual/): each tab of the vocabulary
+  # below that the product writes is a block of its page, titled `title`, anchored `#<id>`
+  # (src/lib/manual.mjs, src/lib/sheet-page.mjs). `label` is the line over the title of each of these
+  # blocks.
+  manual:
+    label: User's manual
+    # What a screen reader says of a part that scrolls across when it is too wide: a block of code, a table.
+    frames:
+      code: Block of code
+      table: Table
+    # A tab written in one language other than English: the line at the top of its block that says
+    # so, by language (none for a language not named here). A tab written in English and another
+    # language has no line: its block holds both, the reader sees theirs.
+    fallback:
+      fr: In French — this page of the manual is not written in English yet.
+    # THE VOCABULARY of the manuals (ticket #119): the tabs a product's manual may have, held by the
+    # agency, here and nowhere else — the site reads it for the files of 9_Assets/manual/, the order
+    # and the titles of the blocks, the schema of the catalog, and the table of § 7 of the README kit
+    # guide. Adding, removing or reordering a tab, for every product, is an edit of this list.
+    #   id      the file's name (`<id>.en.md`, `<id>.fr.md`) and the block's anchor (`#<id>`): lower
+    #           case letters, digits and `-`, starting with a letter; never `installation`,
+    #           `measurements`, `status` nor `conditions` (the anchors of the sections of the sheet)
+    #   title   the block's title (the table of § 7 of the README kit guide)
+    #   holds   what the tab carries, in French: one line of the guide's table, for the projects
+    #   replacesAbout
+    #           optional, `true` on one tab at most: the tab that replaced the « About » section,
+    #           gone from the page; it keeps its place — the blocks of the manual up to it come
+    #           before « Measurements », the others after it, then « File status »
+    # A file of 9_Assets/manual/ whose name is not `<id>.<lang>.md` with an id of this list is
+    # reported by the build and not published. A malformed entry here fails the build.
+    tabs:
+      - id: overview
+        title: Overview
+        replacesAbout: true
+        holds: "la vitrine du produit : ce qu'il est, ce qu'il fait"
+      - id: assembly
+        title: Assembly
+        holds: "l'assemblage : souder, imprimer, monter"
+      - id: setup
+        title: Setup
+        holds: 'la configuration : brancher, installer, régler'
+      - id: usage
+        title: Usage
+        holds: "l'utilisation"
