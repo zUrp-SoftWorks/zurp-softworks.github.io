@@ -16,7 +16,7 @@
    THE TEXTS. On a canopy, a plate or a label, each on an opaque face with a calm matter; the chipped
    edges, the pegs and the lip are around the face, in elements of their own (shop.css, GROUNDS).
    --cheek, --deck: the width of a side and the depth of a shelf, as the eye sees them; they change, with
-   the canopies, where the whole home page does, at 720 px (src/components/SiteHeader.astro).
+   the sheet of the canopies, where the header does, at 720 px (src/components/SiteHeader.astro).
    --rack, --rack-side, --post: the unit of the home page, its widest, the room on each side of it, the width
    of an upright; --band: the frame of the shelf of a product's page; --label-side: the room on each side of
    a label. The label of the foot is placed from them, under the first label of the page
@@ -261,10 +261,15 @@
   --paint: var(--ivory);
 }
 
-/* What is new: a higher canopy, a larger title, and beside it what the page sticks on the sheet. */
+/* What is new: a higher canopy, a larger title, which follows the window without a jump, and beside it what
+   the page sticks on the sheet. */
 .canopy-yellow .canopy-face {
   flex-wrap: nowrap;
   gap: 12px;
+}
+
+.canopy-yellow .headline {
+  font-size: clamp(2.25rem, 7vw, 5.4rem);
 }
 
 /* Not worn at the same spots. */
@@ -421,9 +426,5 @@
   .canopy-yellow .canopy-face {
     min-height: 146px;
     padding-block: 0;
-  }
-
-  .canopy-yellow .headline {
-    font-size: clamp(3rem, 6.6vw, 5.4rem);
   }
 }

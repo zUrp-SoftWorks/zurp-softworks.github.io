@@ -60,8 +60,14 @@ export function reservedProblems(html, css, where, sizeOf) {
         return d ? resolved(node, d.value, view, []) : 'auto';
       };
       const px = (text) => {
-        const least = text.match(/^min\((.*)\)$/i);
-        return least ? Math.min(...splitTop(least[1], ',').map(px)) : lengthOf(text.replace(/([\d.]+)vw\b/gi, (all, n) => `${(n * width) / 100}px`), NaN);
+        const [, name, inside] = text.match(/^(min|max|clamp)\((.*)\)$/i) ?? [];
+        if (name) {
+          const values = splitTop(inside, ',').map(px);
+          if (!/^clamp$/i.test(name)) return Math[name.toLowerCase()](...values);
+          const [low, own, high] = values;
+          return values.length === 3 ? Math.max(low, Math.min(own, high)) : NaN;
+        }
+        return lengthOf(text.replace(/([\d.]+)vw\b/gi, (all, n) => `${(n * width) / 100}px`), NaN);
       };
       const own = px(written('width'));
       if (!(own > 0)) say(`width: ${written('width')}, expected a length in px or vw`);

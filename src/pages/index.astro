@@ -13,9 +13,10 @@
 //   holder each, an ornament;
 // - a low shelf, a decoration: a small box alone on it (src/components/LowShelf.astro). Then the plinth,
 //   which stands on the foot of the page.
-// Two versions, a telephone's and a computer's, and one width where all of it changes, the header's: 720 px
-// (src/components/SiteHeader.astro). Over it, other widths fit to the window the places of a row, the plate, its
-// texts and its button, the room around the box put forward, and the sticker.
+// Two widths where it changes. 720 px, the header's (src/components/SiteHeader.astro): the unit, the canopies, the
+// catalog, the low shelf; over it, other widths fit to the window the places of a row. 860 px, the first level's
+// alone: under it, the plate is below the shelf, as wide as it; from it up, beside the box, of one size. Nothing
+// else of the first level jumps, at any width: what varies follows the window.
 // The sections and their order are content/catalog.yml's, then those a sheet writes out of it, by name
 // (shelvesOf); inside a section, the catalog's order. A section is titled only when there are two or
 // more: alone, it is what the canopy says. The texts are content/'s, each in every language of
@@ -81,12 +82,12 @@ const langs = withSiteLangs(pageLangs(catalog.flatMap((p) => slotFieldsOf(p, p =
       {featured && (
         <section aria-labelledby="new-title" data-home="new" data-product={featured.slug}>
           <Canopy id="new-title" title={texts.newTitle} paint="yellow">
-            <Image src={sticker} {...langAttributesOf({ alt: texts.sticker })} width={864} widths={[216, 324, 432, 648, 864]} sizes="(max-width: 719px) 150px, 216px" format="webp" quality={80} class="sticker" data-sticker />
+            <Image src={sticker} {...langAttributesOf({ alt: texts.sticker })} width={864} widths={[216, 324, 432, 648, 864]} sizes="clamp(86px, 60vw - 106px, 170px)" format="webp" quality={80} class="sticker" data-sticker />
           </Canopy>
           <div class="new-level">
             <ShelfBack />
             <ShelfEdge />
-            <div class="new-place"><Box product={featured} widths={[320, 480, 640, 960, 1200]} sizes="(max-width: 719px) calc(100vw - 80px), 600px" eager href={`/${featured.slug}/`} /></div>
+            <div class="new-place"><Box product={featured} widths={[320, 480, 640, 960, 1200]} sizes="(max-width: 859px) min(100vw - 80px, 420px), clamp(412px, 40vw + 28px, 505px)" eager href={`/${featured.slug}/`} /></div>
             <div class="plate new-plate" data-plate>
               <PlateBack />
               <div class="plate-face new-card">
@@ -200,16 +201,17 @@ const langs = withSiteLangs(pageLangs(catalog.flatMap((p) => slotFieldsOf(p, p =
   }
 
   /* The human's sticker, askew, on the sheet of the canopy: raised a little, since its image, once
-     turned, leaves more empty over it than under it. */
+     turned, leaves more empty over it than under it. One size from 460 px up; `sizes` says the same. */
   .sticker {
     flex: none;
-    width: clamp(86px, 60vw - 106px, 150px);
+    width: clamp(86px, 60vw - 106px, 170px);
     rotate: 9deg;
     translate: 0 -1.5%;
     filter: drop-shadow(0 2px 1px var(--shadow)) drop-shadow(3px 6px 7px var(--shadow-cast));
   }
 
-  /* The first level, on a narrow screen: the box on its shelf, the plate under the edge. */
+  /* The first level, up to 859 px: the box on its shelf, the plate under the edge, from one side of the shelf to
+     the other. */
   .new-level {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
@@ -226,7 +228,7 @@ const langs = withSiteLangs(pageLangs(catalog.flatMap((p) => slotFieldsOf(p, p =
   }
 
   .new-place {
-    --box-width: calc(100vw - 80px);
+    --box-width: min(100vw - 80px, 420px);
     --box-height: 420px;
     grid-area: 1 / 1;
     position: relative;
@@ -237,9 +239,12 @@ const langs = withSiteLangs(pageLangs(catalog.flatMap((p) => slotFieldsOf(p, p =
     padding: 52px calc(var(--cheek) + 10px) calc(var(--deck) * 0.26);
   }
 
+  /* Two cells under the face: its last line, which starts at the left as the texts do, ends over the peg of that
+     corner, however much the sheet is cut by. */
   .new-plate {
     grid-area: 2 / 1;
     margin: 62px 12px 8px;
+    padding-bottom: calc(2 * var(--hole));
   }
 
   .new-card,
@@ -282,20 +287,23 @@ const langs = withSiteLangs(pageLangs(catalog.flatMap((p) => slotFieldsOf(p, p =
     line-height: 1.15;
   }
 
-  /* The button and what is said under it, at the foot of the plate. */
+  /* The button and what is said under it, at the foot of the plate. The button has one size, at any width: what the
+     plate beside the box, and the one of a screen of 320 px, leave it. */
   .new-row {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    gap: 14px;
+    gap: 10px;
     margin-top: auto;
     padding-top: 14px;
-    text-align: center;
   }
 
   .new-row .button {
     display: block;
-    padding: 14px 8px;
+    width: 204px;
+    max-width: 100%;
+    padding: 10px 8px;
     font-size: 1.125rem;
+    text-align: center;
   }
 
   /* The button is stretched over the whole plate; lit when the box or the plate is under the pointer. */
@@ -404,33 +412,40 @@ const langs = withSiteLangs(pageLangs(catalog.flatMap((p) => slotFieldsOf(p, p =
     }
   }
 
-  /* The box on the left; on its right the plate, upright, hung on the panel over the shelf: `--columns` and
-     `--rows`, the holes from its first pegs to its last ones, both counted. The holes are counted from the
-     right side of the panel and from its top, as the plate is placed: its pegs are in them at any width.
-     The columns leave the box more room than the plate takes. */
   @media (width >= 720px) {
     .rack {
       --out: 12px;
     }
 
     .sticker {
-      width: 170px;
       margin-right: 14px;
     }
 
     .new-level {
       --deck: 84px;
+    }
+  }
+
+  /* The box on the left; on its right the plate, upright, hung on the panel over the shelf: `--columns` and
+     `--rows`, the holes from its first pegs to its last ones, both counted. The plate has one size, unless its
+     texts need more rows. The holes are counted from the right side of the panel and from its top, as the plate
+     is placed: its pegs are in them at any width.
+     The box never shrinks as the window grows: up to 960 px it stays as it is at 860, the widest the plate leaves
+     room for there, and the window gives its room to the air between them; then it grows, slower than the window.
+     Over it, always the same air: the level gets higher with it. */
+  @media (width >= 860px) {
+    .new-level {
       --holes-from: 100%;
-      --columns: 8;
-      --rows: 10;
+      --columns: 9;
+      --rows: 13;
       grid-template-columns: minmax(0, 1fr) auto;
       padding-bottom: 44px;
     }
 
     .new-place {
-      --box-width: 600px;
+      --box-width: clamp(412px, 40vw + 28px, 505px);
       --box-height: 575px;
-      padding: 34px 10px calc(var(--deck) * 0.26) 20px;
+      padding: 60px 10px calc(var(--deck) * 0.26) 20px;
     }
 
     .new-plate {
@@ -441,12 +456,12 @@ const langs = withSiteLangs(pageLangs(catalog.flatMap((p) => slotFieldsOf(p, p =
       align-self: start;
       width: calc(var(--columns) * var(--hole) + 2 * var(--rim));
       min-height: calc(var(--rows) * var(--hole) + 2 * var(--rim));
-      margin: calc(2 * var(--hole) + var(--first) - var(--in)) calc(var(--cheek) + var(--hole) + var(--first) - var(--in)) calc(var(--deck) + var(--hole)) 0;
+      /* Under it, the least it can: the box alone says how high the level is, and keeps its air, unless it is low
+         or the texts of the plate are long. */
+      margin: calc(2 * var(--hole) + var(--first) - var(--in)) calc(var(--cheek) + var(--hole) + var(--first) - var(--in)) calc(var(--deck) + var(--first)) 0;
+      padding-bottom: calc(var(--hole) + 12px);
     }
-  }
 
-  /* The box is small there: the plate, higher than it, would leave a void over it. Its texts are tightened. */
-  @media (720px <= width < 860px) {
     .new-card,
     .new-texts {
       gap: 6px;
@@ -461,61 +476,12 @@ const langs = withSiteLangs(pageLangs(catalog.flatMap((p) => slotFieldsOf(p, p =
     }
 
     .new-row {
-      gap: 10px;
       padding-top: 8px;
+      text-align: center;
     }
 
     .new-row .button {
-      padding-block: 10px;
-    }
-  }
-
-  @media (760px <= width < 860px) {
-    .new-level {
-      --columns: 9;
-    }
-  }
-
-  @media (860px <= width < 960px) {
-    .new-level {
-      --columns: 10;
-      --rows: 13;
-    }
-  }
-
-  @media (960px <= width < 1060px) {
-    .new-level {
-      --columns: 11;
-      --rows: 14;
-    }
-  }
-
-  @media (1060px <= width < 1200px) {
-    .new-level {
-      --columns: 12;
-      --rows: 16;
-    }
-  }
-
-  @media (width >= 1060px) {
-    .sticker {
-      width: 200px;
-    }
-  }
-
-  @media (width >= 1200px) {
-    .new-level {
-      --columns: 13;
-      --rows: 17;
-    }
-
-    .new-place {
-      padding-right: 26px;
-      padding-left: 44px;
-    }
-
-    .new-row .button {
-      font-size: 1.25rem;
+      margin-inline: auto;
     }
   }
 </style>

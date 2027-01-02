@@ -100,11 +100,11 @@ logiciel d'une boutique de micro-informatique. Il va bouger : préfère ce qui s
   l'image : pas d'`aria-label` sur ce lien, il renommerait le titre. Sans
   JavaScript, l'accueil n'a que le grand en-tête. Les ancres (`#catalog`, une adresse déjà partagée)
   arrivent sous le bandeau (`scroll-padding-top`) : le suivre si sa hauteur change.
-  - **Deux versions, un seul seuil de l'une à l'autre**, le même pour les deux formes et pour tout l'accueil,
-    jusqu'à l'étagère du bas (`test/home.test.mjs`, test 14) : ordinateur à partir de 720 px, téléphone en
-    dessous. Au-delà, dans la version ordinateur, d'autres largeurs (760 à 1200 px, `src/pages/index.astro`)
-    ajustent à la fenêtre les emplacements d'une rangée, la plaque, ses textes et son bouton, la place de la
-    boîte mise en avant et l'autocollant ; l'étiquette du pied de page a ses seuils à elle, 576 et 1100 px. **Les
+  - **Deux versions, un seul seuil de l'une à l'autre**, le même pour les deux formes et pour l'accueil,
+    jusqu'à l'étagère du bas (`test/home.test.mjs`, test 14), sauf son premier niveau : ordinateur à partir de
+    720 px, téléphone en dessous. Le premier niveau a le sien, 860 px, à dessein (plus bas). Au-delà de 720, deux
+    autres largeurs (920 et 1200 px, `src/pages/index.astro`) ajustent à la fenêtre les emplacements d'une
+    rangée du catalogue ; l'étiquette du pied de page a ses seuils à elle, 576 et 1100 px. **Les
     cotes du tableau sont communes aux trois sites de la maison** (Astronomics, Embedded, SoftWorks) : elles
     ne se changent pas ici seul, sauf la fin du grand en-tête et, sur un téléphone, celle de la lèvre du bandeau,
     propres à ce site. L'image de l'enseigne, les textes et leur corps sont aussi à ce site. En px, depuis le
@@ -181,10 +181,18 @@ logiciel d'une boutique de micro-informatique. Il va bouger : préfère ce qui s
   un, son slogan (`slogan`), plus petit que l'accroche et détaché d'elle, à dessein : il se lit avec le bouton,
   dessous, « Tell me more! » (`home.tellMore`). L'espace que la fiche y met avant un « ? », ou un autre signe
   double, est rendue insécable par la page, pour qu'il ne soit jamais seul sur une ligne ;
-  toute la plaque mène à sa page, sauf les plots, qui passent au-dessus du lien ; sur un téléphone,
-  la plaque est sous la tablette ; de 720 à 859 px, où la boîte est petite, ses textes sont resserrés, pour
-  laisser moins de vide au-dessus de la boîte. Les plots tombent dans les trous à toute largeur : les trous se
-  comptent depuis la droite du fond (`--holes-from`), comme la plaque se place, et sa tôle grandit par pas entiers de la grille (`--hole`) quand le texte l'exige. Second niveau, le
+  toute la plaque mène à sa page, sauf les plots, qui passent au-dessus du lien. **Ce niveau a deux
+  dispositions**, et 860 px est la seule largeur où il saute ; seuls le meuble et la tôle du fronton y gardent le passage à
+  720. Jusqu'à 859 px, la plaque est sous la tablette, d'un bord à l'autre de l'étagère, le bouton et la ligne
+  sous lui alignés sur les textes ; sa moitié droite est vide dès 600 px environ, à dessein. Dès 860 px, elle
+  est à droite de la boîte et n'a qu'une taille, 9 pas de trous sur 13 (260 × 372 px), le bouton centré ; un texte plus long
+  l'allonge, sans l'élargir. Là, la boîte ne rétrécit jamais quand la fenêtre s'élargit : elle garde sa taille jusqu'à
+  960 px, puis grandit jusqu'à 505 px de large, et c'est l'étagère qui devient plus haute, toujours avec 60 px d'air
+  au-dessus d'une boîte comme celle de Starminator, jamais moins pour une autre ; la place en trop est de l'air entre la boîte et la plaque. À toute largeur, le
+  bouton fait 204 px ; l'autocollant, 170 px dès 460 px d'écran, et le titre du fronton suit la fenêtre, sans
+  saut. Ces tailles sont de l'humain, et un test les tient (`test/home.test.mjs`, test 18). Les plots de la plaque
+  à côté de la boîte tombent dans les trous à toute largeur : les trous se
+  comptent depuis la droite du fond (`--holes-from`), comme elle se place, et sa tôle grandit par pas entiers de la grille (`--hole`) quand le texte l'exige. Second niveau, le
   catalogue (`#catalog`) : chaque produit une boîte au-dessus de son porte-étiquette, par rangées de
   quatre emplacements au plus selon la largeur (`--places` ; un seul sur un téléphone), chaque rangée
   avec sa tablette et son rebord ; le titre d'une section n'est affiché que s'il y en a au moins deux ;

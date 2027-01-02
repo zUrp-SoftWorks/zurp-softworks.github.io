@@ -15,11 +15,11 @@ import { footLabel, inStock } from '../src/lib/foot-label.mjs';
 import { inLanguage } from '../src/lib/languages.mjs';
 import { featuredOf, featuredWarning, freePlaces, shelvesOf } from '../src/lib/shelves.mjs';
 import { lineWidth } from '../src/lib/word-width.mjs';
-import { cascadeOf, splitTop, widthsOf } from '../scripts/lib/cascade.mjs';
+import { cascadeOf, cssRules, splitTop, widthsOf } from '../scripts/lib/cascade.mjs';
 import { pageInLanguage } from '../scripts/lib/check-languages.mjs';
 import { PAGE_FIELDS, frameProblems, homeProblems } from '../scripts/lib/check-page.mjs';
 import { reflowCheck } from '../scripts/lib/check-reflow.mjs';
-import { descendants, elementsWith, parseHtml, pathOf, textOf } from '../scripts/lib/html.mjs';
+import { descendants, elementsWith, nameOf, parseHtml, pathOf, textOf } from '../scripts/lib/html.mjs';
 import { NOT_BUILT, ROOT, STOCK, builds, catalog, cssOf, homePage, mutant, optionsIn, pageOf, pxAt, withFeatured } from './support.mjs';
 
 const skip = { skip: NOT_BUILT };
@@ -332,16 +332,16 @@ test('13. the description of a page, for search engines and shared links: what t
   assert.deepEqual(described(pageOf('starminator')), said("I'll be stack."));
 });
 
-test('14. one width where the whole home page goes from its telephone version to its computer one, the header\'s: the plate, the rows, the uprights, the shelves, the canopies, the sticker, the low shelf and its carton, the widths the images tell the browser; one of them that changes at another width too fails', skip, () => {
+test('14. one width where the whole home page but its first level goes from its telephone version to its computer one, the header\'s: the rows, the uprights, the shelves, the canopies, the low shelf and its carton, the widths the images tell the browser; one of them that changes at another width too fails (the first level: test 18)', skip, () => {
   const html = homePage();
   const css = cssOf(html);
   const nodes = descendants(parseHtml(html));
   const READ = [
-    ['full-row', 'grid-template-columns'], ['new-level', 'grid-template-columns'], ['new-plate', 'grid-area'], ['new-place', '--box-width'],
+    ['full-row', 'grid-template-columns'],
     ['data-rows', '--places'], ['data-rows', '--box-width'], ['html', '--post'], ['html', '--rack-side'], ['html', '--cheek'], ['html', '--deck'],
-    ['canopy-face', 'padding'], ['canopy-face', 'min-height'], ['data-sticker', 'width'], ['low-inside', 'height'], ['carton', 'width'],
+    ['canopy-face', 'padding'], ['canopy-face', 'min-height'], ['low-inside', 'height'], ['carton', 'width'],
   ];
-  /** The widths where each changes, up to 859 px: from 860, the rows and the plate grow with the window. */
+  /** The widths where each changes, up to 859 px: from 860, the rows grow with the window. */
   const turns = (sheet) => {
     const cascade = cascadeOf(sheet);
     return READ.map(([name, property]) => {
@@ -353,10 +353,175 @@ test('14. one width where the whole home page goes from its telephone version to
   const [[, , turn]] = turns(css);
   const once = READ.map((read) => [...read, turn]);
   assert.deepEqual(turns(css), once);
-  const told = [...html.matchAll(/ sizes="\(max-width: (\d+)px\)/g)].map((m) => Number(m[1]));
+  const told = nodes.filter((n) => n.tag === 'img' && n.attrs.sizes && !pathOf(n).some((p) => p.attrs['data-home'] === 'new')).map((n) => Number(n.attrs.sizes.match(/^\(max-width: (\d+)px\)/)?.[1]));
   assert.ok(told.length >= 5, `${told.length} images`);
   assert.deepEqual([...new Set(told)], [turn - 1]);
   assert.notDeepEqual(turns(`${css}@media (width >= 700px){main .rack .low .carton{width:200px}}`), once);
+});
+
+/** What `css` gives `el` at `width` for a property, or for the strongest of several, its variables resolved where they are set; null: nothing. */
+function readingOf(css) {
+  const cascade = cascadeOf(css);
+  const said = (el, property, width) =>
+    cascade(el, [property].flat(), width)?.value.replace(/var\((--[\w-]+)(?:,\s*([^()]*))?\)/g, (all, name, fallback) => {
+      const from = pathOf(el).findLast((n) => cascade(n, [name], width));
+      return from ? said(from, name, width) : fallback ?? all;
+    }) ?? null;
+  return said;
+}
+
+/** The boxes the first level is measured with, width over height: Starminator's, as its own repository has it and as the simulator does; then a square one, a high one. */
+const STARMINATORS = [369 / 420, 1200 / 1310];
+const SHAPES = [...STARMINATORS, 1, 0.8];
+/** The widths of the box of Starminator, in px, by the width of the screen: the decision of the human, written here by hand. */
+const BOX = { 320: 240, 390: 310, 460: 369, 719: 369, 720: 369, 859: 369, 860: 412, 960: 412, 1060: 452, 1200: 505, 1920: 505 };
+
+/**
+ * What is not as the human asked it on the first level of the home page `html`, styled by `css`, at every width
+ * from 320 to 1920 px, computed from the widths, the margins and the paddings the CSS gives: the plate under the
+ * shelf up to 859 px, as wide as it, beside the box from 860, of one size, its pegs in holes; one size of the
+ * button; the sticker and the title of the canopy, which follow the window and never jump; the box, which never
+ * shrinks from 860 up, the air over it and beside it; the widths told to the browser, the same as the CSS's.
+ * Each problem once, with the first width it is met at.
+ */
+function levelProblems(html, css) {
+  const said = readingOf(css);
+  const nodes = descendants(parseHtml(html));
+  const named = (name) => nodes.find((n) => n.tag === name || name in n.attrs || n.attrs.class?.split(' ').includes(name));
+  const [root, rack, level, place, plate, row, button, sticker, canopy, face, title] = ['html', 'rack', 'new-level', 'new-place', 'new-plate', 'new-row', 'data-new-link', 'data-sticker', 'canopy-yellow', 'canopy-face', 'headline'].map(named);
+  const box = descendants(place).find((n) => 'data-box' in n.attrs);
+  const found = new Map();
+  const say = (text, width) => found.has(text) || found.set(text, `${text}, at ${width} px`);
+
+  // No other width where anything of it changes; the furniture, the header's: the depth of the shelf, the room right of the sticker.
+  const declared = [...new Set(cssRules(css).filter((r) => r.at.length).flatMap((r) => r.declarations.map((d) => d.property)))];
+  const cascade = cascadeOf(css);
+  for (const node of [level, ...descendants(level), sticker, title]) {
+    for (const property of declared.filter((p) => !(node === level && p === '--deck') && !(node === sticker && p === 'margin-right'))) {
+      const at = (width) => cascade(node, [property], width)?.value;
+      for (const width of widthsOf(css).filter((w) => w > 320 && w !== 860)) if (at(width) !== at(width - 1)) say(`${property} of ${nameOf(node)} changes`, width);
+    }
+  }
+
+  const told = (img, width) => {
+    for (const source of splitTop(img.attrs.sizes, ',')) {
+      const [, most, size] = source.match(/^(?:\(max-width: (\d+)px\) )?(.*)$/);
+      if (!most || width <= Number(most)) return pxAt(size, width);
+    }
+    return NaN;
+  };
+  const lines = { en: siteContent(ROOT, 'en').home.newTitle, fr: siteContent(ROOT, 'fr').home.newTitle };
+  const near = (a, b) => Math.abs(a - b) <= 0.01;
+  let before = null;
+  for (let width = 320; width <= 1920; width++) {
+    const px = (el, property) => pxAt(said(el, property, width) ?? '0', width);
+    /** The four margins, or paddings, of an element: each what the strongest of its properties says. */
+    const sides = (el, property) =>
+      Object.fromEntries([['top', 'block'], ['right', 'inline'], ['bottom', 'block'], ['left', 'inline']].map(([side, axis], i) => {
+        const [top, right = top, bottom = top, left = right] = splitTop(said(el, [property, `${property}-${axis}`, `${property}-${side}`], width) ?? '0', ' ');
+        return [side, pxAt([top, right, bottom, left][i], width)];
+      }));
+    const inner = Math.min(width - 2 * px(root, '--rack-side'), px(root, '--rack')) - 2 * px(root, '--post');
+    const [cheek, hole, rim] = [px(root, '--cheek'), px(root, '--hole'), px(plate, '--rim')];
+
+    // The button and the sticker.
+    const press = ['width', 'padding', 'font-size'].map((property) => said(button, property, width)).join(', ');
+    if (press !== '204px, 10px 8px, 1.125rem') say(`the button is of another size: ${press}`, width);
+    const stuck = px(sticker, 'width');
+    if (width >= 460 && !near(stuck, 170)) say(`the sticker is ${stuck} px wide, expected 170`, width);
+    if (width === 320 && !near(stuck, 86)) say(`the sticker is ${stuck} px wide, expected 86`, width);
+    if (!near(told(sticker, width), stuck)) say('the sticker is not as wide as its `sizes` say', width);
+
+    // The plate.
+    const beside = /^1\s*\/\s*2$/.test(said(plate, 'grid-area', width));
+    if (beside !== width >= 860) say(`the plate is ${beside ? 'beside the box' : 'under the shelf'}`, width);
+    const around = sides(plate, 'margin');
+    const wide = said(plate, 'width', width) === null ? inner - around.left - around.right : px(plate, 'width');
+    const aligned = [said(button, ['margin', 'margin-inline', 'margin-left'], width), said(row, 'text-align', width)].join(', ');
+    if (beside) {
+      if (wide !== 260 || px(plate, 'min-height') !== 372) say(`the plate is ${wide} px wide and ${px(plate, 'min-height')} px high, expected 260 and 372`, width);
+      if (aligned !== 'auto, center') say('the button is not in the middle of the plate', width);
+      // The middle of the peg in its corner, from the corner of the level, then from the first hole of the panel.
+      const [right, top] = [around.right + rim + hole / 2, around.top + rim + hole / 2];
+      if (hole !== 28 || said(level, '--holes-from', width) !== '100%' || (right - cheek - hole / 2) % hole || (top - hole / 2) % hole) say('the pegs of the plate are not in holes', width);
+      if (right - 8.5 !== 67.5 || top - 8.5 !== 61.5) say(`its peg at the top right is ${right - 8.5} and ${top - 8.5} px from the corner, expected 67.5 and 61.5`, width);
+    } else {
+      if (!near(wide, inner - 24) || around.left !== 12) say(`the plate leaves ${around.left} px on its left, ${inner - wide - around.left} on its right, expected 12`, width);
+      if (!/^(0(px)?)?, (left|start)?$/.test(aligned)) say('the button does not start where the texts do', width);
+      // The peg at the bottom left ends a cell, less than a cell over the foot of the plate: 17 px wide, in its middle.
+      if (sides(plate, 'padding').bottom < rim + 1.5 * hole + 8.5) say('the line under the button may touch the peg at the bottom left', width);
+    }
+
+    // The box: what its bounds and the place beside the plate leave it; it stands at the foot of the level.
+    const pad = sides(place, 'padding');
+    const room = inner - (beside ? wide + around.left + around.right : 0) - pad.left - pad.right;
+    const boxes = SHAPES.map((ratio) => Math.min(px(place, '--box-width'), px(place, '--box-height') * ratio, room));
+    if (!near(told(box, width), px(place, '--box-width'))) say('the box is not as wide as its `sizes` say', width);
+    const [own] = boxes;
+    if (width in BOX && Math.abs(own - BOX[width]) > 2) say(`the box of Starminator is ${own.toFixed(1)} px wide, expected ${BOX[width]}`, width);
+    if (beside) {
+      if (pad.top < 60 || said(place, 'align-items', width) !== 'flex-end') say(`the air over the box is ${pad.top} px, expected 60`, width);
+      const shelf = around.top + px(plate, 'min-height') + around.bottom;
+      STARMINATORS.forEach((ratio, i) => shelf > pad.top + boxes[i] / ratio + pad.bottom && say('the plate makes the level higher than the box of Starminator, and the air over it', width));
+      for (const [i, wideBox] of boxes.entries()) {
+        const gap = (room - wideBox) / 2 + pad.right + around.left;
+        if (gap < (width < 960 ? 10 : 60) - 0.01) say(`a box is too close to the plate (${SHAPES[i].toFixed(3)})`, width);
+        if (width > 860 && wideBox < before.boxes[i] - 0.01) say(`a box shrinks as the window grows (${SHAPES[i].toFixed(3)})`, width);
+      }
+    }
+
+    // The canopy: its title, on one line from 720 px, beside the sticker; its height, that of the higher of the two.
+    const size = px(title, 'font-size');
+    const [out, edge, inFace] = [sides(canopy, 'margin'), sides(canopy, 'padding'), sides(face, 'padding')];
+    const left = inner - out.left - out.right - edge.left - edge.right - inFace.left - inFace.right - px(face, 'gap') - stuck - px(sticker, 'margin-right');
+    const highs = Object.values(lines).map((line) => {
+      let [count, text] = [1, ''];
+      for (const word of line.split(' ')) {
+        const longer = `${text} ${word}`.trim();
+        if (text && lineWidth(longer) * size * 1.01 > left) [count, text] = [count + 1, word];
+        else text = longer;
+      }
+      if (width >= 720 && count > 1) say(`« ${line} » does not hold on one line beside the sticker`, width);
+      const inside = Math.max((stuck * 1014) / 1442, count * size * 1.02);
+      return Math.max(px(face, 'min-height'), inside + inFace.top + inFace.bottom);
+    });
+    if (before) {
+      if (Math.abs(size - before.size) > 0.1) say(`the title of the canopy jumps from ${before.size.toFixed(1)} to ${size.toFixed(1)} px`, width);
+      if (stuck < before.stuck || stuck - before.stuck > 0.61) say(`the sticker jumps from ${before.stuck} to ${stuck} px`, width);
+      highs.forEach((high, i) => Math.abs(high - before.highs[i]) > 5 && say(`the canopy jumps from ${before.highs[i].toFixed(1)} to ${high.toFixed(1)} px high`, width));
+    }
+    before = { size, stuck, highs, boxes };
+  }
+  return [...found.values()].join('\n');
+}
+
+test('18. the first level of the home page, as the human asked it, from 320 to 1920 px: one width where it changes, 860 px, the plate under the shelf below it, beside the box above; one size of the plate there, one of the button, one of the sticker from 460 px, a title that never jumps; a box that never shrinks, 60 px of air over it, room beside it; each of them lost fails', skip, () => {
+  const html = homePage();
+  const css = cssOf(html);
+  assert.equal(levelProblems(html, css), '');
+  const bites = (rule, re) => assert.match(levelProblems(html, `${css}${rule}`), re, rule);
+  const [level, place, plate, button, sticker] = ['.new-level.new-level', '.new-place.new-place', '.new-plate.new-plate', '.new-row .button.button', '.canopy .sticker.sticker'].map((name) => `main .rack ${name}`);
+  // Another width where it changes: what it was, and a rule as small as can be.
+  bites(`@media (720px <= width < 860px){${plate}{grid-area:1/2;width:260px}}`, /grid-area of .* changes, at 720 px[\s\S]*the plate is beside the box, at 720 px/);
+  bites('@media (width >= 1000px){main .rack .new-texts.new-texts{gap:7px}}', /gap of .*new-texts.* changes, at 1000 px/);
+  // A second width of the plate, by steps or with the window; of the button; of the sticker.
+  bites(`@media (width >= 1060px){${level}{--columns:12}}`, /the plate is 344 px wide and 372 px high, expected 260 and 372, at 1060 px/);
+  bites(`@media (width >= 860px){${plate}{width:30vw}}`, /the plate is 258 px wide/);
+  bites(`@media (width < 860px){${plate}{width:260px}}`, /the plate leaves 12 px on its left/);
+  bites(`@media (width >= 720px){${button}{width:176px}}`, /the button is of another size: 176px, .*, at 720 px/);
+  bites(`${button}{width:auto}`, /the button is of another size: auto, .*, at 320 px/);
+  bites(`@media (width >= 1060px){${sticker}{width:200px}}`, /the sticker is 200 px wide, expected 170, at 1060 px/);
+  bites(`${sticker}{width:clamp(86px,60vw - 106px,150px)}`, /the sticker is 150 px wide, expected 170, at 460 px/);
+  // A box that shrinks as the window grows; too little air over it, or beside it.
+  bites(`@media (width >= 860px){${place}{--box-width:clamp(300px,600px - 25vw,505px)}}`, /a box shrinks as the window grows \(0\.879\), at 861 px/);
+  bites(`@media (width >= 960px){${place}{--box-width:400px}}`, /a box shrinks as the window grows \(0\.879\), at 960 px/);
+  bites(`@media (width >= 860px){${place}{padding-top:34px}}`, /the air over the box is 34 px, expected 60, at 860 px/);
+  bites(`@media (width >= 860px){${place}{--box-width:600px}}`, /a box is too close to the plate \(0\.879\), at 960 px/);
+  // The title of the canopy, as it was.
+  bites('@media (width >= 720px){main .rack .canopy-yellow .headline.headline{font-size:clamp(3rem,6.6vw,5.4rem)}}', /the title of the canopy jumps from 50\.3 to 48\.0 px, at 720 px/);
+  // The pegs out of the holes; the button not where the texts start.
+  bites(`${level}{--holes-from:0%}`, /the pegs of the plate are not in holes/);
+  bites(`${button}{margin-inline:auto}`, /the button does not start where the texts do, at 320 px/);
 });
 
 /** The data of the foot of a build, [what it is, its value, its link], written here by hand; the name of the parent company never cut. */
@@ -443,15 +608,9 @@ test('16. the guard of the foot bites, on the home page and on a product\'s, in 
 });
 
 test('17. the label of the shop is under the first label of the page, from 720 px up, on the home page and on a product\'s, and follows it: each measure of the furniture they share is written once, and changed there moves both', skip, () => {
-  /** What the CSS gives `el` at `width`, its variables resolved. */
-  const reading = (css) => {
-    const cascade = cascadeOf(css);
-    const said = (el, property, width) => cascade(el, [property], width)?.value.replace(/var\((--[\w-]+)\)/g, (_, name) => said(pathOf(el).findLast((n) => cascade(n, [name], width)), name, width)) ?? null;
-    return said;
-  };
   /** Where the left side of `el` is on a screen `width` px wide: what each element around it leaves on its left. */
   const leftOf = (el, css, width) => {
-    const said = reading(css);
+    const said = readingOf(css);
     let [left, room] = [0, width];
     for (const n of pathOf(el)) {
       const px = (value) => pxAt(value, width, { '%': room / 100 });

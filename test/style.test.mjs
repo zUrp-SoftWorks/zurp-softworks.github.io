@@ -224,8 +224,11 @@ test('19. the place of a box is kept before its image comes, on both levels of t
   // As it was: sized by the image alone.
   const before = reservedProblems(home, `${css}main img[data-box][data-slug]{width:auto;max-height:var(--box-height)}`, 'p', sizeOf);
   for (const slug of ['basilisk', 'starminator', 'berserker']) says(before, new RegExp(`${lost(slug)}width: auto, expected a length`));
-  for (const width of ['100%', 'min(100%,240px)', 'fit-content', 'calc(50% + 20px)', 'min(240px,var(--unknown))']) says(reservedProblems(home, `${css}main img[data-box][data-slug]{width:${width}}`, 'p', sizeOf), new RegExp(`${lost('kraken')}width: ${RegExp.escape(width)}`));
+  for (const width of ['100%', 'min(100%,240px)', 'fit-content', 'calc(50% + 20px)', 'min(240px,var(--unknown))', 'max(100%,240px)', 'clamp(100px,100%,240px)', 'clamp(100px,240px)']) says(reservedProblems(home, `${css}main img[data-box][data-slug]{width:${width}}`, 'p', sizeOf), new RegExp(`${lost('kraken')}width: ${RegExp.escape(width)}`));
   says(reservedProblems(home, `${css}@media (width < 720px){main img[data-box][data-slug]{width:auto}}`, 'p', sizeOf), /width: auto/);
+  // A clamp() and a max() are lengths: within its bounds, or over them.
+  assert.deepEqual(reservedProblems(home, `${css}main img[data-box][data-slug]{width:clamp(100px,40vw,200px)}`, 'p', sizeOf), []);
+  for (const width of ['clamp(100px,40vw,2000px)', 'max(100px,40vw)']) says(reservedProblems(home, `${css}main img[data-box][data-slug]{width:${width}}`, 'p', sizeOf), /the box of kraken is \d{3} px high, over its --box-height: 290 px/);
   says(reservedProblems(home.replaceAll(/--ratio:[\d.]+;?/g, ''), css, 'p', sizeOf), /width: min\(.*var\(--ratio\)\), expected a length/);
   const [img] = home.match(/<img\b[^>]*data-slug="starminator"[^>]*>/);
   const other = (from, to) => reservedProblems(mutant(home, img, mutant(img, from, to)), css, 'p', sizeOf);
