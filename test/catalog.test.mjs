@@ -646,7 +646,7 @@ test('7. the README kit is generated from the built catalog: one header per prod
   for (const p of products) {
     const row = tableRows.find((r) => r.includes(`>${p.name}</a></b>`));
     const image = (folder, alt) => [p.repo, `<img src="https://zurp-softworks.github.io/brand/${folder}/${p.slug}.webp" alt="${p.name} ${alt}" width="100">`];
-    const images = p.icon !== undefined ? [image('icons', 'icon')] : p.posterPath !== null ? [image('shelf', 'box')] : [];
+    const images = p.iconPath !== null ? [image('icons', 'icon')] : p.posterPath !== null ? [image('shelf', 'box')] : [];
     assert.deepEqual([...row.matchAll(/<a href="([^"]*)">(.*?)<\/a>/g)].map(([, href, content]) => [href, content]), [
       ...images,
       [p.repo, p.name],
@@ -659,10 +659,10 @@ test('7. the README kit is generated from the built catalog: one header per prod
   assert.deepEqual(products.filter((p) => p.posterPath === null).map((p) => p.slug), ['berserker'], 'Berserker, without a poster in the built catalog');
   // The thumbnail is the icon of a product that has one, Starminator's here, else the image the home page shows: each its own
   // address, the second served for a product with a poster.
-  assert.deepEqual(products.filter((p) => p.icon !== undefined).map((p) => p.slug), ['starminator'], 'Starminator, with an icon in the built catalog');
+  assert.deepEqual(products.filter((p) => p.iconPath !== null).map((p) => p.slug), ['starminator'], 'Starminator, with an icon in the built catalog');
   for (const p of products) {
-    assert.equal(org.includes(`/brand/icons/${p.slug}.webp`), p.icon !== undefined, `${p.slug}: its icon in the organisation README, only when it has one`);
-    assert.equal(org.includes(`/brand/shelf/${p.slug}.webp`), p.icon === undefined && p.posterPath !== null, `${p.slug}: its poster in the organisation README, only without an icon`);
+    assert.equal(org.includes(`/brand/icons/${p.slug}.webp`), p.iconPath !== null, `${p.slug}: its icon in the organisation README, only when it has one`);
+    assert.equal(org.includes(`/brand/shelf/${p.slug}.webp`), p.iconPath === null && p.posterPath !== null, `${p.slug}: its poster in the organisation README, only without an icon`);
   }
   assert.ok(!org.includes('/brand/posters/'), 'no other');
 });
@@ -814,7 +814,7 @@ const NEW_KEYS = ['measurements', 'fileStatus', 'installCommand'];
  * and the organisation's fields, zurp-o-matic/catalog/schema.mjs) and what the site's interpretation
  * adds (`hardwareLicense`, `install`); `basedOn` only when its sheet has one.
  */
-const KEYS_BEFORE = ['slug', 'origin', 'name', 'section', 'status', 'tagline', 'slogan', 'category', 'description', 'posterAlt', 'accent', 'repo', 'release', 'license', 'artifacts', 'repoFiles', 'manual', 'posterPath', 'posterFile', 'readmeImagePath', 'hardwareLicense', 'install'];
+const KEYS_BEFORE = ['slug', 'origin', 'name', 'section', 'status', 'tagline', 'slogan', 'category', 'description', 'posterAlt', 'accent', 'repo', 'release', 'license', 'artifacts', 'repoFiles', 'manual', 'posterPath', 'posterFile', 'readmeImagePath', 'iconPath', 'iconFile', 'hardwareLicense', 'install'];
 /** A sheet carrying `results` (YAML items) under valid conditions. */
 const withResults = (results) => `${VALID_SHEET}measurements:
   conditions: { machine: m, runs: 1, statistic: median, date: 2026-11-20, commit: 'abcdef1' }

@@ -64,8 +64,8 @@
 //                                                 the product repository's sheet)
 //   src/pages/brand/shelf/[slug].webp.ts        ← the same `poster`, by the same code
 //                                                 (src/lib/brand-posters.ts)
-//   src/pages/brand/icons/[slug].webp.ts        ← each product's `icon`, read beside its sheet
-//                                                 (src/lib/product-icon.mjs)
+//   src/pages/brand/icons/[slug].webp.ts        ← each product's `icon` (src/data/catalog.ts;
+//                                                 its size: src/lib/product-icon.mjs)
 //   src/pages/brand/social/[slug].jpg.ts        ← each product's `poster`, `name`, `slogan`
 //                                                 (composition: src/lib/social-card.mjs)
 //   src/pages/brand/zurp-plate.webp.ts          ← src/assets/brand/zurp-softworks-sign.png
@@ -79,7 +79,8 @@
 // scripts/check-dist.mjs fails the build when one of these files is missing from dist/, with the
 // slugs of the full catalog built (zurp-o-matic/catalog/built.mjs): a broken README link turns CI red.
 // A poster read from a product repository is a local file too (.zurp-catalog/posters/<slug>.<ext>,
-// imported by the content layer's image()): it has the same `fsPath`, and the same rule holds.
+// imported by the content layer's image()): it has the same `fsPath`, and the same rule holds. An icon is a file
+// (.zurp-catalog/icons/<slug>.<ext>), never an import (src/content.config.ts).
 
 import { readFile } from 'node:fs/promises';
 import type { ImageMetadata, LocalImageService } from 'astro';

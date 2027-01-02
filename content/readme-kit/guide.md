@@ -190,6 +190,10 @@ dépôt la déclare.
 GitHub met en cache les images des README : après un build, un badge peut montrer l'ancienne valeur
 pendant quelques minutes.
 
+**Les trois images d'une fiche** — l'affiche (`poster:`), l'image du README (`readmeImage:`) et l'icône
+(`icon:`) — sont **facultatives et indépendantes** : une fiche peut nommer l'une sans les autres, et deux
+d'entre elles peuvent nommer le même fichier. Chacune a sa place, dite ci-dessous.
+
 **L'affiche, facultative.** La fiche d'un produit peut nommer son affiche (`poster:` de
 `9_Assets/zurp.yml`) : la **boîte du logiciel**, que le site pose sur ses rayons, en haut de la page
 du produit et sur sa carte d'aperçu. Elle peut être carrée ou en hauteur : le site la montre
@@ -247,10 +251,8 @@ affiche peut avoir une icône.
 Sans ce champ, la liste montre l'affiche, et rien n'est signalé. Quand l'icône est absente du dépôt, hors
 de `9_Assets/`, d'un format refusé, illisible ou écrite par langue, le produit est publié quand même :
 **la liste revient à l'affiche**, ou à aucune image si le produit n'a pas d'affiche, et le rapport du
-build du site le signale, avec le produit, le champ et la cause. **Le contrôle en CI du dépôt, lui, ne le
-voit pas** : il ne lit pas l'icône, et passe sans un mot même si son fichier est absent. Après avoir
-ajouté ou changé l'icône, regarde le rapport du build (résumé du job `build` du déploiement du site,
-onglet **Actions**), ou la liste elle-même.
+build du site et le contrôle en CI le signalent, en avertissement, avec le champ et la cause. Le contrôle
+passe quand même : pour savoir si l'icône est bonne, lis ses avertissements.
 
 Ajouter, changer ou retirer ce champ **ne demande pas de recoller l'en-tête** du README : il ne porte pas
 l'icône.
@@ -636,8 +638,7 @@ Chaque champ de la fiche propre à l'organisation — `tagline`, `slogan`, `cate
 `basedOn`, `posterAlt`, et les trois données ci-dessus — s'écrit une fois, ou **une fois par
 langue** : sous le champ, une ligne par langue, son étiquette de langue (`en`, `fr`, `pt-BR`…) puis
 sa valeur. Les champs du moteur (`name`, `section`, `status`, `poster`,
-`readmeImage`…) s'écrivent une fois. **`icon` est l'exception** : propre à l'organisation, elle s'écrit
-une seule fois elle aussi ; écrite par langue, elle n'est pas montrée (§ 2, « L'icône, facultative »).
+`readmeImage`, `icon`…) s'écrivent une fois : une image écrite par langue n'est pas montrée.
 
 ```yaml
 tagline:
@@ -704,9 +705,9 @@ attend le déploiement suivant du site.
 ### Le contrôle en CI
 
 Le contrôle d'un membre dit, dans la CI du dépôt produit, ce que le build du site fera de lui : sa
-fiche, son affiche, l'image de son README, son manuel, les natures qu'il déclare et leurs exigences (plus haut, « Les
-natures du projet »), et ses écarts au kit (plus bas, « Ce que le build compare au kit »). Une chose lui échappe : l'icône que
-nomme la fiche, qu'il ne lit pas (§ 2, « L'icône, facultative »). Lui-même n'est pas copié dans le dépôt : chaque déploiement du site le publie dans
+fiche, son affiche, l'image de son README, son icône, son manuel, les natures qu'il déclare et leurs exigences (plus haut, « Les
+natures du projet »), et ses écarts au kit (plus bas, « Ce que le build compare au kit »).
+Lui-même n'est pas copié dans le dépôt : chaque déploiement du site le publie dans
 [`check/`](check/) (ce dossier), avec la configuration de l'organisation qu'il lit, et la CI les
 récupère à chaque exécution.
 
@@ -739,7 +740,7 @@ GitHub, jamais son API, sans jeton), puis contrôle le dépôt :
 - **elle passe** sinon, les avertissements dans son journal : ce que le build publierait sans, ou
   tel qu'écrit (un champ obligatoire absent, un champ mal formé, un champ inconnu, une section ou un
   statut hors du vocabulaire : « Démarrer un projet »), aucune affiche nommée, ce qui est permis (§ 2,
-  « L'affiche, facultative »), une affiche ou une image du README absente, illisible ou dont
+  « L'affiche, facultative »), une affiche, une image du README ou une icône absente, illisible ou dont
   l'extension n'est pas le format de ses octets, une faute de déclaration des natures, une exigence de nature
   non remplie, à tout statut, aucune nature déclarée, un fichier ou une image du manuel (§ 7), et les écarts
   au kit (plus bas), avec les mots du rapport du build. Quand il ne peut pas lire un fichier du kit

@@ -30,14 +30,14 @@ logiciel d'une boutique de micro-informatique. Il va bouger : préfère ce qui s
   vocabulaire du catalogue (sections, statuts, onglets du manuel : leurs textes sont dans `content/`,
   les deux se changent ensemble), les champs de fiche propres à l'org (`sheetFields` : `tagline` et
   `category` attendus, les autres facultatifs ; `measurements`, `fileStatus`, `installCommand` en
-  `opaque` ; `icon`, une image que le site lit lui-même, plus bas), les artefacts de release, et le module d'interprétation du site.
+  `opaque`), les artefacts de release, et le module d'interprétation du site.
 - **L'interprétation, `src/lib/interpretation.mjs`**, dit ce que le moteur a lu veut dire ici, pendant
   la lecture et au rendu par la même fonction : les trois données facultatives jugées par
   `src/lib/sheet-data.mjs` (une donnée fautive n'écarte qu'elle-même, jamais le produit),
   l'installation (`src/lib/install.mjs`), la licence matérielle (`src/lib/license-stamp.mjs`), la norme
   du manuel (`src/lib/manual.mjs`).
-- **Le catalogue** est lu au build dans les dépôts de l'organisation (`9_Assets/zurp.yml`, l'affiche si
-  la fiche en nomme une, releases, licence). Seul ce qui ne peut pas se publier écarte un produit
+- **Le catalogue** est lu au build dans les dépôts de l'organisation (`9_Assets/zurp.yml`, les images
+  que la fiche nomme, releases, licence). Seul ce qui ne peut pas se publier écarte un produit
   (`name`, `section` ou `status` absent ou mal formé, slug impossible) ; tout autre défaut est dit au
   rapport, le produit publié. Un texte de membre, fiche ou manuel, se publie tel qu'écrit et n'arrête pas la
   publication : les gardes de `scripts/` refusent les défauts du site, pas un mot, une langue, un lien ou un
@@ -362,11 +362,13 @@ logiciel d'une boutique de micro-informatique. Il va bouger : préfère ce qui s
   propriétaire du dépôt est `zUrp-SoftWorks`, à chaque push sur `main`, au signal d'un membre, une
   fois par jour, ou à la main.
   - **L'icône d'un produit** (`icon` de sa fiche, facultatif, écrit une fois) : la vignette de sa ligne du README
-    de l'organisation, à la place de l'affiche, servie à `/brand/icons/<slug>.webp` ; nulle part ailleurs. Pour le
-    moteur, c'est un texte : le site lit l'image (`src/lib/product-icon.mjs`), juste après la lecture du catalogue
-    (`src/content.config.ts`), dans `npm run build`, la seule étape du déploiement qui a le jeton. Une icône qui
-    ne peut pas être montrée est retirée du produit, snapshot compris, et dite au rapport : après le build, un
-    produit qui a un `icon` a son image. Le contrôle d'un membre ne la voit pas, à dessein.
+    de l'organisation, à la place de l'affiche, servie à `/brand/icons/<slug>.webp` ; nulle part ailleurs. Le
+    moteur la lit et la juge, comme l'affiche ; une icône qui ne peut pas être montrée n'écarte qu'elle-même, dite au
+    rapport et, en avertissement, par le contrôle d'un membre. Le site n'a que son adresse et sa taille
+    (`src/lib/product-icon.mjs` : entière, dans 300 px, sans perte). Pour savoir si un produit en a une : `icon` dans la
+    collection, le chemin de son fichier ou `null` ; `iconPath` et `iconFile` dans le snapshot, le kit et les scripts,
+    où `icon` n'existe pas. À dessein, `src/content.config.ts` n'en fait pas un import d'image : Astro en copierait
+    l'original, même trop lourd, dans `dist/_astro/`.
 
 ## Commands
 
@@ -472,5 +474,5 @@ node --test zurp-o-matic/test/*.test.mjs
 ## Harness
 
 ```
-scripts/check-dist.mjs scripts/lib/cascade.mjs scripts/lib/check-bar.mjs scripts/lib/check-clicks.mjs scripts/lib/check-contrast.mjs scripts/lib/check-fonts.mjs scripts/lib/check-icons.mjs scripts/lib/check-install.mjs scripts/lib/check-languages.mjs scripts/lib/check-manual.mjs scripts/lib/check-motion.mjs scripts/lib/check-page.mjs scripts/lib/check-parts.mjs scripts/lib/check-reflow.mjs scripts/lib/check-shelves.mjs scripts/lib/check-style.mjs scripts/lib/html.mjs scripts/lib/keep.mjs scripts/lib/matter.mjs scripts/lib/page-style.mjs test/box.test.mjs test/catalog.test.mjs test/check-dist.test.mjs test/featured.test.mjs test/fonts.test.mjs test/header.test.mjs test/home.test.mjs test/icon.test.mjs test/identity.test.mjs test/images.test.mjs test/install.test.mjs test/languages.test.mjs test/listing.test.mjs test/manual.test.mjs test/member.test.mjs test/not-found.test.mjs test/page.test.mjs test/posters.test.mjs test/single.test.mjs test/style.test.mjs test/support.mjs zurp-o-matic/test/artifacts.test.mjs zurp-o-matic/test/catalog.test.mjs zurp-o-matic/test/config.test.mjs zurp-o-matic/test/data/lib/reading.mjs zurp-o-matic/test/frontier.test.mjs zurp-o-matic/test/integrity.test.mjs zurp-o-matic/test/kit.test.mjs zurp-o-matic/test/languages.test.mjs zurp-o-matic/test/manual-links.test.mjs zurp-o-matic/test/manual.test.mjs zurp-o-matic/test/member-check.test.mjs zurp-o-matic/test/natures.test.mjs zurp-o-matic/test/packages.test.mjs zurp-o-matic/test/problems.test.mjs zurp-o-matic/test/publish.test.mjs zurp-o-matic/test/seedfault.test.mjs zurp-o-matic/test/snapshot.test.mjs zurp-o-matic/test/stamp.test.mjs zurp-o-matic/test/support.mjs zurp-o-matic/test/text-line.test.mjs
+scripts/check-dist.mjs scripts/lib/cascade.mjs scripts/lib/check-bar.mjs scripts/lib/check-clicks.mjs scripts/lib/check-contrast.mjs scripts/lib/check-fonts.mjs scripts/lib/check-icons.mjs scripts/lib/check-install.mjs scripts/lib/check-languages.mjs scripts/lib/check-manual.mjs scripts/lib/check-motion.mjs scripts/lib/check-page.mjs scripts/lib/check-parts.mjs scripts/lib/check-reflow.mjs scripts/lib/check-shelves.mjs scripts/lib/check-style.mjs scripts/lib/html.mjs scripts/lib/keep.mjs scripts/lib/matter.mjs scripts/lib/page-style.mjs test/box.test.mjs test/catalog.test.mjs test/check-dist.test.mjs test/featured.test.mjs test/fonts.test.mjs test/header.test.mjs test/home.test.mjs test/icon.test.mjs test/identity.test.mjs test/images.test.mjs test/install.test.mjs test/languages.test.mjs test/listing.test.mjs test/manual.test.mjs test/member.test.mjs test/not-found.test.mjs test/page.test.mjs test/posters.test.mjs test/single.test.mjs test/style.test.mjs test/support.mjs zurp-o-matic/test/artifacts.test.mjs zurp-o-matic/test/catalog.test.mjs zurp-o-matic/test/config.test.mjs zurp-o-matic/test/data/lib/reading.mjs zurp-o-matic/test/frontier.test.mjs zurp-o-matic/test/integrity.test.mjs zurp-o-matic/test/kit.test.mjs zurp-o-matic/test/languages.test.mjs zurp-o-matic/test/manual-links.test.mjs zurp-o-matic/test/manual.test.mjs zurp-o-matic/test/member-check.test.mjs zurp-o-matic/test/natures.test.mjs zurp-o-matic/test/packages.test.mjs zurp-o-matic/test/problems.test.mjs zurp-o-matic/test/publish.test.mjs zurp-o-matic/test/seedfault-release.mjs zurp-o-matic/test/seedfault.test.mjs zurp-o-matic/test/snapshot.test.mjs zurp-o-matic/test/stamp.test.mjs zurp-o-matic/test/support.mjs zurp-o-matic/test/text-line.test.mjs
 ```

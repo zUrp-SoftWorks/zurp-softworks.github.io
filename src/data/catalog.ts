@@ -3,7 +3,7 @@
 // A PRODUCT IS THE ENGINE'S SCHEMA. Its type is the type of an entry of the collection
 // `repoProducts`, whose schema is the engine's schema of a product (src/content.config.ts,
 // zurp-o-matic/catalog/schema.mjs): the engine's base (name, section, status, poster, slug, repo,
-// release, software licence, artifacts of its release, files of its root, manual) and the
+// release, software licence, artifacts of its release, files of its root, manual, icon) and the
 // organisation's own fields (`sheetFields` of zurp-o-matic.yml) — its measurements, file status
 // and install command as the sheet writes them (opaque).
 //
@@ -137,7 +137,8 @@ export type FileState = (typeof FILE_STATES)[number];
 
 /**
  * A product of the catalog, as the pages read them: an entry of the collection (its poster an image
- * import, the three data as written left behind), and what the site's interpretation reads in it.
+ * import, its icon the path of its file, the three data as written left behind), and what the site's
+ * interpretation reads in it.
  */
 export type CatalogProduct = Omit<CollectionEntry<'repoProducts'>['data'], 'measurements' | 'fileStatus' | 'installCommand'> & {
   /** What it publishes to install; null: nothing. Served at its routes; its page builds nothing of it today. */

@@ -54,7 +54,7 @@ import { SITE_LANG, inLanguage, siteLangOf } from '../src/lib/languages.mjs';
 import { licenseBadgePath } from '../src/lib/license-badge.mjs';
 import { siteListing } from '../src/lib/listing.mjs';
 import { manualImages, manualTabs } from '../src/lib/manual.mjs';
-import { iconPath } from '../src/lib/product-icon.mjs';
+import { servedIconPath } from '../src/lib/product-icon.mjs';
 import { provisionalBoxPath } from '../src/lib/provisional-box.mjs';
 import { pageOptionsIn } from '../src/lib/sheet-page.mjs';
 import { featuredOf, shelvesOf } from '../src/lib/shelves.mjs';
@@ -155,7 +155,7 @@ const stable = Object.entries({
       [statusBadgePath(p.slug), null],
       ...LICENSE_KINDS.map((kind) => [licenseBadgePath(p.slug, kind), null]),
       ...(p.posterPath === null ? [[provisionalBoxPath(p.slug), null]] : POSTER_FOLDERS.map((folder) => [`${folder}/${p.slug}.webp`, null])),
-      ...(p.icon === undefined ? [] : [[iconPath(p.slug), null]]),
+      ...(p.iconFile === null ? [] : [[servedIconPath(p.slug), null]]),
     ]),
   ),
 });
@@ -168,7 +168,7 @@ const bare = products.filter((p) => p.posterPath === null);
 check('poster-stray', bare.flatMap((p) => POSTER_FOLDERS.map((folder) => [p, `${folder}/${p.slug}.webp`])).filter(([, path]) => served(path)).map(([p, path]) => `dist/${path} is served: ${p.slug} has no poster`));
 check('icon-stray', strayIcons(files.map((f) => f.rel), products));
 check('icon-pictures', await iconsProblems(products, dist, root));
-console.log(`Stable addresses: ${stable.length}; icons: ${products.filter((p) => p.icon !== undefined).map((p) => p.slug).join(', ') || 'none'}`);
+console.log(`Stable addresses: ${stable.length}; icons: ${products.filter((p) => p.iconFile !== null).map((p) => p.slug).join(', ') || 'none'}`);
 
 // --- 4. What the products install ----------------------------------------------------------------
 check('install-config', installArtifactProblems(readConfig(root).artifacts).map((p) => `zurp-o-matic.yml: ${p}`));

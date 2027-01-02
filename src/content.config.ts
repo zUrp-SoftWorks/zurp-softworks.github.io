@@ -14,22 +14,23 @@
 // there, as the sheet writes them: the site judges them when it reads the catalog
 // (src/data/catalog.ts, src/lib/interpretation.mjs), against the schema the pages read them with
 // (src/lib/sheet-data.mjs, sheetDataSchema). The poster becomes an image import with image().
-// The icon a sheet names for the organisation README is read right after, by the site (withIcons,
-// src/lib/product-icon.mjs): a product keeps its `icon` only when it can be shown.
+// The icon does not, on purpose: no page shows it, and Astro copies to dist/_astro/ the original of an image
+// import that no page transforms, whatever its weight. It stays the path of its file beside the snapshot,
+// relative to it, which its one route reads (src/pages/brand/icons/). Both are null for a product without one.
 // The site never reads this collection directly: it reads the full catalog (src/data/catalog.ts),
 // this collection in display order.
 import { defineCollection } from 'astro:content';
+import { z } from 'astro/zod';
 import { repoProductsLoader } from '../zurp-o-matic/catalog/loader.mjs';
 import { collectionSchema } from '../zurp-o-matic/catalog/schema.mjs';
 import { readConfig } from '../zurp-o-matic/config.mjs';
-import { withIcons } from './lib/product-icon.mjs';
 
 // The configuration of the site's root: the working directory, as for content/ (src/lib/content.mjs).
 const zurpConfig = readConfig(process.cwd());
 
 const repoProducts = defineCollection({
-  loader: withIcons(repoProductsLoader()),
-  schema: ({ image }) => collectionSchema(zurpConfig, image()),
+  loader: repoProductsLoader(),
+  schema: ({ image }) => collectionSchema(zurpConfig, image()).extend({ icon: z.string().nullable() }),
 });
 
 export const collections = { repoProducts };

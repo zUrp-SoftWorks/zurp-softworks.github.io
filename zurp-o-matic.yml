@@ -52,7 +52,7 @@ readmeKit:
   releasedStatus: released
 
 # The fields of a member's sheet that are this organisation's own, in the order of a product. The
-# engine's own fields (name, section, status, poster, readmeImage; kinds, custom, url, docs, the
+# engine's own fields (name, section, status, poster, readmeImage, icon; kinds, custom, url, docs, the
 # natures of a project: zurp-o-matic/catalog/natures.mjs; and those it deduces: slug, release…) are not
 # declared here, and cannot be: zurp-o-matic/catalog/fields.mjs. A field of a sheet that is neither
 # the engine's nor declared here is ignored, and the catalog report says so (a typo is caught, its
@@ -89,9 +89,6 @@ sheetFields:
   description: { type: list, items: { type: text }, optional: true }
   basedOn: { type: text, optional: true }
   posterAlt: { type: text, optional: true }
-  # The image the list of products of the organisation README shows in place of the poster, and nothing else
-  # does: read and judged by the site (src/lib/product-icon.mjs), to the rules of the poster.
-  icon: { type: text, means: 'the image the organisation README shows in its list of projects in place of the poster, by its path in `9_Assets/`, a file of one of the formats of the poster — written once, never by language', optional: true }
   # The page no longer shows it; every sheet of the organisation still writes it.
   accent: { type: text, pattern: '^#[0-9a-fA-F]{6}$', means: 'a #rrggbb colour', optional: true }
   measurements: { type: opaque, optional: true }
