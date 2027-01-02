@@ -3,7 +3,7 @@
 **Date** : 2026-12-30
 **Dernière révision** : 2027-01-02
 **Statut** : actif — ce qui change dans chaque version du moteur, et ce qu'un site fait pour la prendre, en français
-**Référencé par** : `zurp-o-matic/setup/README.fr.md` (§ 10), le `README.fr.md` du dépôt du moteur, son manuel français (`9_Assets/manual/`), `zurp-o-matic/CHANGELOG.md` (sa version anglaise)
+**Référencé par** : `zurp-o-matic/setup/README.fr.md` (§ 10), `zurp-o-matic/INSTALL.fr.md`, le `README.fr.md` du dépôt du moteur, son manuel français (`9_Assets/manual/`), `zurp-o-matic/CHANGELOG.md` (sa version anglaise)
 
 [English](CHANGELOG.md) · **Français**
 
@@ -15,7 +15,85 @@
 | Plusieurs versions d'un coup | Actions de chaque version, de la plus ancienne à la plus récente. Un seul build et un seul premier déploiement pour toutes |
 | Dépendance npm, clé de configuration, fichier du kit README, contrat du snapshot | Inchangés quand la version ne les nomme pas |
 
-## v1.2.0
+## v1.5.1
+
+### Changements
+
+| Élément | Changement |
+|---|---|
+| `buildStamp()` de `zurp-o-matic/build-stamp.mjs` | Nouvelle clé `version` : la version du moteur installé. Les autres clés ne changent pas |
+| Guide de mise en place, § 4 | Nouveau pied de page d'exemple : la date et le commit du site, puis la version du moteur. Avant : le commit du site se lisait comme la version du moteur |
+| Guide de mise en place, § 4 | `url` et `sha256` d'un fichier d'`artifacts` : quand ils valent `null` |
+| Guide de mise en place, § 5 et § 9 | Ligne du contrôle dans `.github/workflows/zurp-site.yml` : aucune requête de plus, 5 par membre |
+| Guide de mise en place, § 5 | `bundle.mjs` rend aussi le code 1 sur un argument inconnu |
+| Guide de mise en place, § 7.1 | Pages par l'API sur un dépôt vide : ce qui a été essayé, et ce qui vient de la documentation de GitHub |
+| Guide de mise en place, § 8.1 | Nouveau : derrière un proxy, `seedfault.mjs` demande `NODE_USE_ENV_PROXY=1` |
+| Guide de mise en place, § 8.4 | Nouveau : la commande qui dit si chaque dépôt public a son image d'aperçu |
+
+### Actions
+
+Aucune action obligatoire. Un site qui a copié l'ancien pied de page du § 4 peut prendre le nouveau.
+
+## v1.5.0 — 2027-01-02
+
+### Changements
+
+| Élément | Changement |
+|---|---|
+| Guide de mise en place, § 4 | Nouveau : deux pages entières à copier, l'accueil `src/pages/index.astro` et la page d'un projet `src/pages/[slug].astro`. Avec la configuration du § 3, elles font un site complet |
+| Guide de mise en place, § 4 | Nouveau : les champs d'un produit qu'une page peut lire, ceux de sa release, de sa licence, de son manuel et de ses images compris, chacun avec sa valeur en cas d'absence |
+| Guide de mise en place, § 4.4 | Sa page est désormais celle du § 4, qui montre une seule langue. Le module `src/lib/manual.mjs` ne change pas |
+| Installation, `zurp-o-matic/INSTALL.fr.md` | L'étape qui branche Astro mène aux deux pages |
+| Installation, `zurp-o-matic/INSTALL.fr.md` | Nouvelle première étape : créer le dépôt du site. Son premier push vient après Pages, les deux jetons et seedfault |
+| Consignes pour un agent, `zurp-o-matic/FOR-AGENTS.fr.md` | Nouveau : le plan à faire accepter, ce que fait l'agent et ce que fait l'humain, comment présenter un jeton, le compte rendu. En anglais : `zurp-o-matic/FOR-AGENTS.md` |
+| Licence, `zurp-o-matic/LICENSE` | Nouveau : le texte de la licence du moteur, GPL-3.0-or-later, est dans le dossier livré |
+| Guide de mise en place, § 2 | Nouveau : créer le dépôt du site. Les commandes qui prennent le moteur portent son adresse : plus rien à remplacer. Le cas d'une release sans fichiers joints est retiré |
+| Guide de mise en place, § 7.1 | Nouveau : régler Pages sur un dépôt encore vide |
+| Guide de mise en place, § 7.3 et § 7.4 | Formulaires préremplis à 365 jours. Avant : 90. Nouveau : l'adresse du formulaire de chaque secret, et le retrait du droit `admin:org` de `gh` après usage |
+| Guide de mise en place, § 8.3 et § 10 | Visibilité de seedfault : par les réglages de son dépôt. La commande `gh` est une variante, à partir de `gh` 2.61.0 |
+| Guide de mise en place, § 8.4 | Ce que l'agent change sur GitHub est dans le plan accepté par l'humain |
+| Releases du moteur | Les notes de chaque release mènent à l'installation, à la mise à jour et au changelog de sa version |
+| Versions d'avant la `v1.5.0` | Ne sont plus téléchargeables. Un site qui en a une la garde, et se met à jour comme avant |
+
+### Actions
+
+Aucune action obligatoire : la version n'ajoute que de la documentation et le texte de la licence.
+
+## v1.4.0 — 2027-01-02
+
+### Changements
+
+| Élément | Changement |
+|---|---|
+| Installation, `zurp-o-matic/INSTALL.fr.md` | Nouveau : les prérequis et les étapes de l'installation, en une page. Chaque étape mène à la section du guide qui la détaille. En anglais : `zurp-o-matic/INSTALL.md` |
+| Utilisation, `zurp-o-matic/USAGE.fr.md` | Nouveau : les éléments du moteur, la mise à jour du catalogue, le rapport, le contrôle d'un projet, l'ajout d'un projet. En anglais : `zurp-o-matic/USAGE.md` |
+| Guide de mise en place | Mène à ces deux documents, en tête |
+| Guide de mise en place, § 5 | Nouveau : les commandes du moteur et leurs codes de sortie, les requêtes d'un build à l'API de GitHub, ce qui se passe quand GitHub ne répond pas ou que le quota est épuisé, les limites |
+| Guide de mise en place, § 11 | Nouveau : les champs du moteur dans une fiche |
+
+### Actions
+
+Aucune action : la version n'ajoute que de la documentation.
+
+## v1.3.0 — 2027-01-02
+
+### Changements
+
+| Élément | Changement |
+|---|---|
+| Page 404 | Nouveau : un site sans `404.html` à la racine du site construit est publié avec celle du moteur. Elle montre le nom de l'organisation et un lien vers l'accueil, en français et en anglais. Avant : la page de GitHub |
+| Site qui a sa propre page 404, `src/pages/404.astro` ou `public/404.html` | Publiée telle quelle |
+| Workflow de référence `zurp-o-matic/setup/deploy.yml` | Nouvelle étape « Page 404 (the engine's, when the site has none) », qui lance `node zurp-o-matic/not-found.mjs` |
+| Guide de mise en place, § 4 | Nouveau : la page 404, et comment écrire celle du site |
+| Guide de mise en place, § 8.4 | Point « Page 404 » : la page du site ou celle du moteur. Avant : `src/pages/404.astro` exigé |
+
+### Actions
+
+| Cas | Action |
+|---|---|
+| Site sans page 404 à lui | Copier l'étape « Page 404 (the engine's, when the site has none) » de `zurp-o-matic/setup/deploy.yml` dans le `.github/workflows/deploy.yml` du site, entre les contrôles propres du site et le kit README. Ses pages ne changent pas |
+
+## v1.2.0 — 2027-01-02
 
 ### Changements
 

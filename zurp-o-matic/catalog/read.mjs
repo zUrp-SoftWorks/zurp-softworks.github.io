@@ -1,4 +1,4 @@
-// SOURCE: zurp-astronomics-site — reads the product repositories: the sheet 9_Assets/zurp.yml, its poster, the GitHub releases, the artifacts of a release and the files of its root the organisation declares, interpreted by the organisation; validates the sheet
+// Reads the product repositories: the sheet 9_Assets/zurp.yml, its poster, the GitHub releases, the artifacts of a release and the files of its root the organisation declares, interpreted by the organisation; validates the sheet
 // AUTHOR: engineer
 // DATE: 2026-10-06
 // STATUS: active
@@ -30,7 +30,7 @@
 //
 // THE RULES (the human's, 2026-10-06 — see the workshop's plans/catalogue-dynamique.md):
 //   - the site reads ONLY 9_Assets/ of a product repository, plus its GitHub releases, plus the files
-//     at its root the organisation declares (`repoFiles` of zurp-o-matic.yml: for zUrp Astronomics
+//     at its root the organisation declares (`repoFiles` of zurp-o-matic.yml: for example
 //     its hardware licence, ticket #75 — an exception arbitrated by the human), each delivered as its
 //     text, null when absent. Never the README, never the docs, no other file, no other directory
 //     for the catalog: the README.md and the signal workflow of a published member are read by the
@@ -42,8 +42,8 @@
 //     organisation declares (`artifacts` of zurp-o-matic.yml): the files of a `download` kind are
 //     downloaded, those of a `link` kind only LISTED (their name, size and browser_download_url,
 //     from the list of releases); nothing else attached is read (artifacts.mjs). What they mean is
-//     the organisation's interpretation (interpretation.mjs), a module of its site: for zUrp
-//     Astronomics, src/lib/catalog-interpretation.mjs;
+//     the organisation's interpretation (interpretation.mjs), a module of its site
+//     (src/lib/catalog-interpretation.mjs, for example);
 //   - the sheet is 9_Assets/zurp.yml. A repository without it is not in the catalog (that leaves out
 //     `.github`, the site's own repository, drafts);
 //   - its fields are those of a product's schema (schema.mjs) minus what is deduced: the engine's

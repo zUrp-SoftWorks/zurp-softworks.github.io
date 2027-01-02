@@ -1,4 +1,4 @@
-// SOURCE: zurp-astronomics-site — the catalog report of a build: every product published (origin, « Source » link, its manual, the artifacts of its release and which of them are published), every problem of the catalog with the reason — in the build log and, on GitHub Actions, in the job summary
+// The catalog report of a build: every product published (origin, « Source » link, its manual, the artifacts of its release and which of them are published), every problem of the catalog with the reason — in the build log and, on GitHub Actions, in the job summary
 // AUTHOR: engineer
 // DATE: 2026-10-06
 // STATUS: active — ticket #72

@@ -1,4 +1,4 @@
-// SOURCE: zurp-astronomics-site — the catalog of the last build, for the scripts that run after it (check-dist, readme-kit)
+// The catalog of the last build, for the scripts that run after it (check-dist, readme-kit)
 // AUTHOR: engineer
 // DATE: 2026-10-06
 // STATUS: active

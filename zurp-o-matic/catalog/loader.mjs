@@ -1,4 +1,4 @@
-// SOURCE: zurp-astronomics-site — Astro content loader of the product repositories: reads the named source once per build, writes the posters and the catalog snapshot, fills the `repoProducts` collection
+// Astro content loader of the product repositories: reads the named source once per build, writes the posters and the catalog snapshot, fills the `repoProducts` collection
 // AUTHOR: engineer
 // DATE: 2026-10-06
 // STATUS: active
@@ -43,8 +43,8 @@
 //        artifacts/<sha256>     each artifact of a product's release the engine downloads (the
 //                               `download` kinds of the configuration, artifacts.mjs), named after
 //                               the SHA-256 of its bytes, as the release carries them; the site
-//                               publishes what its interpretation makes of them (for zUrp
-//                               Astronomics, src/pages/[slug]/firmware/ and src/pages/[slug]/bench/)
+//                               publishes what its interpretation makes of them (from
+//                               src/pages/[slug]/firmware/ and src/pages/[slug]/bench/, for example)
 //                               — their bytes never go in the snapshot;
 //        manual/<sha256>.<ext>  each image of a product's manual, in its original bytes, named
 //                               after their SHA-256 and the extension of its source; given to the

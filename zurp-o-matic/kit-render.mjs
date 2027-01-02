@@ -29,21 +29,20 @@ const DEFAULT_TEMPLATES = join(ENGINE_DIR, 'readme-kit');
 export const isMapping = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 const FRONT_MATTER = /^---\r?\n[\s\S]*?\r?\n---[ \t]*(?:\r?\n|$)/;
 /** The escape of `{{x}}` in the templates: HTML special characters (`{{{x}}}` is as is). */
-const escapeHtml = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+export const escapeHtml = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 /** `last` on the last item of a list, for the separators of a template (`{{^last}}, {{/last}}`). */
 export const withLast = (list) => list.map((item, i) => ({ ...item, last: i === list.length - 1 }));
 
+/** A short text — a name, a title, a field of a sheet — on one line, as it is written. Anything but a text or a number is '': nothing to show. */
+export const lineOf = (v) => (typeof v === 'string' || typeof v === 'number' ? String(v).trim().replace(/\s*[\r\n\u2028\u2029]\s*/g, ' ') : '');
+
 /**
- * A short text — a name, a title, a field of a sheet — as a template writes it in Markdown or in HTML,
- * shown as it is written: on one line (a blank line would end a block of HTML), each character
- * Markdown or HTML reads as its own written as its character reference, which both show as the
- * character. Anything but a text or a number is '': nothing to show.
+ * A short text (lineOf) as a template writes it in Markdown or in HTML, shown as it is written: on one
+ * line (a blank line would end a block of HTML), each character Markdown or HTML reads as its own
+ * written as its character reference, which both show as the character.
  */
-export const plainText = (v) =>
-  typeof v === 'string' || typeof v === 'number'
-    ? String(v).trim().replace(/\s*[\r\n\u2028\u2029]\s*/g, ' ').replace(/[&<>"\\`*_~#[\]]/g, (c) => NAMED_REFERENCES[c] ?? `&#${c.charCodeAt(0)};`)
-    : '';
+export const plainText = (v) => lineOf(v).replace(/[&<>"\\`*_~#[\]]/g, (c) => NAMED_REFERENCES[c] ?? `&#${c.charCodeAt(0)};`);
 const NAMED_REFERENCES = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' };
 
 /** `Org/Widget` for https://github.com/Org/Widget. */

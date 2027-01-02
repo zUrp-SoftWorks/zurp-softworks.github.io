@@ -29,7 +29,7 @@
 // comment, even in the line endings. A workflow is compared whole with the reference. A block of
 // the README must appear in it whole (the rendered block, without its leading and trailing
 // whitespace); when it does not, the block is « edited » if the README holds its first or its last line
-// (its opening or its closing comment, in the engine's and Astronomics' templates), « absent »
+// (its opening or its closing comment, in the engine's templates), « absent »
 // otherwise. An organisation that wants its workflow translated or adapted replaces the template
 // (`signal-workflow.md` in its folder of templates): its own is then the reference.
 //

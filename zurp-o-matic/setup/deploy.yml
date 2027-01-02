@@ -108,6 +108,11 @@ jobs:
       #     run: node scripts/check-dist.mjs
       # ── END OF THE SITE'S OWN CHECKS ───────────────────────────────────────────────────────────
 
+      # GitHub Pages serves dist/404.html for an unknown address. A site that has none gets the
+      # engine's (zurp-o-matic/not-found.mjs); its own, when it has one, is left as it is.
+      - name: Page 404 (the engine's, when the site has none)
+        run: node zurp-o-matic/not-found.mjs
+
       - name: README kit (from the catalog of this build)
         run: node zurp-o-matic/readme-kit.mjs
 

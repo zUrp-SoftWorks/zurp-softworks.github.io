@@ -1,4 +1,4 @@
-// SOURCE: zurp-astronomics-site — assembles the full catalog: the products read from their repositories, in display order (sections, then the order inside a section)
+// Assembles the full catalog: the products read from their repositories, in display order (sections, then the order inside a section)
 // AUTHOR: engineer
 // DATE: 2026-10-06
 // STATUS: active

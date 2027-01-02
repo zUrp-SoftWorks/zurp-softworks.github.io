@@ -23,8 +23,11 @@ logiciel d'une boutique de micro-informatique. Il va bouger : préfère ce qui s
   assemblage, rapport, manuel), le kit README (`readme-kit.mjs`), la vérification de ses URL contre
   `dist/` (`kit-urls.mjs`), la porte de publication (`publish-gate.mjs`), l'outil d'installation
   (`install/`), le mécanisme des langues (`lang/page.mjs`) et le tampon de build
-  (`build-stamp.mjs` : le jour et le commit construits). Le site l'importe par chemin relatif. Il porte
-  aussi `zurp-o-matic/setup/`, la documentation de sa mise en place, que le site ne lit pas.
+  (`build-stamp.mjs` : le jour et le commit construits, et la version du moteur, que le site n'affiche
+  pas). Le site l'importe par chemin relatif. Il a aussi une page 404 par défaut (`not-found.mjs`, qui
+  l'écrit dans `dist/` quand il n'y en a pas) : le site ne s'en sert pas, `deploy.yml` ne la lance pas,
+  parce qu'il a la sienne, `public/404.html`. Il porte enfin sa documentation, que le site ne lit pas :
+  `zurp-o-matic/setup/` (sa mise en place), `INSTALL.md`, `USAGE.md`, `FOR-AGENTS.md`, `CHANGELOG.md`.
 - **Sa configuration, `zurp-o-matic.yml`** : l'org, l'URL du site, les noms qu'aucun membre ne peut prendre (`reservedSlugs` : les
   dossiers du site, un de plus s'y ajoute), les dossiers d'un dépôt membre, le
   vocabulaire du catalogue (sections, statuts, onglets du manuel : leurs textes sont dans `content/`,

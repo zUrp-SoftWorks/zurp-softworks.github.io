@@ -1,9 +1,9 @@
 // Reads the manual of a member repository — every <manual>/<name>.<lang>.md, <lang> the language it
 // is written in, and the images they show — and delivers it AS WRITTEN: every file of the manual it
 // reads, each with its name, its language, its Markdown and its images in their original bytes. It
-// renders nothing and chooses nothing: which names a site shows (as tabs, for zUrp Astronomics), which
-// file of a name, in which language, and how it is rendered, is the site's (for zUrp Astronomics,
-// src/lib/manual.mjs). The engine names no file of a manual and knows no tab: it takes every name and
+// renders nothing and chooses nothing: which names a site shows (as tabs, for example), which
+// file of a name, in which language, and how it is rendered, is the site's (in a module of its own,
+// src/lib/manual.mjs for example). The engine names no file of a manual and knows no tab: it takes every name and
 // delivers it (the human's decision of 2026-11-30, « the engine takes and publishes »). What is wrong
 // in a manual is reported.
 //

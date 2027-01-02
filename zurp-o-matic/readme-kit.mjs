@@ -605,8 +605,8 @@ export async function main(argv, { log = console.log, error = console.error, env
       // The footer block as the kit writes it (readme-kit/footer.md), without its last line break.
       footerBlock: footerBlock.trim(),
       products: withLast(products.map((p) => ({ name: p.name, slug: p.slug, repo: p.repo, repoPath: repoPath(p) }))),
-      // A kit.yml of the shape of zUrp Astronomics' (`header` and `footer`, each with its `begin` and
-      // `end`): the markers of the two blocks, under the names its guide gives them.
+      // A kit.yml with a `header` and a `footer`, each with its `begin` and its
+      // `end`: the markers of the two blocks, under the names its guide gives them.
       ...(isMapping(kit.header) && { begin: kit.header.begin, end: kit.header.end }),
       ...(isMapping(kit.footer) && { footerBegin: kit.footer.begin, footerEnd: kit.footer.end }),
     };

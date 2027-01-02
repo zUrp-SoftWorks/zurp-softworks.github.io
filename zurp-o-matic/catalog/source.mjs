@@ -1,4 +1,4 @@
-// SOURCE: zurp-astronomics-site — where the catalog is read: the explicit source (simulator | github) and the two backends behind the same interface
+// Where the catalog is read: the explicit source (simulator | github) and the two backends behind the same interface
 // AUTHOR: engineer
 // DATE: 2026-10-06
 // STATUS: active

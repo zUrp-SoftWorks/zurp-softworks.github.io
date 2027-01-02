@@ -20,6 +20,7 @@ const PACKAGES = ['astro', 'esbuild', 'js-yaml', 'mustache', 'sharp'];
 /** The commands of the engine that import a package, each with arguments it accepts. */
 const COMMANDS = [
   ['config.mjs', 'org'],
+  ['not-found.mjs'],
   ['readme-kit.mjs'],
   ['seedfault.mjs', '--out', 'seedfault'],
   ['kit-urls.mjs'],

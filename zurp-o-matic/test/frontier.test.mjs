@@ -1,7 +1,7 @@
 // The frontier of the engine: its modules import nothing out of its folder but npm dependencies and
 // node:, and the one module its configuration names; they name no format, no file and no language
 // of an organisation — but its install tool (install/), the one place that knows the formats of an
-// install; the engine renders nothing — its text tool (text-line.mjs) is the one module that encodes
+// install; the engine renders nothing of a catalog — its text tool (text-line.mjs) is the one module that encodes
 // an image, a line of text, and its reader of links (catalog/manual-links.mjs) the one that imports a
 // Markdown parser, to read headings and never to render, both for the site that calls them; and
 // Mustache, whose internals the README kit's guard leans on, is pinned.
@@ -255,7 +255,7 @@ function renderProblems(where, source) {
   return found;
 }
 
-test('4. the engine renders nothing: its code imports no Markdown renderer — but its reader of links (catalog/manual-links.mjs), markdown-it, to parse and never to render — and encodes no image — but its text tool (text-line.mjs) —, no module of the engine uses either of the two, its snapshot holds no HTML and no image but the originals — the site renders', async () => {
+test('4. the engine renders nothing of a catalog: its code imports no Markdown renderer — but its reader of links (catalog/manual-links.mjs), markdown-it, to parse and never to render — and encodes no image — but its text tool (text-line.mjs) —, no module of the engine uses either of the two, its snapshot holds no HTML and no image but the originals — the site renders', async () => {
   const code = engineCode();
   for (const module of [TEXT_TOOL, LINK_READER, 'catalog/manual.mjs']) assert.ok(code.some((f) => inEngine(f) === module), `${module} is read`);
   assert.deepEqual(code.flatMap((f) => renderProblems(inEngine(f), readFileSync(f, 'utf8'))), [], 'the engine renders');

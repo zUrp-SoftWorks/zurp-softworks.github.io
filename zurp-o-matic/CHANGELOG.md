@@ -3,7 +3,7 @@
 **Date**: 2026-12-30
 **Last revision**: 2027-01-02
 **Status**: active — what changes in each version of the engine, and what a site does to take it
-**Referenced by**: `zurp-o-matic/setup/README.md` (§ 10), the `README.md` of the engine's repository, its English manual (`9_Assets/manual/`), `zurp-o-matic/CHANGELOG.fr.md` (its French version)
+**Referenced by**: `zurp-o-matic/setup/README.md` (§ 10), `zurp-o-matic/INSTALL.md`, the `README.md` of the engine's repository, its English manual (`9_Assets/manual/`), `zurp-o-matic/CHANGELOG.fr.md` (its French version)
 
 **English** · [Français](CHANGELOG.fr.md)
 
@@ -15,7 +15,85 @@
 | Several versions at once | Actions of each version, from the oldest to the most recent. One build and one first deployment for all of them |
 | npm dependency, configuration key, file of the README kit, snapshot contract | Unchanged when the version does not name it |
 
-## v1.2.0
+## v1.5.1
+
+### Changes
+
+| Element | Change |
+|---|---|
+| `buildStamp()` of `zurp-o-matic/build-stamp.mjs` | New key `version`: the version of the engine installed. The other keys do not change |
+| Setup guide, § 4 | New example of a footer: the date and the commit of the site, then the version of the engine. Before: the commit of the site read as the version of the engine |
+| Setup guide, § 4 | `url` and `sha256` of a file of `artifacts`: when they are `null` |
+| Setup guide, § 5 and § 9 | Line of the check in `.github/workflows/zurp-site.yml`: no request more, 5 per member |
+| Setup guide, § 5 | `bundle.mjs` also exits with code 1 on an unknown argument |
+| Setup guide, § 7.1 | Pages through the API on an empty repository: what was tried, and what comes from GitHub's documentation |
+| Setup guide, § 8.1 | New: behind a proxy, `seedfault.mjs` needs `NODE_USE_ENV_PROXY=1` |
+| Setup guide, § 8.4 | New: the command that says whether each public repository has its social preview |
+
+### Actions
+
+No action required. A site that copied the former footer of § 4 may take the new one.
+
+## v1.5.0 — 2027-01-02
+
+### Changes
+
+| Element | Change |
+|---|---|
+| Setup guide, § 4 | New: two whole pages to copy, the home page `src/pages/index.astro` and the page of a project `src/pages/[slug].astro`. With the configuration of § 3, they make a complete site |
+| Setup guide, § 4 | New: the fields of a product a page can read, those of its release, its licence, its manual and its images included, each with its value when absent |
+| Setup guide, § 4.4 | Its page is now that of § 4, which shows one language. The module `src/lib/manual.mjs` does not change |
+| Installation, `zurp-o-matic/INSTALL.md` | The step that wires Astro leads to the two pages |
+| Installation, `zurp-o-matic/INSTALL.md` | New first step: create the site's repository. Its first push comes after Pages, the two tokens and seedfault |
+| Instructions for an agent, `zurp-o-matic/FOR-AGENTS.md` | New: the plan to have accepted, what the agent does and what the human does, how to present a token, the final report. In French: `zurp-o-matic/FOR-AGENTS.fr.md` |
+| Licence, `zurp-o-matic/LICENSE` | New: the text of the licence of the engine, GPL-3.0-or-later, is in the folder delivered |
+| Setup guide, § 2 | New: creating the site's repository. The commands that take the engine hold its address: nothing left to replace. The case of a release without files attached is removed |
+| Setup guide, § 7.1 | New: configuring Pages on a repository still empty |
+| Setup guide, § 7.3 and § 7.4 | Forms filled in with 365 days. Before: 90. New: the address of the form of each secret, and the removal of the scope `admin:org` of `gh` after use |
+| Setup guide, § 8.3 and § 10 | Visibility of seedfault: in the settings of its repository. The `gh` command is a variant, from `gh` 2.61.0 on |
+| Setup guide, § 8.4 | What the agent changes on GitHub is in the plan the human accepted |
+| Releases of the engine | The notes of each release lead to the installation, the update and the changelog of its version |
+| Versions before `v1.5.0` | Can no longer be downloaded. A site that has one keeps it, and is updated as before |
+
+### Actions
+
+No action required: the version only adds documentation and the text of the licence.
+
+## v1.4.0 — 2027-01-02
+
+### Changes
+
+| Element | Change |
+|---|---|
+| Installation, `zurp-o-matic/INSTALL.md` | New: the requirements and the steps of the installation, on one page. Each step leads to the section of the guide that details it. In French: `zurp-o-matic/INSTALL.fr.md` |
+| Use, `zurp-o-matic/USAGE.md` | New: the parts of the engine, the catalog updates, the report, the check of a project, the addition of a project. In French: `zurp-o-matic/USAGE.fr.md` |
+| Setup guide | Leads to these two documents, at its head |
+| Setup guide, § 5 | New: the commands of the engine and their exit codes, the requests of a build to GitHub's API, what happens when GitHub does not answer or the quota is exhausted, the limits |
+| Setup guide, § 11 | New: the engine's fields in a sheet |
+
+### Actions
+
+No action: the version only adds documentation.
+
+## v1.3.0 — 2027-01-02
+
+### Changes
+
+| Element | Change |
+|---|---|
+| Page 404 | New: a site without a `404.html` at the root of its built site is published with the engine's. It shows the name of the organisation and a link to the home page, in French and in English. Before: GitHub's own page |
+| Site that has its own page 404, `src/pages/404.astro` or `public/404.html` | Published as it is |
+| Reference workflow `zurp-o-matic/setup/deploy.yml` | New step « Page 404 (the engine's, when the site has none) », which runs `node zurp-o-matic/not-found.mjs` |
+| Setup guide, § 4 | New: the page 404, and how to write the site's own |
+| Setup guide, § 8.4 | Point « Page 404 »: the site's own page or the engine's. Before: `src/pages/404.astro` required |
+
+### Actions
+
+| Case | Action |
+|---|---|
+| Site without a page 404 of its own | Copy the step « Page 404 (the engine's, when the site has none) » of `zurp-o-matic/setup/deploy.yml` into the site's `.github/workflows/deploy.yml`, between the site's own checks and the README kit. Its pages do not change |
+
+## v1.2.0 — 2027-01-02
 
 ### Changes
 
