@@ -12,7 +12,7 @@
 // selector says, by its own. What an element is given is kept by one cascade alone (cascadeOf): a page may be
 // changed, then read by another.
 
-import { ANY_STYLED, classesOf, descendants } from './html.mjs';
+import { ANY_STYLED, classesOf, descendants, pathOf } from './html.mjs';
 import { readLately, readOnce } from './keep.mjs';
 
 // --- The CSS -------------------------------------------------------------------------------------
@@ -448,6 +448,7 @@ function pseudoMatches(s, el, ctx) {
       return el.children.length === 0;
     default:
       // A state of the reader (hover, focus…): the ones the page is read in.
+      if (s.name === 'hover' && ctx.pointed && !ctx.pointed.has(el)) return false;
       return ctx.states?.includes(s.name) ?? false;
   }
 }
@@ -478,7 +479,7 @@ function complexMatches(parts, i, el, ctx) {
 /** Whether the relative selector `parts` (:has()'s argument) matches from `el`. */
 function hasMatches(parts, el, ctx) {
   const anchored = [{ scope: true }, { ...parts[0], comb: parts[0].comb ?? ' ' }, ...parts.slice(1)];
-  const inner = { target: ctx.target, states: ctx.states, scope: el };
+  const inner = { target: ctx.target, states: ctx.states, pointed: ctx.pointed, scope: el };
   const first = anchored[1].comb;
   const candidates = first === '+' || first === '~' ? siblingsOf(el).slice(siblingsOf(el).indexOf(el) + 1).flatMap((s) => [s, ...descendants(s)]) : descendants(el);
   return candidates.some((c) => complexMatches(anchored, anchored.length - 1, c, inner));
@@ -573,11 +574,15 @@ const SIZED = /\b(inline-)?size\b/i;
  * is in such a container alone. It keeps what it found for an element: a page that changes is read
  * by another cascade.
  *
+ * In the state `hover`, every element is under the pointer; with `pointed`, an element of the page, it alone
+ * and those it is in, as in a browser.
+ *
  * Its `inside(el)`: whether an element is a container, or in one, at one width at least: which readings of
  * readingsOf are its own.
  */
-export function cascadeOf(css) {
+export function cascadeOf(css, { pointed = null } = {}) {
   const ranked = rankedRules(css);
+  const under = pointed && new Set(pathOf(pointed));
   const found = new Map();
   const contexts = new Map();
   const applying = new Map();
@@ -626,7 +631,7 @@ export function cascadeOf(css) {
     const state = states.join(' ');
     const key = `${state}::${pseudo}`;
     if (own.has(key)) return own.get(key);
-    if (!contexts.has(state)) contexts.set(state, { states });
+    if (!contexts.has(state)) contexts.set(state, { states, pointed: under });
     const ctx = contexts.get(state);
     const matching = (r) => complexMatches(r.parts, r.parts.length - 1, el, ctx);
     // The rules no state changes are matched once, whatever the state.

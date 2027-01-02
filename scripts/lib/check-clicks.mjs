@@ -3,13 +3,13 @@
 // and tested by test/style.test.mjs.
 //
 // WHAT ONE CLICKS (areaProblems): a link laid over the box of a product covers its image, all of it and
-// nothing else; the link of a label, of the plate, covers it whole; nothing lies over them but the pegs
-// of the plate, which are not to be clicked, and what its sheet leaves of the plate under it, whole
-// cells high as it is: the link ends with the sheet one sees, however high the text makes the plate.
+// nothing else; the link of a label covers it whole; nothing lies over them. The link of the plate is its
+// button, the rectangle one sees and no more: nothing reaches out of it, nothing lies over it. And the
+// button changes under the pointer on it alone, not on the rest of the plate, nor on the box beside it.
 
-import { splitTop } from './cascade.mjs';
+import { cssRules } from './cascade.mjs';
 import { descendants, nameOf, pathOf, treeOf } from './html.mjs';
-import { STATES, lengthOf, reader, readingsFor } from './page-style.mjs';
+import { STATES, reader, readingsFor } from './page-style.mjs';
 
 /** The properties that make an element the one what is inside it is placed in, and their values that do. */
 const HOLDING = [
@@ -23,75 +23,69 @@ const HOLDING = [
 
 /** What, on the frame of a box, would make it larger than its image. */
 const WIDENING = ['width', 'min-width', 'height', 'min-height', 'flex', 'flex-grow', 'flex-basis', 'align-self', 'padding', 'border'];
-/** The heights of a plate its sheet is compared at, in px: whole cells, and between two. */
-const PLATE_HEIGHTS = [300, 316, 331.5, 344, 370, 1000];
-/** How far apart two edges may be, in px. */
-const EDGE = 0.01;
+/** What would take a part of a button out of the rectangle of the button, and the values that do not. */
+const STRAYING = [
+  ['position', /^static$/i],
+  ['float', /^none$/i],
+  ...['transform', 'translate', 'rotate', 'scale'].map((p) => [p, /^none$/i]),
+  ...['margin', 'margin-top', 'margin-right', 'margin-bottom', 'margin-left', 'margin-block', 'margin-inline'].map((p) => [p, /^[^-]*$/]),
+  ...['width', 'min-width', 'height', 'min-height'].map((p) => [p, /^(auto|0(px)?)$/i]),
+];
 
-/**
- * Where the link of a plate goes past the sheet one sees, or null. The sheet [data-sheet] is as high as
- * the whole cells its back holds; [data-past], over the link, is to go from the foot of the sheet to the
- * foot of the plate: what is left of the plate is not to be clicked.
- */
-function pastSheet(plate, value) {
-  const inside = descendants(plate);
-  const [sheet, past] = ['data-sheet', 'data-past'].map((name) => inside.find((n) => name in n.attrs));
-  const back = sheet?.parent;
-  if (!back || back.parent !== plate) return 'no sheet [data-sheet] in its back';
-  if (!past || past.parent !== back) return 'nothing [data-past] stops the click under its sheet';
-  const row = value(back, 'grid-template-rows').match(/^repeat\(auto-fill,\s*([\d.]+)px\)$/)?.[1];
-  if (!row || !/grid$/.test(value(back, 'display')) || value(back, 'position') !== 'absolute') return `the cells of its back cannot be read (${nameOf(back)})`;
-  if (value(past, 'position') !== 'absolute' || !/^-1(\s*\/\s*auto)?$/.test(value(past, 'grid-row'))) return `${nameOf(past)} is not placed after the last cell (position: ${value(past, 'position') || 'none'}, grid-row: ${value(past, 'grid-row') || 'none'})`;
-  if (value(sheet, 'grid-area').replace(/\s/g, '') !== '1/1/-1/-1') return `its sheet does not fill its cells (grid-area: ${value(sheet, 'grid-area') || 'none'})`;
-  const side = (n, name, all, whole) => {
-    const own = value(n, all === 'inset' ? name : `${all}-${name}`);
-    const [top, right = top, bottom = top, left = right] = splitTop(value(n, all), ' ');
-    return lengthOf(own || ({ top, right, bottom, left }[name] ?? ''), whole);
+/** What the CSS says of a page in one view and some states of the reader: `value`, and what follows from it. */
+function lookOf({ cascade, resolved }, view, states) {
+  const value = (n, property, pseudo = null) => {
+    const d = cascade(n, [property], view, states, pseudo);
+    return d ? resolved(n, d.value, view, states) : '';
   };
-  for (const height of PLATE_HEIGHTS) {
-    const top = side(back, 'top', 'inset', height);
-    const cells = lengthOf(value(back, 'height'), height);
-    const last = top + Math.floor(cells / row) * row;
-    const foot = last - side(sheet, 'bottom', 'margin', height);
-    const [from, to] = [last + side(past, 'top', 'inset', height), top + cells - side(past, 'bottom', 'inset', height)];
-    if (!(Math.abs(from - foot) <= EDGE && Math.abs(to - height) <= EDGE)) return `on a plate ${height} px high, its sheet ends at ${foot} px and ${nameOf(past)} stops the click from ${from} to ${to} px`;
-    // The other edges of the sheet are the plate's, and those of what is past it too.
-    const edges = [top + side(sheet, 'top', 'margin', height), ...['right', 'left'].flatMap((s) => [side(back, s, 'inset', height) + side(sheet, s, 'margin', height), side(back, s, 'inset', height) + side(past, s, 'inset', height)])];
-    if (!edges.every((e) => Math.abs(e) <= EDGE)) return `the edges of its sheet, or of ${nameOf(past)}, are not the plate's (${edges.join(', ')} px apart)`;
-  }
-  return null;
+  const holds = (n) => HOLDING.some(([property, re]) => value(n, property) !== '' && re.test(value(n, property)));
+  const untouched = (path) => /^none$/i.test(path.map((n) => value(n, 'pointer-events')).findLast(Boolean) ?? '');
+  /** Whether a link, or the `pseudo` stretched from it, is not there to be clicked. */
+  const lost = (link, pseudo = null) => {
+    const path = pathOf(link);
+    const own = (property) => value(link, property, pseudo);
+    return untouched(path) || /^none$/i.test(own('pointer-events')) || [...path.map((n) => value(n, 'display')), own('display')].some((d) => /^none$/i.test(d)) || /^(hidden|collapse)$/i.test(own('visibility')) || own('clip-path') !== '';
+  };
+  /** The level of an element among those of `from`: the first z-index on the way down to it. */
+  const level = (from, path, last = '') => Number([...path.slice(path.indexOf(from) + 1).map((n) => value(n, 'z-index')), last].find((z) => z !== '' && !/^auto$/i.test(z)) ?? 0);
+  /** What lies over the link in its area: higher, or as high, placed, and after it; each with the way down to it from what holds both. */
+  const over = (link, area, order, pseudo = null) => {
+    const path = pathOf(link);
+    return descendants(area)
+      .filter((x) => !path.includes(x) && !pathOf(x).includes(link))
+      .map((n) => {
+        const to = pathOf(n);
+        const common = to.findLast((x) => path.includes(x));
+        return { n, to, common, branch: to.slice(to.indexOf(common) + 1) };
+      })
+      .filter(({ n, to, common, branch }) => {
+        const [its, ours] = [level(common, to), level(common, path, value(link, 'z-index', pseudo))];
+        return !untouched(to) && (its > ours || (its === ours && branch.some(holds) && order.get(n) > order.get(link)) || ours < 0);
+      });
+  };
+  return { value, holds, lost, over };
 }
 
 /**
  * The problems of what one clicks (WHAT ONE CLICKS, above), at every width the CSS tells apart, at rest
  * and under the pointer. The areas: the box of each link [data-box-link], in its frame; each label
- * [data-label] and the plate [data-plate] that hold a link, by the `::after` stretched from it. Which
- * ones have a link, and where it leads, is check-page.mjs's (wayProblems).
+ * [data-label] that holds a link, by the `::after` stretched from it. The link of a plate [data-plate] is
+ * buttonProblems's. Which ones have a link, and where it leads, is check-page.mjs's (wayProblems).
  * @returns {string[]}
  */
 export function areaProblems(html, css, where) {
-  const { cascade, resolved } = reader(css, new Map());
+  const read = reader(css, new Map());
   const nodes = descendants(treeOf(html));
   const order = new Map(nodes.map((n, i) => [n, i]));
-  const isArea = (n) => 'data-label' in n.attrs || 'data-plate' in n.attrs;
+  const linksIn = (name) => nodes.filter((n) => n.tag === 'a' && 'href' in n.attrs).flatMap((link) => pathOf(link).filter((n) => name in n.attrs).slice(-1).map((area) => ({ link, area })));
   const areas = [
     ...nodes.filter((n) => 'data-box-link' in n.attrs).map((link) => ({ link, pseudo: null, area: link.parent, name: `the box of ${link.parent.children.find((n) => 'data-box' in n.attrs)?.attrs['data-slug']}` })),
-    ...nodes.filter((n) => n.tag === 'a' && 'href' in n.attrs && pathOf(n).some(isArea)).map((link) => {
-      const area = pathOf(link).findLast(isArea);
-      return { link, pseudo: 'after', area, name: 'data-plate' in area.attrs ? 'the plate' : `the label of ${area.attrs['data-label']}` };
-    }),
+    ...linksIn('data-label').map(({ link, area }) => ({ link, pseudo: 'after', area, name: `the label of ${area.attrs['data-label']}` })),
   ];
   const found = new Set();
-  for (const [view, own] of readingsFor(css, [...new Set(areas.map(({ area }) => area))], cascade, { whole: true })) {
+  for (const [view, own] of readingsFor(css, [...new Set(areas.map(({ area }) => area))], read.cascade, { whole: true })) {
     for (const states of [STATES['at rest'], STATES['under the pointer']]) {
-      const value = (n, property, pseudo = null) => {
-        const d = cascade(n, [property], view, states, pseudo);
-        return d ? resolved(n, d.value, view, states) : '';
-      };
-      const holds = (n) => HOLDING.some(([property, re]) => value(n, property) !== '' && re.test(value(n, property)));
-      const untouched = (path) => /^none$/i.test(path.map((n) => value(n, 'pointer-events')).findLast(Boolean) ?? '');
-      /** The level of an element among those of `from`: the first z-index on the way down to it. */
-      const level = (from, path, last = '') => Number([...path.slice(path.indexOf(from) + 1).map((n) => value(n, 'z-index')), last].find((z) => z !== '' && !/^auto$/i.test(z)) ?? 0);
+      const { value, holds, lost, over } = lookOf(read, view, states);
       for (const { link, pseudo, area, name } of areas.filter((a) => own.includes(a.area))) {
         const say = (text) => found.add(`${where}: the link of ${name} does not cover it: ${text}`);
         const own = (property) => value(link, property, pseudo);
@@ -104,7 +98,7 @@ export function areaProblems(html, css, where) {
         if (!/^absolute$/i.test(own('position')) || !zero.test(own('inset')) || ['top', 'right', 'bottom', 'left', 'margin', 'width', 'height', 'max-width', 'max-height'].some((p) => own(p) !== '' && !zero.test(own(p)))) say(`position: ${own('position') || 'none'}, inset: ${own('inset') || 'none'}, expected absolute, 0`);
         const holder = (pseudo ? path : path.slice(0, -1)).findLast(holds);
         if (holder !== area) say(`it is laid in ${holder ? nameOf(holder) : 'the page'}, expected ${nameOf(area)}`);
-        if (untouched(path) || /^none$/i.test(own('pointer-events')) || [...path.map((n) => value(n, 'display')), own('display')].some((d) => /^none$/i.test(d)) || /^(hidden|collapse)$/i.test(own('visibility')) || own('clip-path') !== '') say('it is hidden, clipped, or lets the click through');
+        if (lost(link, pseudo)) say('it is hidden, clipped, or lets the click through');
         if (pseudo) {
           const moved = HOLDING.slice(1, 5).map(([p]) => p).find((p) => own(p) !== '' && !/^none$/i.test(own(p)));
           if (moved) say(`it is moved by ${moved}: ${own(moved)}`);
@@ -115,22 +109,49 @@ export function areaProblems(html, css, where) {
           const wider = WIDENING.find((p) => !/^(|auto|none|0(px)?|0 1 auto|0 0 auto|flex-end)$/i.test(value(area, p)));
           if (wider) say(`its frame has ${wider}: ${value(area, wider)}, which may make it larger than the box`);
         }
-        const beyond = 'data-plate' in area.attrs ? pastSheet(area, value) : null;
-        if (beyond) found.add(`${where}: the link of ${name} goes past its sheet, on the panel: ${beyond}`);
-        // What lies over the link: higher, or as high, placed, and after it. The pegs, what is past the
-        // sheet, and they alone.
-        for (const n of descendants(area).filter((x) => !path.includes(x) && !pathOf(x).includes(link))) {
-          const to = pathOf(n);
-          const common = to.findLast((x) => path.includes(x));
-          const [its, ours] = [level(common, to), level(common, path, own('z-index'))];
-          const branch = to.slice(to.indexOf(common) + 1);
-          const over = !untouched(to) && (its > ours || (its === ours && branch.some(holds) && order.get(n) > order.get(link)) || ours < 0);
-          if (over && !('data-peg' in n.attrs || 'data-past' in n.attrs)) say(`${nameOf(n)} lies over it`);
-          if (!over && 'data-past' in n.attrs) found.add(`${where}: the link of ${name} goes past its sheet, on the panel: it covers ${nameOf(n)}`);
-          if (!over && 'data-peg' in n.attrs) found.add(`${where}: the link of ${name} covers a peg (${nameOf(n)}): a peg is not to be clicked`);
-        }
+        for (const { n } of over(link, area, order, pseudo)) say(`${nameOf(n)} lies over it`);
       }
     }
   }
+  return [...found, ...linksIn('data-plate').flatMap(({ link, area }) => buttonProblems(link, area, { css, read, order }, where))];
+}
+
+/**
+ * The problems of the link of a plate, its button: it is where the page lays it, and what it holds stays
+ * in it, nothing generated from it; nothing laid over the plate covers it but the pegs [data-peg], in the
+ * corners; and with the pointer on anything else of the plate, or of what holds the plate and the box
+ * beside it, it looks as it does at rest.
+ */
+function buttonProblems(link, plate, { css, read, order }, where) {
+  const found = new Set();
+  const parts = [link, ...descendants(link)];
+  const level = pathOf(plate).findLast((n) => descendants(n).some((x) => 'data-box-link' in x.attrs)) ?? plate;
+  const beside = [level, ...descendants(level)].filter((n) => !parts.includes(n));
+  // What the pointer may change: what the CSS says of it under the pointer, or by a variable.
+  const rules = cssRules(css);
+  const changing = [...new Set(rules.flatMap((r) => r.declarations.filter((d) => !d.property.startsWith('--') && (/var\(/.test(d.value) || r.selectors.some((s) => /:hover/.test(s)))).map((d) => d.property)))];
+  const views = readingsFor(css, [link], read.cascade, { whole: true }).map(([view]) => view);
+  const faces = parts.flatMap((n) => [null, 'before', 'after'].map((pseudo) => [n, pseudo]));
+  const looks = ({ value }) => faces.flatMap(([n, pseudo]) => changing.map((p) => value(n, p, pseudo)));
+  for (const view of views) {
+    for (const states of [STATES['at rest'], STATES['under the pointer']]) {
+      const { value, lost, over } = lookOf(read, view, states);
+      const say = (text) => found.add(`${where}: the link of the plate is not its button alone: ${text}`);
+      if (/^(absolute|fixed)$/i.test(value(link, 'position'))) say(`it is laid over the plate (position: ${value(link, 'position')})`);
+      for (const n of parts) {
+        for (const pseudo of ['before', 'after']) if (!/^(|none|normal)$/i.test(value(n, 'content', pseudo))) say(`${nameOf(n)}::${pseudo} is generated from it, and may reach out of it`);
+        const stray = n !== link && STRAYING.find(([p, plain]) => value(n, p) !== '' && !plain.test(value(n, p)));
+        if (stray) say(`${nameOf(n)}, in it, may reach out of it (${stray[0]}: ${value(n, stray[0])})`);
+      }
+      if (lost(link)) found.add(`${where}: the button of the plate is hidden, clipped, or lets the click through`);
+      for (const { n, branch } of over(link, plate, order)) if (!('data-peg' in n.attrs) && branch.some((x) => /^(absolute|fixed)$/i.test(value(x, 'position')))) found.add(`${where}: ${nameOf(n)} lies over the button of the plate`);
+    }
+  }
+  const atRest = views.map((view) => looks(lookOf(read, view, STATES['at rest'])));
+  const lighting = beside.filter((pointed) => {
+    const under = reader(css, new Map(), { pointed });
+    return views.some((view, i) => looks(lookOf(under, view, STATES['under the pointer'])).some((v, k) => v !== atRest[i][k]));
+  });
+  if (lighting.length) found.add(`${where}: the button of the plate changes with the pointer elsewhere than on it: on ${lighting.map(nameOf).join(', ')}`);
   return [...found];
 }

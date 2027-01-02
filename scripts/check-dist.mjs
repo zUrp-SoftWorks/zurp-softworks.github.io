@@ -11,7 +11,7 @@
 //   5. a manual is not served as the catalog says (scripts/lib/check-manual.mjs);
 //   6. a page does not say what the catalog and content/ say, in each language it holds: its frame,
 //      the shelves of the home page, a product's page (scripts/lib/check-page.mjs); or the box, the label
-//      or the plate of a product, on the home page, does not lead to its page, by one stop of the
+//      or the button of the plate of a product, on the home page, does not lead to its page, by one stop of the
 //      keyboard; or a picture of a
 //      poster is not that poster, whole; or the sticker of the home page, or the carton of its low shelf,
 //      is missing, is not the original, whole, on its transparent ground, or is on another page; or that
@@ -26,7 +26,7 @@
 //      English or French (scripts/lib/check-fonts.mjs), the contrast of every text on all that is
 //      under it, the matter of the furniture included, the focus, no motion unasked for, without an end, costly or flashing, no text that
 //      widens a page past 320 px, every frame that scrolls across reached by the keyboard and named, no table taken apart, every box standing on its shelf, its place kept before its image comes, every row of the catalog with its
-//      shelf, nothing of the low shelf that reacts to the pointer, the links of the home page over the whole of the box, the label, the plate they lead from, the bar of the header above it all, the colour given to the browser that of the header (scripts/lib/check-style.mjs, check-motion.mjs, check-contrast.mjs, check-bar.mjs, check-shelves.mjs, check-clicks.mjs, check-parts.mjs, matter.mjs, check-reflow.mjs); the images of the furniture
+//      shelf, nothing of the low shelf that reacts to the pointer, the links of the home page over the whole of the box and of the label they lead from, that of the plate its button alone, lit by the pointer on it alone, the bar of the header above it all, the colour given to the browser that of the header (scripts/lib/check-style.mjs, check-motion.mjs, check-contrast.mjs, check-bar.mjs, check-shelves.mjs, check-clicks.mjs, check-parts.mjs, matter.mjs, check-reflow.mjs); the images of the furniture
 //      the home page loads over 200 KB together. No measure of the drawing is held, on purpose;
 //   9. a page shows an image, or names an icon or the image of a card (twitter:image), that is not a file of
 //      dist/; or its card (og:image) is not its own.

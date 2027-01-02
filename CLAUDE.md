@@ -74,12 +74,13 @@ logiciel d'une boutique de micro-informatique. Il va bouger : préfère ce qui s
     montrée droite, selon son orientation EXIF : ce qui lit ses pixels ou ses dimensions l'applique
     (`autoOrient`).
   - **Ce qui se clique**, sur l'accueil seulement (`href` donné à `Box.astro` et à `ShelfLabel.astro` ; la
-    page d'un produit n'en donne pas) : la boîte et son étiquette, la boîte et la plaque au premier niveau,
-    et rien autour. Un seul lien par place pour le clavier et le lecteur d'écran : le nom sur l'étiquette,
-    le bouton sur la plaque, étendu par son `::after` à toute l'étiquette, à toute la plaque. Rien entre lui
-    et elle ne doit être positionné, ni conteneur (`container-type`), ni transformé : il s'arrêterait là.
-    La tôle de la plaque compte des pas entiers de la grille : le reste, dessous, où l'on voit le fond,
-    est soustrait au clic par `.plate-past` (`src/components/PlateBack.astro`), au-dessus du lien.
+    page d'un produit n'en donne pas) : la boîte et son étiquette dans le catalogue, la boîte et le bouton de
+    la plaque au premier niveau, et rien autour. Un seul lien par place pour le clavier et le lecteur d'écran :
+    le nom sur l'étiquette, le bouton sur la plaque. Celui de l'étiquette est étendu par son `::after` à toute
+    l'étiquette : rien entre lui et elle ne doit être positionné, ni conteneur (`container-type`), ni
+    transformé, il s'arrêterait là. Celui de la plaque est le bouton que l'on voit, et rien de plus, à
+    dessein : le reste de la plaque ne se clique pas, et le bouton ne devient jaune que sous le pointeur, ni
+    avec la plaque, ni avec la boîte. L'étiquette, elle, s'allume avec sa boîte.
     Sur la boîte, un second lien, posé sur l'image et descendu comme elle (`data-box-link`), est pour le
     pointeur seul : hors tabulation et `aria-hidden`, à dessein, pour que l'image garde son texte
     alternatif et la place un seul arrêt.
@@ -181,13 +182,15 @@ logiciel d'une boutique de micro-informatique. Il va bouger : préfère ce qui s
   un, son slogan (`slogan`), plus petit que l'accroche et détaché d'elle, à dessein : il se lit avec le bouton,
   dessous, « Tell me more! » (`home.tellMore`). L'espace que la fiche y met avant un « ? », ou un autre signe
   double, est rendue insécable par la page, pour qu'il ne soit jamais seul sur une ligne ;
-  toute la plaque mène à sa page, sauf les plots, qui passent au-dessus du lien. **Ce niveau a deux
+  la boîte et le bouton mènent à sa page, le reste de la plaque nulle part. **Ce niveau a deux
   dispositions**, et 860 px est la seule largeur où il saute ; seuls le meuble et la tôle du fronton y gardent le passage à
   720. Jusqu'à 859 px, la plaque est sous la tablette, d'un bord à l'autre de l'étagère, le bouton et la ligne
   sous lui alignés sur les textes ; sa moitié droite est vide dès 600 px environ, à dessein. Dès 860 px, elle
   est à droite de la boîte et n'a qu'une taille, 9 pas de trous sur 13 (260 × 372 px), le bouton centré ; un texte plus long
-  l'allonge, sans l'élargir. Là, la boîte ne rétrécit jamais quand la fenêtre s'élargit : elle garde sa taille jusqu'à
-  960 px, puis grandit jusqu'à 505 px de large, et c'est l'étagère qui devient plus haute, toujours avec 60 px d'air
+  l'allonge, sans l'élargir. Là, la boîte ne rétrécit jamais quand la fenêtre s'élargit : elle fait 395 px de large de
+  860 à 960 px, et l'étagère y garde une seule hauteur, avec ou sans barre de défilement : une barre, de 15 à 17 px,
+  compte dans la largeur des media queries et dans `vw`, pas dans la place de la boîte, et 395 px est ce que la plaque
+  lui laisse à 860 px à côté d'une barre de 17. Puis la boîte grandit jusqu'à 505 px, à 1200, et c'est l'étagère qui devient plus haute, toujours avec 60 px d'air
   au-dessus d'une boîte comme celle de Starminator, jamais moins pour une autre ; la place en trop est de l'air entre la boîte et la plaque. À toute largeur, le
   bouton fait 204 px ; l'autocollant, 170 px dès 460 px d'écran, et le titre du fronton suit la fenêtre, sans
   saut. Ces tailles sont de l'humain, et un test les tient (`test/home.test.mjs`, test 18). Les plots de la plaque
@@ -377,8 +380,8 @@ logiciel d'une boutique de micro-informatique. Il va bouger : préfère ce qui s
   français ou en anglais, licences servies), feuilles de style, images du CSS, icônes et cartes de partage
   (`og:image`, `twitter:image`) présentes dans `dist/`, contraste de chaque
   texte (4,5:1, au repos, au survol, au focus, sur chaque pixel de la matière qui est dessous), boîtes
-  posées sur leur tablette, leur place gardée avant l'arrivée de l'image, boîte, étiquette et plaque de l'accueil menant à la page du produit sur toute
-  leur surface et par un seul arrêt de tabulation, rangées complètes, bandeau au-dessus
+  posées sur leur tablette, leur place gardée avant l'arrivée de l'image, boîte et étiquette de l'accueil menant à la page du produit sur toute
+  leur surface, la plaque par son seul bouton, qui ne s'allume que sous le pointeur, un seul arrêt de tabulation par place, rangées complètes, bandeau au-dessus
   de tout, couleur donnée au navigateur (`theme-color`) celle du fond de l'en-tête et du bandeau, poids de la matière, anneau de focus, mouvement (réduit sur demande, jamais sans fin, peu coûteux, trois éclats au plus par seconde), rien de plus large qu'un écran de 320 px, chaque cadre qui défile atteint au clavier et nommé, aucun tableau démonté, étagère du bas sans autre chose que son décor.
 - `node scripts/draw-wear.mjs` — redessine la matière du mobilier (`src/assets/furniture/`) ; le build ne
   le joue pas.

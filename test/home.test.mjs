@@ -374,14 +374,17 @@ function readingOf(css) {
 const STARMINATORS = [369 / 420, 1200 / 1310];
 const SHAPES = [...STARMINATORS, 1, 0.8];
 /** The widths of the box of Starminator, in px, by the width of the screen: the decision of the human, written here by hand. */
-const BOX = { 320: 240, 390: 310, 460: 369, 719: 369, 720: 369, 859: 369, 860: 412, 960: 412, 1060: 452, 1200: 505, 1920: 505 };
+const BOX = { 320: 240, 390: 310, 460: 369, 719: 369, 720: 369, 859: 369, 860: 395, 960: 395, 1060: 441, 1200: 505, 1920: 505 };
+/** The scroll bars, in px: none, or one that takes its room from the page, as wide as on Windows and on Linux. It counts in the width of a media query and in `vw`. */
+const BARS = [0, 15, 17];
 
 /**
  * What is not as the human asked it on the first level of the home page `html`, styled by `css`, at every width
  * from 320 to 1920 px, computed from the widths, the margins and the paddings the CSS gives: the plate under the
  * shelf up to 859 px, as wide as it, beside the box from 860, of one size, its pegs in holes; one size of the
  * button; the sticker and the title of the canopy, which follow the window and never jump; the box, which never
- * shrinks from 860 up, the air over it and beside it; the widths told to the browser, the same as the CSS's.
+ * shrinks from 860 up, the air over it and beside it, and the height of the level, one from 860 to 960, whatever
+ * the scroll bar takes; the widths told to the browser, the same as the CSS's.
  * Each problem once, with the first width it is met at.
  */
 function levelProblems(html, css) {
@@ -413,6 +416,8 @@ function levelProblems(html, css) {
   const lines = { en: siteContent(ROOT, 'en').home.newTitle, fr: siteContent(ROOT, 'fr').home.newTitle };
   const near = (a, b) => Math.abs(a - b) <= 0.01;
   let before = null;
+  /** The height of the level at 860 px, by box and by scroll bar. */
+  const firsts = new Map();
   for (let width = 320; width <= 1920; width++) {
     const px = (el, property) => pxAt(said(el, property, width) ?? '0', width);
     /** The four margins, or paddings, of an element: each what the strongest of its properties says. */
@@ -421,7 +426,8 @@ function levelProblems(html, css) {
         const [top, right = top, bottom = top, left = right] = splitTop(said(el, [property, `${property}-${axis}`, `${property}-${side}`], width) ?? '0', ' ');
         return [side, pxAt([top, right, bottom, left][i], width)];
       }));
-    const inner = Math.min(width - 2 * px(root, '--rack-side'), px(root, '--rack')) - 2 * px(root, '--post');
+    const innerOf = (bar) => Math.min(width - bar - 2 * px(root, '--rack-side'), px(root, '--rack')) - 2 * px(root, '--post');
+    const inner = innerOf(0);
     const [cheek, hole, rim] = [px(root, '--cheek'), px(root, '--hole'), px(plate, '--rim')];
 
     // The button and the sticker.
@@ -454,20 +460,34 @@ function levelProblems(html, css) {
 
     // The box: what its bounds and the place beside the plate leave it; it stands at the foot of the level.
     const pad = sides(place, 'padding');
-    const room = inner - (beside ? wide + around.left + around.right : 0) - pad.left - pad.right;
-    const boxes = SHAPES.map((ratio) => Math.min(px(place, '--box-width'), px(place, '--box-height') * ratio, room));
+    /** What is left for the box, and the widths of the boxes, beside a scroll bar. */
+    const withBar = (bar) => {
+      const room = innerOf(bar) - (beside ? wide + around.left + around.right : 0) - pad.left - pad.right;
+      return { bar, room, boxes: SHAPES.map((ratio) => Math.min(px(place, '--box-width'), px(place, '--box-height') * ratio, room)) };
+    };
+    const bars = (beside ? BARS : [0]).map(withBar);
     if (!near(told(box, width), px(place, '--box-width'))) say('the box is not as wide as its `sizes` say', width);
-    const [own] = boxes;
-    if (width in BOX && Math.abs(own - BOX[width]) > 2) say(`the box of Starminator is ${own.toFixed(1)} px wide, expected ${BOX[width]}`, width);
+    const beyond = (bar) => (bar ? `, with a scroll bar of ${bar} px` : '');
+    for (const { bar, boxes: [own] } of bars) {
+      const expected = width >= 860 && width <= 960 ? BOX[860] : BOX[width];
+      if (Math.abs(own - expected) > 1) say(`the box of Starminator is ${own.toFixed(1)} px wide, expected ${expected}${beyond(bar)}`, width);
+    }
     if (beside) {
       if (pad.top < 60 || said(place, 'align-items', width) !== 'flex-end') say(`the air over the box is ${pad.top} px, expected 60`, width);
       const shelf = around.top + px(plate, 'min-height') + around.bottom;
-      STARMINATORS.forEach((ratio, i) => shelf > pad.top + boxes[i] / ratio + pad.bottom && say('the plate makes the level higher than the box of Starminator, and the air over it', width));
-      for (const [i, wideBox] of boxes.entries()) {
-        const gap = (room - wideBox) / 2 + pad.right + around.left;
-        if (gap < (width < 960 ? 10 : 60) - 0.01) say(`a box is too close to the plate (${SHAPES[i].toFixed(3)})`, width);
-        if (width > 860 && wideBox < before.boxes[i] - 0.01) say(`a box shrinks as the window grows (${SHAPES[i].toFixed(3)})`, width);
-      }
+      bars.forEach(({ bar, room, boxes }, b) => {
+        STARMINATORS.forEach((ratio, i) => shelf > pad.top + boxes[i] / ratio + pad.bottom && say(`the plate makes the level higher than the box of Starminator, and the air over it${beyond(bar)}`, width));
+        for (const [i, wideBox] of boxes.entries()) {
+          const shape = `(${SHAPES[i].toFixed(3)})${beyond(bar)}`;
+          const gap = (room - wideBox) / 2 + pad.right + around.left;
+          if (gap < (width < 960 ? 10 : 60) - 0.01) say(`a box is too close to the plate ${shape}`, width);
+          if (width > 860 && wideBox < before.bars[b].boxes[i] - 0.01) say(`a box shrinks as the window grows ${shape}`, width);
+          // Over the edge of the shelf, which no width changes.
+          const high = Math.max(shelf, pad.top + wideBox / SHAPES[i] + pad.bottom);
+          if (width === 860) firsts.set(shape, high);
+          else if (width <= 960 && Math.abs(high - firsts.get(shape)) > 0.5) say(`the level is not as high as at 860 px ${shape}`, width);
+        }
+      });
     }
 
     // The canopy: its title, on one line from 720 px, beside the sticker; its height, that of the higher of the two.
@@ -490,12 +510,12 @@ function levelProblems(html, css) {
       if (stuck < before.stuck || stuck - before.stuck > 0.61) say(`the sticker jumps from ${before.stuck} to ${stuck} px`, width);
       highs.forEach((high, i) => Math.abs(high - before.highs[i]) > 5 && say(`the canopy jumps from ${before.highs[i].toFixed(1)} to ${high.toFixed(1)} px high`, width));
     }
-    before = { size, stuck, highs, boxes };
+    before = { size, stuck, highs, bars };
   }
   return [...found.values()].join('\n');
 }
 
-test('18. the first level of the home page, as the human asked it, from 320 to 1920 px: one width where it changes, 860 px, the plate under the shelf below it, beside the box above; one size of the plate there, one of the button, one of the sticker from 460 px, a title that never jumps; a box that never shrinks, 60 px of air over it, room beside it; each of them lost fails', skip, () => {
+test('18. the first level of the home page, as the human asked it, from 320 to 1920 px: one width where it changes, 860 px, the plate under the shelf below it, beside the box above; one size of the plate there, one of the button, one of the sticker from 460 px, a title that never jumps; a box that never shrinks, 60 px of air over it, room beside it, one size of it and one height of the level from 860 to 960 px, with a scroll bar or without; each of them lost fails', skip, () => {
   const html = homePage();
   const css = cssOf(html);
   assert.equal(levelProblems(html, css), '');
@@ -514,9 +534,18 @@ test('18. the first level of the home page, as the human asked it, from 320 to 1
   bites(`${sticker}{width:clamp(86px,60vw - 106px,150px)}`, /the sticker is 150 px wide, expected 170, at 460 px/);
   // A box that shrinks as the window grows; too little air over it, or beside it.
   bites(`@media (width >= 860px){${place}{--box-width:clamp(300px,600px - 25vw,505px)}}`, /a box shrinks as the window grows \(0\.879\), at 861 px/);
-  bites(`@media (width >= 960px){${place}{--box-width:400px}}`, /a box shrinks as the window grows \(0\.879\), at 960 px/);
+  bites(`@media (width >= 960px){${place}{--box-width:380px}}`, /a box shrinks as the window grows \(0\.879\), at 960 px/);
   bites(`@media (width >= 860px){${place}{padding-top:34px}}`, /the air over the box is 34 px, expected 60, at 860 px/);
   bites(`@media (width >= 860px){${place}{--box-width:600px}}`, /a box is too close to the plate \(0\.879\), at 960 px/);
+  // As wide as the plate leaves it without a scroll bar: with one, the box and the level grow with the window.
+  const squeezed = levelProblems(html, `${css}@media (width >= 860px){${place}{--box-width:clamp(412px,40vw + 28px,505px)}}`);
+  for (const bar of [15, 17]) {
+    assert.match(squeezed, new RegExp(`the box of Starminator is 411\\.0 px wide, expected 395, with a scroll bar of ${bar} px, at ${859 + bar} px`));
+    assert.match(squeezed, new RegExp(`the level is not as high as at 860 px \\(0\\.879\\), with a scroll bar of ${bar} px, at 861 px`));
+  }
+  assert.doesNotMatch(squeezed, /the level is not as high as at 860 px \(0\.879\), at/);
+  // A plate that leaves more under it than the box of the simulator asks for.
+  bites(`@media (width >= 860px){${plate}{margin-bottom:94px}}`, /the plate makes the level higher than the box of Starminator, and the air over it, at 860 px/);
   // The title of the canopy, as it was.
   bites('@media (width >= 720px){main .rack .canopy-yellow .headline.headline{font-size:clamp(3rem,6.6vw,5.4rem)}}', /the title of the canopy jumps from 50\.3 to 48\.0 px, at 720 px/);
   // The pegs out of the holes; the button not where the texts start.

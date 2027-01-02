@@ -1,15 +1,13 @@
 ---
-// The back of a plate hung on the panel: its sheet, the four pegs that hold it, one in each corner, and
-// what is left of the plate past its sheet, where one sees the panel: nothing drawn, nothing to click.
+// The back of a plate hung on the panel: its sheet and the four pegs that hold it, one in each corner.
 // An ornament, behind the face that carries the texts; drawn by src/styles/shelf.css.
-// `data-ornament`, `data-sheet`, `data-peg` and `data-past` are what scripts/lib/check-page.mjs and check-clicks.mjs read.
+// `data-ornament` and `data-peg` are what scripts/lib/check-page.mjs and check-clicks.mjs read.
 ---
 
 <div class="plate-back" aria-hidden="true" data-ornament="pegs">
-  <span class="plate-sheet" data-sheet></span>
+  <span class="plate-sheet"></span>
   <span class="peg peg-yellow" data-peg></span>
   <span class="peg peg-right" data-peg></span>
   <span class="peg peg-low" data-peg></span>
   <span class="peg peg-low peg-right peg-red" data-peg></span>
-  <span class="plate-past" data-past></span>
 </div>

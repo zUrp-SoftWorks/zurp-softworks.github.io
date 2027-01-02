@@ -259,26 +259,25 @@ test('13. the wear of the perforated panel is under its holes and its shadows: i
   assert.ok(layers.includes('holes') && layers.filter((l) => l === 'wear').length === 1, layers.join());
 });
 
-test('14. what one clicks: the link over a box is as large as it and lowered as much, the link of a label and of the plate covers it whole, at every width; a link not stretched, held by something else, moved, let through, a frame larger than its box, something laid over it, a peg under it fails', skip, () => {
+test('14. what one clicks: the link over a box is as large as it and lowered as much, the link of a label covers it whole, at every width; a link not stretched, held by something else, moved, let through, a frame larger than its box, something laid over it fails', skip, () => {
   const html = homePage();
   const css = cssOf(html);
   assert.deepEqual(areaProblems(html, css, 'p'), []);
   const page = pageOf('starminator');
   assert.deepEqual(areaProblems(page, cssOf(page), 'p'), [], 'the page of a product has none');
   const bites = (rule, re) => says(areaProblems(html, `${css}${rule}`, 'p'), re);
-  const [box, label, plate] = ['the box of kraken', 'the label of kraken', 'the plate'].map((name) => `the link of ${name} does not cover it: `);
-  // The three links not stretched, or not over all of it.
+  const [box, label] = ['the box of kraken', 'the label of kraken'].map((name) => `the link of ${name} does not cover it: `);
+  // The two links not stretched, or not over all of it.
   bites('main a.box-link[data-box-link]{position:static}', new RegExp(`${box}position: static`));
   bites('main a.box-link[data-box-link]{inset:0 0 50%}', new RegExp(`${box}position: absolute, inset: 0 0 50%`));
   bites('main .label.paper .label-name.label-name a::after{content:none}', new RegExp(`${label}nothing is stretched from it`));
   bites('main .label.paper .label-name.label-name a::after{bottom:40px}', new RegExp(`${label}position: absolute, inset: 0`));
-  bites('main .plate .new-row .button.button::after{content:none}', new RegExp(`${plate}nothing is stretched from it`));
-  bites('@media (width >= 700px){main .plate .new-row .button.button::after{inset:auto}}', new RegExp(`${plate}position: absolute, inset: auto`));
+  bites('@media (width >= 700px){main .label.paper .label-name.label-name a::after{inset:auto}}', new RegExp(`${label}position: absolute, inset: auto`));
   // Placed in something smaller, or larger, than what it is to cover.
   bites('main .box-frame.box-frame{position:static}', new RegExp(`${box}it is laid in <div\\.place>`));
   bites('main h4.label-name{position:relative}', new RegExp(`${label}it is laid in <h4\\.label-name`));
   bites('main .label[data-label]{position:static}', new RegExp(`${label}it is laid in <div\\.holder>`));
-  for (const rule of ['position:relative', 'container-type:inline-size', 'filter:blur(0)', 'contain:layout']) bites(`main .plate-face.new-card{${rule}}`, new RegExp(`${plate}it is laid in <div\\.plate-face\\.new-card>`));
+  for (const rule of ['container-type:inline-size', 'filter:blur(0)', 'contain:layout']) bites(`main h4.label-name{${rule}}`, new RegExp(`${label}it is laid in <h4\\.label-name`));
   // The box and its link apart.
   bites('main a.box-link[data-box-link]{translate:none}', /the link of the box of starminator does not cover it: it is lowered by none, the box by 0 2\.\d+%/);
   bites('main .box-frame.box-frame{width:100%}', new RegExp(`${box}its frame has width: 100%`));
@@ -286,33 +285,40 @@ test('14. what one clicks: the link over a box is as large as it and lowered as 
   // A click let through, or stopped.
   for (const area of ['.place', '.label']) bites(`main ${area} a{pointer-events:none}`, /hidden, clipped, or lets the click through/);
   bites('main .label .label-data{position:relative}', new RegExp(`${label}<dl\\.label-data> lies over it`));
-  bites('main .plate .new-texts{z-index:1}', new RegExp(`${plate}<div\\.new-texts> lies over it`));
-  bites('main .plate .plate-back{z-index:3}', new RegExp(`${plate}<span\\.plate-sheet\\[data-sheet\\]> lies over it`));
-  // The pegs are over the link: the one thing that is.
-  bites('main .plate .peg{z-index:auto}', /the link of the plate covers a peg \(<span\.peg\.peg-yellow\[data-peg\]>\)/);
-  bites('main .plate .peg{pointer-events:none}', /the link of the plate covers a peg/);
 });
 
-test('16. the link of the plate ends with the sheet one sees, whole cells high: what is left of the plate under it, the panel, is not to be clicked; the stop lost, under the link, let through, too short, too low, or the sheet cut shorter, fails', skip, () => {
+test('16. the plate of the home page: its button alone is to be clicked, and it lights under the pointer on it alone; a link that reaches out of the button, by what is generated from it or what it holds, a button laid over the plate, covered, let through, or lit by the plate, by the box or by a variable of theirs, fails', skip, () => {
   const html = homePage();
   const css = cssOf(html);
-  const past = /the link of the plate goes past its sheet, on the panel: /;
-  const bites = (rule, re, page = html) => {
-    const problems = areaProblems(page, `${css}${rule}`, 'p');
-    says(problems, past);
-    says(problems, re);
-  };
-  bites('', /nothing \[data-past\] stops the click under its sheet/, mutant(html, /<span class="plate-past"[^>]*><\/span>/, ''));
-  for (const rule of ['z-index:auto', 'z-index:0', 'pointer-events:none']) bites(`main .plate .plate-past{${rule}}`, /it covers <span\.plate-past\[data-past\]>/);
-  for (const rule of ['position:static', 'grid-row:1/-1', 'grid-row:-2/auto']) bites(`main .plate .plate-past{${rule}}`, /is not placed after the last cell/);
-  bites('main .plate .plate-past{inset:0}', /on a plate 300 px high, its sheet ends at 288 px and .* stops the click from 284 to 296 px/);
-  bites('main .plate .plate-past{top:12px}', /its sheet ends at 288 px and .* stops the click from 296 to 300 px/);
-  bites('main .plate .plate-past{right:20px}', /are not the plate's/);
-  bites('main .plate .plate-sheet{grid-area:1/1/-2/-1}', /its sheet does not fill its cells/);
-  bites('main .plate .plate-sheet{margin:0}', /its sheet ends at 284 px/);
-  bites('main .plate .plate-back{height:50%}', /its sheet ends at 148 px/);
-  // On a telephone alone.
-  bites('@media (width < 720px){main .plate .plate-past{z-index:auto}}', /it covers <span\.plate-past/);
+  assert.deepEqual(areaProblems(html, css, 'p'), []);
+  const bites = (rule, re, page = html) => says(areaProblems(page, `${css}${rule}`, 'p'), re);
+  const button = 'main .plate .new-row .button.button';
+  // Out of the button: as the link once was, stretched over the plate; on a telephone alone; by what it holds.
+  const out = 'the link of the plate is not its button alone: ';
+  bites(`${button}::after{content:"";position:absolute;inset:0}`, new RegExp(`${out}<a\\.button\\[data-new-link\\]>::after is generated from it`));
+  bites(`@media (width < 720px){${button}::before{content:"";position:absolute;inset:-20px}}`, new RegExp(`${out}<a\\.button\\[data-new-link\\]>::before`));
+  for (const rule of ['position:absolute;inset:0', 'position:fixed']) bites(`${button}{${rule}}`, new RegExp(`${out}it is laid over the plate`));
+  const held = mutant(html, /(<a\b[^>]*data-new-link[^>]*>)/, '$1<span class="reach"></span>');
+  assert.deepEqual(areaProblems(held, css, 'p'), []);
+  for (const rule of ['position:absolute', 'margin:-40px', 'scale:3', 'height:300px']) bites(`.reach{${rule}}`, new RegExp(`${out}<span\\.reach>, in it, may reach out of it`), held);
+  // Not to be clicked, or covered.
+  bites(`${button}{pointer-events:none}`, /the button of the plate is hidden, clipped, or lets the click through/);
+  bites('main .plate .plate-back{z-index:3}', /<span\.plate-sheet> lies over the button of the plate/);
+  bites('', /<span\.peg\.peg-yellow> lies over the button of the plate/, mutant(html, ' data-peg', ''));
+  // Lit by the pointer elsewhere: on the plate, on the box, on one of them at one width, by a colour they change.
+  const yellow = '{border-color:var(--yellow);background-color:var(--yellow)}';
+  const lit = 'the button of the plate changes with the pointer elsewhere than on it: on .*';
+  const [texts, box] = ['<div\\.new-texts>', '<a\\.box-link\\[data-box-link\\]>'];
+  bites(`.new-level:has(a:hover) .button${yellow}`, new RegExp(`${lit}${box}`));
+  bites(`.plate:hover .button${yellow}`, new RegExp(`${lit}${texts}`));
+  bites(`@media (width >= 860px){.new-place:hover + .plate .button${yellow}}`, new RegExp(`${lit}${box}`));
+  bites('.plate:hover{--orange:var(--yellow)}', new RegExp(`${lit}${texts}`));
+  // Under the pointer on it, it is yellow; on the plate or on the box, as at rest. `:hover` is read as a browser does.
+  const nodes = descendants(parseHtml(html));
+  const link = nodes.find((n) => 'data-new-link' in n.attrs);
+  const ground = (pointed) => widthGroupsOf(css).map(([width]) => cascadeOf(css, { pointed })(link, ['background-color'], width, pointed ? ['hover'] : []).value);
+  assert.deepEqual([...new Set(ground(link))], ['var(--yellow)']);
+  for (const pointed of [null, link.parent, nodes.find((n) => 'data-plate' in n.attrs), nodes.find((n) => 'data-box-link' in n.attrs)]) assert.deepEqual([...new Set(ground(pointed))], ['var(--orange)']);
 });
 
 test('15. under the pointer, the place of a product shows it, whichever of its box and its label is pointed at, without a motion; another place does not', skip, () => {

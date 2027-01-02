@@ -64,9 +64,9 @@ export function kept(read) {
   };
 }
 
-/** The colours of a page's elements: what a cascade says, its variables resolved where they are used. */
-export function reader(css, matters) {
-  const cascade = cascadeOf(css);
+/** The colours of a page's elements: what a cascade says (`pointed`: cascadeOf), its variables resolved where they are used. */
+export function reader(css, matters, { pointed = null } = {}) {
+  const cascade = cascadeOf(css, { pointed });
   /** The value of a custom property on `el`: the nearest that sets it, itself resolved there. */
   const variable = (el, name, view, states, depth) => {
     for (let n = el; n && n.tag !== '#root'; n = n.parent) {
