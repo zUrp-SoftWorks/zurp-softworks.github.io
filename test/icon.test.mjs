@@ -68,10 +68,11 @@ function published(root) {
   }
   return { files, readme: readFileSync(join(root, '.zurp-catalog/readme-kit/profile/README.md'), 'utf8') };
 }
-/** The row of a product in the organisation README, and the cell of its image. */
-const rowOf = (readme, slug) => readme.match(/<tr>[\s\S]*?<\/tr>/g).find((row) => row.includes(`<b><a href="${SITE}/${slug}/">`));
+/** The address of a product's repository, at its own name; the row of the product in the organisation README, and the cell of its image. */
+const repoOf = (slug) => `https://github.com/zUrp-SoftWorks/${Object.keys(REPOS).find((repo) => repo.toLowerCase() === slug)}`;
+const rowOf = (readme, slug) => readme.match(/<tr>[\s\S]*?<\/tr>/g).find((row) => row.includes(`<b><a href="${repoOf(slug)}">`));
 const pictureOf = (readme, slug) => rowOf(readme, slug).match(/<td width="112">(.*)<\/td>/)[1];
-const cell = (slug, src, alt) => `<a href="${SITE}/${slug}/"><img src="${SITE}/${src}" alt="${alt}" width="100"></a>`;
+const cell = (slug, src, alt) => `<a href="${repoOf(slug)}"><img src="${SITE}/${src}" alt="${alt}" width="100"></a>`;
 
 test('the icon of a sheet: the organisation README shows it, whole, on its transparent ground, with or without a poster; one that cannot be shown is said and the poster comes back; nothing else of the site or of the READMEs changes; a member is not told of it as of an unknown field; a request that fails is not a file absent', { timeout: 600_000 }, async () => withSite([], async (root, run, play) => {
   const assetsOf = (repo) => join(root, 'catalog-simulator', 'repos', repo, '9_Assets');

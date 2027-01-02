@@ -1,6 +1,6 @@
 ---
 Date: 2026-10-06
-Dernière révision: 2027-01-01
+Dernière révision: 2027-01-02
 Statut: actif — gabarit du mode d'emploi du kit (zUrp-SoftWorks/.github → readme-kit/README.md), en français
 Référencé par: zurp-o-matic/readme-kit.mjs
 Marqueurs: siteUrl (le site, sans `/` final : les adresses du site — l'avatar, la plaque et la signature du pied de page, le JSON de statut et les badges de licence, `<produit>` à la place du slug, les cartes d'aperçu — s'écrivent ici), orgUrl, orgSettingsUrl, orgReadmeRepo (le dépôt du README de l'org, `owner/nom`), sheetExample et readmeSkeleton (l'exemple de fiche et le squelette de README qu'un nouveau membre copie, par leur chemin dans ce dossier : « Démarrer un projet »), begin / end (kit.yml, header), footerBegin / footerEnd (kit.yml, footer) ; products (name, slug, repo, repoPath) ; espManifest, espWebToolsVersion, espChipFamilies (le nom exact du manifeste ESP, la version d'ESP Web Tools que charge le site, ses familles de puces : données au guide, qu'il n'emploie pas — le § 6 ne décrit aucun fichier de release à installer, la page n'en montrant aucun), siteRepo (le dépôt du site, `owner/nom`, à qui envoyer le signal) ; signal (le workflow de signal du kit, null quand le kit n'en écrit pas : workflow — son chemin dans un dépôt produit —, file — son nom dans ce dossier —, siteRepo, event, secret, watched — path, last : les chemins dont un push sur `main` envoie le signal, les `paths` du workflow, dans son ordre) ; check (le contrôle d'un membre en CI : file — le nom de l'étape dans ce dossier —, workflow — le workflow entier qu'un membre sans CI copie : workflow, son chemin dans un dépôt produit, file, son nom dans ce dossier, nodeVersion, la version de Node qu'il pose —, folders — path, last : les dossiers dont le build lit les workflows pour y chercher la ligne du contrôle —, ci — un de ces workflows, celui d'un projet dont la CI est sur Gitea : donné au guide, qu'il n'emploie pas —, source — l'adresse d'où sa ligne récupère le contrôle —, script et config — les noms du contrôle et de la configuration là-bas —, step — l'étape telle que le kit l'écrit) ; members (assets, sheet, manual : des chemins dans un dépôt produit) ; repoFiles (paths : path, last — les fichiers de la racine d'un dépôt que lit le moteur, ou null) ; manualTabs (le vocabulaire des onglets du manuel, `site.yml` `product.manual.tabs`, dans l'ordre de la page : id, title, holds, last pour le dernier) ; natures (les natures qu'une fiche peut déclarer dans `kinds`, résolues de la configuration, dans leur ordre : id ; custom — field, le champ qui porte le libellé, pour la nature `custom`, null pour toute autre — ; requires — ses exigences, dans l'ordre, chacune avec chaque forme en clé, null sauf la sienne : manual — le nom d'une page du manuel —, field — un champ de la fiche —, repoFile — un fichier de la racine du dépôt —, anyOf — requires, les exigences dont une suffit, de la même forme — ; manualFile — le chemin de la page qu'une `manual` nomme, `<lang>` dedans, sinon null — ; said — l'exigence en une phrase, en anglais : le guide ne s'en sert pas — ; last — ; last), releasedStatus (le statut publié, `readmeKit.releasedStatus` de `zurp-o-matic.yml` : une exigence de nature non remplie à ce statut est rangée à part au rapport du build, un avertissement du contrôle comme à tout autre statut — aucune ne le fait échouer ; null quand l'org n'en a pas), sections (id, title, titled, last) et statuses (id, last) : le vocabulaire de la fiche (une section ou un statut écrit hors de lui, la casse mise à part, est publié tel qu'écrit) — espManifest, espWebToolsVersion et espChipFamilies viennent du site (`readmeKitValues` de `src/lib/interpretation.mjs`) ; toutes les autres, natures, releasedStatus, signal.watched, sheetExample et readmeSkeleton compris, viennent de la vue du moteur. Les chemins qui déclenchent le signal sont dits depuis `signal.watched`, jamais écrits à la main (§ 5). Les natures et leurs exigences sont dites depuis `natures`, jamais écrites à la main (§ 5) ; une exigence `anyOf` dans un `anyOf` est dite jusqu'à ce niveau, pas au-delà. Le § 6 change de délimiteurs (`<% %>`) le temps d'un extrait de workflow, dont les `${{ … }}` ne sont pas des marqueurs ; l'étape du contrôle (`check.step`, § 5) est posée en colonne 0, Mustache ne réindentant pas une valeur de plusieurs lignes
@@ -9,7 +9,7 @@ Marqueurs: siteUrl (le site, sans `/` final : les adresses du site — l'avatar,
 # Kit README — mode d'emploi
 
 **Date** : 2026-10-03
-**Dernière révision** : 2027-01-01
+**Dernière révision** : 2027-01-02
 **Statut** : généré par `zurp-o-matic/readme-kit.mjs` (dépôt du site) à chaque déploiement — ne pas éditer à la main
 **Référencé par** : `.github/workflows/deploy.yml` du site (job `org-readme`), `readme-kit/README.md` du site
 
@@ -135,11 +135,12 @@ fin, Contents en lecture-écriture sur le seul dépôt `.github`). S'il échoue,
 jeton : expiré, pas encore approuvé par l'organisation, ou branche protégée dans `.github`. Le
 site, lui, est déjà déployé à ce moment-là.
 
-**Où mènent les liens.** Dans la liste des projets, la miniature et le nom mènent tous deux à la page
-du produit sur le site (`{{{siteUrl}}}/<produit>/`). La miniature est l'icône du produit quand sa
+**Où mènent les liens.** Dans la liste des projets, la miniature et le nom mènent tous deux au dépôt du
+produit sur GitHub. La miniature est l'icône du produit quand sa
 fiche en nomme une (`icon:`, § 2, « L'icône, facultative »), sinon son affiche (§ 2) ; un produit sans
-icône ni affiche n'en a pas. Le petit badge **GitHub** placé en fin de ligne (après
-l'accroche, quand le produit en a une), et lui seul, mène au dépôt du produit. Dans une section, le produit dont la release
+icône ni affiche n'en a pas. Le petit badge **Website** placé en fin de ligne (après
+l'accroche, quand le produit en a une), et lui seul, mène à la page du produit sur le site
+(`{{{siteUrl}}}/<produit>/`). Dans une section, le produit dont la release
 est la plus récente vient en tête ; les produits sans release suivent, par ordre alphabétique.
 
 ## 2. En-tête et pied de page de README de chaque produit
@@ -228,7 +229,7 @@ de **recoller l'en-tête** (« Quand recoller l'en-tête », plus haut).
 
 **L'icône, facultative.** La fiche peut nommer une icône (`icon:` de `9_Assets/zurp.yml`) : la liste des
 projets du README de l'organisation la montre **à la place de l'affiche**, large de 100 px, avec le même
-lien vers la page du produit. Une boîte détaillée se lit mal à cette taille ; une icône est faite pour elle.
+lien vers le dépôt du produit. Une boîte détaillée se lit mal à cette taille ; une icône est faite pour elle.
 Elle n'est que là : l'accueil, la page du produit, la carte d'aperçu et l'en-tête du README du produit ne
 la montrent pas.
 
