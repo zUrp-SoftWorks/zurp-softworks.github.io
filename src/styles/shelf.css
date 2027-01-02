@@ -16,11 +16,14 @@
    THE TEXTS. On a canopy, a plate or a label, each on an opaque face with a calm matter; the chipped
    edges, the pegs and the lip are around the face, in elements of their own (shop.css, GROUNDS).
    --cheek, --deck: the width of a side and the depth of a shelf, as the eye sees them; they change, with
-   the sheet of the canopies, where the header does, at 720 px (src/components/SiteHeader.astro).
+   the sheet of the canopies, where the rows of the catalog go from one place to two, at 720 px (`two-across`,
+   src/lib/breakpoints.mjs).
    --rack, --rack-side, --post: the unit of the home page, its widest, the room on each side of it, the width
-   of an upright; --band: the frame of the shelf of a product's page; --label-side: the room on each side of
-   a label. The label of the foot is placed from them, under the first label of the page
-   (src/components/SiteFooter.astro): changed here, both move.
+   of an upright. Three places of 284 px, two cheeks and two uprights make 956 px, which a window of 1040 px
+   holds beside any scroll bar. --card: the paper of a label of the catalog, 240 px with its holder, 4 px on
+   each side, as wide as a small box may be; --band: the frame of the shelf of a product's page;
+   --label-side: the room on each side of a label. The label of the foot is placed from them, under the first
+   label of the page (src/components/SiteFooter.astro): changed here, both move.
    --matter: the size of an image of the matter that runs along a whole piece: as wide as it, and never less
    than the grain it is drawn for.
    --hole: from a hole of the panel to the next; --holes-from: the edge of the panel they are counted
@@ -37,11 +40,12 @@
   --matter: max(100%, 700px) 100%;
   --hole: 28px;
   --holes-from: 0%;
-  --rack: 1160px;
+  --rack: 956px;
   --rack-side: 10px;
   --post: 8px;
   --band: 12px;
   --label-side: 12px;
+  --card: 232px;
 
   --shadow: color-mix(in srgb, var(--void) 85%, transparent);
   --shadow-half: color-mix(in srgb, var(--void) 50%, transparent);
@@ -261,15 +265,15 @@
   --paint: var(--ivory);
 }
 
-/* What is new: a higher canopy, a larger title, which follows the window without a jump, and beside it what
-   the page sticks on the sheet. */
+/* What is new: a higher canopy, a larger title, which follows the window without a jump, up to 1040 px, and
+   beside it what the page sticks on the sheet. */
 .canopy-yellow .canopy-face {
   flex-wrap: nowrap;
   gap: 12px;
 }
 
 .canopy-yellow .headline {
-  font-size: clamp(2.25rem, 7vw, 5.4rem);
+  font-size: clamp(2.25rem, 7vw, 4.55rem);
 }
 
 /* Not worn at the same spots. */
@@ -399,7 +403,7 @@
   line-height: 1;
 }
 
-@media (width >= 720px) {
+@media (width >= --two-across) {
   :root {
     --cheek: 34px;
     --deck: 62px;

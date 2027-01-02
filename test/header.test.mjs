@@ -217,8 +217,8 @@ test('12. the pitch in the bar: shown on a computer, under the motto; on a telep
   };
   for (const html of [homePage(), pageOf('starminator')]) {
     const css = cssOf(html);
-    const telephone = widthsOf(css).filter((width) => width < 720);
-    assert.ok(telephone.includes(719) && widthsOf(css).includes(720));
+    const telephone = widthsOf(css).filter((width) => width < 860);
+    assert.ok(telephone.includes(859) && widthsOf(css).includes(860));
     assert.deepEqual(lost(html, css, 'bar', 'data-pitch'), telephone);
     assert.deepEqual(lost(html, css, 'bar', 'data-motto'), []);
   }

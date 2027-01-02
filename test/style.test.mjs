@@ -238,7 +238,7 @@ test('19. the place of a box is kept before its image comes, on both levels of t
   says(other(/--ratio:[\d.]+/, '--ratio:1.2'), /the box of starminator is \d+ px high, over its --box-height: 340 px, at 719 px/);
 });
 
-test('12. the rows of the catalog: four places at 1280 px, one on a telephone, without a free place; each row with its panel, its shelf and its edge, the last one full, at every width; a row without its shelf, or not full, fails', skip, () => {
+test('12. the rows of the catalog: three places at 1280 px, one on a telephone, without a free place; each row with its panel, its shelf and its edge, the last one full, at every width; a row without its shelf, or not full, fails', skip, () => {
   const html = homePage();
   const css = cssOf(html);
   assert.deepEqual(rowProblems(html, css, 'p'), []);
@@ -246,9 +246,9 @@ test('12. the rows of the catalog: four places at 1280 px, one on a telephone, w
   const nodes = descendants(parseHtml(html));
   const last = nodes.filter((n) => 'data-rows' in n.attrs).at(-1);
   const at = (width) => [cascade(last, ['--places'], width).value, last.children.filter((n) => cascade(n, ['display'], width)?.value !== 'none').length];
-  assert.deepEqual([at(1280), at(320)], [['4', 4], ['1', 2]], 'Sphinx, « More software », two free places at 1280 px');
+  assert.deepEqual([at(1280), at(320)], [['3', 3], ['1', 2]], 'Sphinx, « More software », a free place at 1280 px');
   says(rowProblems(html, `${css}.rows .slot:nth-child(5) .depth.depth{display:none!important}`, 'p'), /the place 5 of <ul\.shelf\.rows\[data-rows\]> shows 0 \[data-depth\], expected 1: its row has none/);
-  says(rowProblems(html, `${css}main .rows .slot[data-free]{display:none}`, 'p'), /the last row holds 2 place\(s\) of 4, at 1201 px/);
+  says(rowProblems(html, `${css}main .rows .slot[data-free]{display:none}`, 'p'), /the last row holds 2 place\(s\) of 3, at 1041 px/);
   says(rowProblems(html, `${css}main .rows .slot[data-free]{display:grid}`, 'p'), /the last row holds/);
 });
 

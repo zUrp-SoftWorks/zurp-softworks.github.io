@@ -54,9 +54,11 @@
   --link: var(--yellow);
   --ring: var(--yellow);
 
-  /* The column of a page: its widest, and the room on each side of it. The label of the foot of a product's
-     page is placed from them (src/components/SiteFooter.astro). */
-  --aisle: 1180px;
+  /* The column of a page: its widest, and the room on each side of it. Without that room, it is as wide as the
+     canopies of the home page (src/styles/shelf.css, --rack, and what they stand out by), from 860 px up: the
+     languages of the header end at their right edge. The label of the foot of a product's page is placed from
+     them (src/components/SiteFooter.astro). */
+  --aisle: 1020px;
   --aisle-side: 20px;
 }
 

@@ -33,7 +33,7 @@ function chain(root, run, name = 'Starminator') {
   for (const page of ['index.html', 'starminator/index.html']) assert.deepEqual(stockSaid(readFileSync(join(root, 'dist', page), 'utf8')), ['0'], page);
   // One section: no title, the canopy says it. « More software » is the next place, on the same row.
   assert.deepEqual([elementsWith(home, 'data-shelf').length, elementsWith(home, 'data-shelf-title').length, elementsWith(home, 'data-reserved').length], [1, 0, 1]);
-  assert.deepEqual(elementsWith(home, 'data-free').map((f) => f.attrs['data-free']), ['3 4', '4']);
+  assert.deepEqual(elementsWith(home, 'data-free').map((f) => f.attrs['data-free']), ['3']);
   assert.equal(elementsWith(home, 'data-home', 'new')[0].attrs['data-product'], 'starminator', 'without a release, the first of the catalog');
   assert.ok(readFileSync(join(root, '.zurp-catalog', 'readme-kit', 'profile', 'README.md'), 'utf8').includes(`>${name}</a>`));
   return readFileSync(join(root, 'dist', 'starminator', 'index.html'), 'utf8');

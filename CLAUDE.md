@@ -91,7 +91,7 @@ logiciel d'une boutique de micro-informatique. Il va bouger : préfère ce qui s
   rallume, à dessein), dessous la devise puis le pitch, centrés, et le bouton des langues, à droite ; il
   défile avec la page. Le **bandeau**, en haut de l'écran et au-dessus de tout, du même noir uni que
   le grand en-tête, sans tôle, avec une lèvre jaune, comme les frontons : la petite enseigne (lien vers `/`,
-  le seul du bandeau), la devise, sous elle le pitch (dès 720 px seulement), un second bouton des langues. Sur la page
+  le seul du bandeau), la devise, sous elle le pitch (dès 860 px seulement), un second bouton des langues. Sur la page
   d'un produit, il est le seul en-tête, collant, affiché dès le départ. Sur l'accueil, il est invisible et
   inerte en haut de page, puis apparaît en fondu au défilement (`src/lib/header-fade.mjs`, joué par
   `src/components/HeaderFade.astro`, que l'accueil seul charge) : proportionnel au défilement, d'un coup
@@ -101,17 +101,16 @@ logiciel d'une boutique de micro-informatique. Il va bouger : préfère ce qui s
   l'image : pas d'`aria-label` sur ce lien, il renommerait le titre. Sans
   JavaScript, l'accueil n'a que le grand en-tête. Les ancres (`#catalog`, une adresse déjà partagée)
   arrivent sous le bandeau (`scroll-padding-top`) : le suivre si sa hauteur change.
-  - **Deux versions, un seul seuil de l'une à l'autre**, le même pour les deux formes et pour l'accueil,
-    jusqu'à l'étagère du bas (`test/home.test.mjs`, test 14), sauf son premier niveau : ordinateur à partir de
-    720 px, téléphone en dessous. Le premier niveau a le sien, 860 px, à dessein (plus bas). Au-delà de 720, deux
-    autres largeurs (920 et 1200 px, `src/pages/index.astro`) ajustent à la fenêtre les emplacements d'une
-    rangée du catalogue ; l'étiquette du pied de page a ses seuils à elle, 576 et 1100 px. **Les
+  - **Deux versions, un seul seuil de l'une à l'autre**, 860 px, le même pour les deux formes et sur toutes les
+    pages (`test/home.test.mjs`, test 14) : ordinateur à partir de là, téléphone en dessous. C'est aussi là que se
+    met, à côté de la grande boîte, ce qu'on en dit : la plaque de l'accueil, la fiche de la page d'un produit. Cette
+    largeur est à ce site seul, par décision de l'humain ; les cotes de chaque version, non. Ce qui change à 720 et à 1040 px est le rayonnage (plus bas). **Les
     cotes du tableau sont communes aux trois sites de la maison** (Astronomics, Embedded, SoftWorks) : elles
     ne se changent pas ici seul, sauf la fin du grand en-tête et, sur un téléphone, celle de la lèvre du bandeau,
     propres à ce site. L'image de l'enseigne, les textes et leur corps sont aussi à ce site. En px, depuis le
     haut de la page :
 
-    | | Ordinateur (dès 720) | Téléphone |
+    | | Ordinateur (dès 860) | Téléphone |
     |---|---|---|
     | Largeur de la grande enseigne | 450 | 300, moins sous 390 px d'écran |
     | Haut de la grande enseigne | 50 | 30, quand elle fait 300 ; son milieu toujours à 76 |
@@ -134,11 +133,11 @@ logiciel d'une boutique de micro-informatique. Il va bouger : préfère ce qui s
   - **La devise** (`header.subtitle`) tient sur une ligne dès 320 px, dans les deux langues et les deux
     formes. Son corps, dans le grand en-tête, suit la largeur de l'écran sur un téléphone, jusqu'à 32 px, et
     est fixe sur un ordinateur, 3,3rem ; dans le bandeau, il est fixe : 1rem sur un téléphone, 1,5rem sur un
-    ordinateur, où c'est la devise française à 720 px qui le limite (le pitch y est à 1rem). Une devise plus longue
-    passe à la ligne et le fait revoir.
+    ordinateur, où la devise française laisse plus de 200 px libres à 860 px (le pitch y est à 1rem). Une devise
+    plus longue passe à la ligne et le fait revoir.
     **Le pitch** (`home/pitch.md`), coupé entre ses phrases quand il ne tient pas sur une ligne
     (`sentenceSpans` ; rien dans `content/`), est sous la devise, plus petit qu'elle, dans les deux formes ; dans
-    le bandeau, dès 720 px seulement : sur un téléphone la place manque, il n'y est ni affiché ni lu
+    le bandeau, dès 860 px seulement : sur un téléphone la place manque, il n'y est ni affiché ni lu
     (`display: none`). Aucune page ne répète l'une ni l'autre sous son en-tête (`frameProblems`), sauf ce qu'un
     membre écrit : les textes de sa fiche, son manuel. Dans le bandeau d'un
     ordinateur, les deux sont au milieu de l'espace entre l'enseigne et les langues, à dessein : au milieu de la
@@ -146,7 +145,8 @@ logiciel d'une boutique de micro-informatique. Il va bouger : préfère ce qui s
     du grand en-tête. Dans celui d'un téléphone, la devise, sous l'enseigne, est au milieu de la page.
   - **Le bouton des langues** (`LangChoice.astro`, son habillage dans `src/styles/shop.css`) : deux touches de
     44 × 32 px, à 6 px l'une de l'autre, EN puis FR, dans cet ordre dans le document ; jamais sur l'enseigne
-    ni sur un texte. Ordinateur : au bord droit de la colonne. Téléphone : dans le grand en-tête, les touches
+    ni sur un texte. Ordinateur : au bord droit de la colonne, qui est celui des frontons de l'accueil
+    (`test/home.test.mjs`, test 20). Téléphone : dans le grand en-tête, les touches
     empilées à droite de l'enseigne, centrées sur elle, qui n'est donc plus au milieu de l'écran, à dessein ;
     dans le bandeau, côte à côte au bord droit, leur haut à celui de l'enseigne, pas leur milieu, à dessein.
   - **La lumière des deux enseignes** est celle d'un vieux tube néon. L'allumage, pour la grande seule, à
@@ -170,7 +170,13 @@ logiciel d'une boutique de micro-informatique. Il va bouger : préfère ce qui s
     `.words` éteint ce qu'il en reste ; dans le bandeau, il s'arrête avant eux. Entre deux ratés, rien ne tourne, une seule minuterie attend : à dessein, pour la machine du visiteur ; ne pas en faire une boucle CSS.
     Animations réduites : la pleine lumière, toujours.
 - **L'accueil** (`src/pages/index.astro`), dans l'ordre : le grand en-tête, qui porte la devise et le pitch ;
-  puis **le rayonnage**, un meuble d'un seul tenant à trois niveaux, les deux premiers chacun sous son fronton. Premier
+  puis **le rayonnage**, un meuble d'un seul tenant à trois niveaux, les deux premiers chacun sous son fronton.
+  **Trois largeurs où il change** : 720 px, le catalogue passe d'un à deux emplacements par rangée, et le meuble
+  prend ses montants et ses côtés larges ; 860 px, la plaque se met à côté de la grande boîte ; 1040 px, le
+  catalogue passe à trois emplacements, et tout est à sa taille finale : l'étagère, 956 px de large, montants
+  compris (`--rack`), et le titre du premier fronton. Une fenêtre plus large n'ajoute que du mur de chaque côté, à
+  dessein (`test/home.test.mjs`, test 20). L'étagère est pleine un peu avant 1040, de 3 à 20 px selon la barre de
+  défilement : c'est la marge qui fait que rien ne rétrécit à ce seuil. Premier
   niveau, « New on the shelf », au fronton plus haut, qui porte l'autocollant « Low-Tech & DIY » de
   l'humain (`src/assets/brand/diy-sticker.png`, repris à l'octet près ; texte alternatif :
   `home.sticker` ; ni lien ni bouton) : le produit mis en avant — celui dont le réglage facultatif
@@ -183,22 +189,26 @@ logiciel d'une boutique de micro-informatique. Il va bouger : préfère ce qui s
   dessous, « Tell me more! » (`home.tellMore`). L'espace que la fiche y met avant un « ? », ou un autre signe
   double, est rendue insécable par la page, pour qu'il ne soit jamais seul sur une ligne ;
   la boîte et le bouton mènent à sa page, le reste de la plaque nulle part. **Ce niveau a deux
-  dispositions**, et 860 px est la seule largeur où il saute ; seuls le meuble et la tôle du fronton y gardent le passage à
+  dispositions**, et 860 px est la seule largeur où il saute ; seuls le meuble et la tôle du fronton y changent à
   720. Jusqu'à 859 px, la plaque est sous la tablette, d'un bord à l'autre de l'étagère, le bouton et la ligne
   sous lui alignés sur les textes ; sa moitié droite est vide dès 600 px environ, à dessein. Dès 860 px, elle
   est à droite de la boîte et n'a qu'une taille, 9 pas de trous sur 13 (260 × 372 px), le bouton centré ; un texte plus long
-  l'allonge, sans l'élargir. Là, la boîte ne rétrécit jamais quand la fenêtre s'élargit : elle fait 395 px de large de
-  860 à 960 px, et l'étagère y garde une seule hauteur, avec ou sans barre de défilement : une barre, de 15 à 17 px,
+  l'allonge, sans l'élargir. Là, la boîte aussi n'a qu'une taille, 395 px de large, et l'étagère une seule hauteur,
+  avec ou sans barre de défilement : une barre, de 15 à 17 px,
   compte dans la largeur des media queries et dans `vw`, pas dans la place de la boîte, et 395 px est ce que la plaque
-  lui laisse à 860 px à côté d'une barre de 17. Puis la boîte grandit jusqu'à 505 px, à 1200, et c'est l'étagère qui devient plus haute, toujours avec 60 px d'air
-  au-dessus d'une boîte comme celle de Starminator, jamais moins pour une autre ; la place en trop est de l'air entre la boîte et la plaque. À toute largeur, le
+  lui laisse à 860 px à côté d'une barre de 17. Toujours 60 px d'air
+  au-dessus d'une boîte comme celle de Starminator, jamais moins pour une autre ; la place en trop est de l'air entre la
+  boîte et la plaque, de 10 px à 860 à 99 dès 1040. À toute largeur, le
   bouton fait 204 px ; l'autocollant, 170 px dès 460 px d'écran, et le titre du fronton suit la fenêtre, sans
-  saut. Ces tailles sont de l'humain, et un test les tient (`test/home.test.mjs`, test 18). Les plots de la plaque
+  saut, jusqu'à 72,8 px, à 1040. Ces tailles sont de l'humain, et un test les tient (`test/home.test.mjs`, test 18). Les plots de la plaque
   à côté de la boîte tombent dans les trous à toute largeur : les trous se
   comptent depuis la droite du fond (`--holes-from`), comme elle se place, et sa tôle grandit par pas entiers de la grille (`--hole`) quand le texte l'exige. Second niveau, le
   catalogue (`#catalog`) : chaque produit une boîte au-dessus de son porte-étiquette, par rangées de
-  quatre emplacements au plus selon la largeur (`--places` ; un seul sur un téléphone), chaque rangée
-  avec sa tablette et son rebord ; le titre d'une section n'est affiché que s'il y en a au moins deux ;
+  trois emplacements au plus selon la largeur (`--places` ; un jusqu'à 719 px, deux jusqu'à 1039), chaque rangée
+  avec sa tablette et son rebord. Dès 720 px, une petite boîte fait 240 px de large au plus et ne rétrécit jamais quand
+  la fenêtre s'élargit ; toute étiquette, et tout support vide, fait 240 px de large, son support transparent compris
+  (`--card`, son papier : 232), à toute largeur qui en a la place, centrée sous sa boîte (`test/home.test.mjs`,
+  tests 19 et 21) ; en dessous de 720, la boîte est plus large que son étiquette, à dessein. Le titre d'une section n'est affiché que s'il y en a au moins deux ;
   « More software » est l'étiquette de l'emplacement qui suit le dernier produit, et les places libres
   de sa rangée portent un porte-étiquette vide, ignoré des lecteurs d'écran (`freePlaces`,
   `src/lib/shelves.mjs`). Troisième niveau, tout en bas, un décor (`src/components/LowShelf.astro`) : une
@@ -222,27 +232,26 @@ logiciel d'une boutique de micro-informatique. Il va bouger : préfère ce qui s
   une release, compté au build (`inStock`), avec l'aspect du prix (`.label-figure`) : 0 est la blague de
   l'humain, ni adouci, ni caché, ni remplacé par un mot. Ce n'est pas l'étiquette d'un produit : jamais de
   `data-label`, ni de place (`.slot`).
-  - **Trois formes, deux seuils**, 576 et 1100 px, à cette étiquette seule, à dessein : chaque forme à la
-    largeur qu'elle remplit, parce qu'étirée au-delà elle laisse des vides ou se serre. Sous 576 px, le carré :
+  - **Deux formes, un seuil**, 576 px, à cette étiquette seule, à dessein : étiré au-delà, le carré laisse des
+    vides. Sous 576 px, le carré :
     le nom, le fabricant sur toute la largeur, puis deux colonnes, le moteur et le réassort, le code et le
-    stock. De 576 à 1099 px, deux rangées sur une même grille : le nom et le fabricant, sa phrase sur une
+    stock. Dès 576 px, deux rangées sur une même grille : le nom et le fabricant, sa phrase sur une
     ligne ; dessous, le moteur, le réassort, le code, le stock. La moitié gauche est le magasin et son rayon, la
     droite la maison mère et ce qu'on emporte : le fabricant est à la verticale du code, le nom à celle du
-    moteur. Dès 1100 px, le nom puis les cinq cases sur une rangée, le même vide entre deux voisins, le nom
-    compris, la dernière au bord droit ; la phrase du fabricant sur deux lignes, un morceau de
-    `content/site.yml` par ligne. C'est la largeur de la fenêtre qui choisit, pas celle de l'étiquette, plus
+    moteur. C'est la largeur de la fenêtre qui choisit, pas celle de l'étiquette, plus
     étroite à 720 px qu'à 719. La place dans l'étiquette (`@container foot`) ne fait que retenir une forme dont
-    les textes n'auraient pas la leur : un texte agrandi par le lecteur prend la forme plus étroite, de la
-    rangée aux deux rangées, au carré, puis à une colonne ; une barre de défilement qui prend de la place retarde
-    la rangée de sa largeur au plus. À 320 px, des lettres un peu plus petites tiennent la phrase française sur
-    une ligne.
+    les textes n'auraient pas la leur : un texte agrandi par le lecteur prend la forme plus étroite, des deux
+    rangées au carré, puis à une colonne. Là où l'étiquette est le plus étroite, à 320 px, et à l'accueil de 720 à
+    740 px environ, des lettres un peu plus petites tiennent la phrase française sur une ligne.
   - **Sa place** : dès 720 px, elle est centrée, son bord gauche sous celui de l'étiquette du premier produit à
-    l'accueil, sous celui de l'étiquette du produit sur sa page, à toute largeur. Deux largeurs, donc, chacune
+    l'accueil, sous celui de l'étiquette du produit sur sa page, à toute largeur, et son bord droit au symétrique.
+    Deux largeurs, donc, 800 px au plus à l'accueil et 864 sur la page d'un produit, à dessein, chacune
     calculée d'après le mobilier, dont chaque cote partagée n'est écrite qu'une fois, sur `:root` : à l'accueil,
-    le meuble (`--rack`, `--rack-side`, `--post`) ; sur la page d'un produit, la colonne et le cadre de la niche
-    (`--aisle`, `--aisle-side`, `--band`) ; pour les deux, `--cheek` et `--label-side`. En changer une déplace les
-    deux étiquettes (`test/home.test.mjs`, test 17). Son papier la couvre sans être étiré (`background-size: cover`).
-- **La page d'un produit** (`src/pages/[slug]/index.astro`) : le bandeau ; la boîte et son
+    le meuble (`--rack`, `--rack-side`, `--post`) et la largeur d'une étiquette (`--card`) ; sur la page d'un produit, la colonne et le cadre de la niche
+    (`--aisle`, `--aisle-side`, `--band`) et la marge de l'étiquette (`--label-side`) ; pour les deux, `--cheek`. En
+    changer une déplace les deux étiquettes (`test/home.test.mjs`, test 17). Son papier la couvre sans être étiré (`background-size: cover`).
+- **La page d'un produit** (`src/pages/[slug]/index.astro`), une colonne de 980 px au plus, celle des frontons de
+  l'accueil (`--aisle`, ses marges comprises) : le bandeau ; la boîte et son
   porte-étiquette, dans une niche du mur : l'étagère de l'accueil, seule, son ouverture bordée en haut et sur
   les côtés d'un cadre de tôle (`--band`), fermée en bas par le rebord, d'où l'étiquette pend devant le mur,
   sans le fond sombre du meuble ; à partir de 860 px, c'est la fiche qui cède la largeur du cadre, pas la
@@ -319,6 +328,12 @@ logiciel d'une boutique de micro-informatique. Il va bouger : préfère ce qui s
     (`:has()`) et **Chrome 117** (`subgrid`), Edge comme Chrome. Avec `color-mix()`, `@container` et `cqi`, un peu
     plus anciens, ce sont les propriétés les plus récentes du site. Aucun repli, à dessein : un navigateur plus
     ancien montre une page mal disposée. Une propriété plus récente relève ces versions : les changer ici.
+  - **Les seuils**, les quatre largeurs de fenêtre où la mise en page change (720, 860 et 1040 px, et 576 pour la
+    seule étiquette du pied de page), ont chacun leur nom et leur valeur
+    dans `src/lib/breakpoints.mjs`, et nulle part ailleurs. Une feuille les nomme, `@media (width >= --desktop)`, et le
+    build comme `npm run dev` écrivent la valeur à la place du nom (une fonction PostCSS, branchée dans
+    `astro.config.mjs`) : le CSS servi est ordinaire. Un `sizes` les lit par `under('desktop')`. Un nom inconnu
+    arrête le build. Les requêtes de conteneur (`@container`) n'en sont pas.
   - **Les polices sont servies par le site**, jamais par un tiers : `src/styles/fonts.css` déclare les
     fichiers des paquets npm `@fontsource/barlow-condensed`, `@fontsource-variable/archivo` et
     `@fontsource/ibm-plex-mono` (OFL, version exacte, verrouillés), tels quels. Chaque graisse est en trois
@@ -419,6 +434,10 @@ logiciel d'une boutique de micro-informatique. Il va bouger : préfère ce qui s
   et `--ring`, comme `.paper` ; un fond qui ne porte qu'un texte simple (`.screen`, un état du dossier, la touche de
   langue choisie), la couleur de ce texte. La garde du contraste ne lit pas les
   ombres (`box-shadow`, `text-shadow`) : aucune ne doit tomber sur un texte.
+- Changer un seuil : sa valeur dans `src/lib/breakpoints.mjs`, et rien d'autre dans le code ; relancer `npm run dev`
+  s'il tourne. Suivent à la main ce qui dit le nombre : les commentaires, ce fichier, et les tests qui tiennent une
+  largeur choisie par l'humain (`breakpoints`, `home`, `header` et `page`, dans `test/`). Un `@media` ou un `sizes` qui écrit une
+  largeur de fenêtre en dur est refusé (`test/breakpoints.test.mjs`).
 - Une transition ou une animation se pose dans `@media (prefers-reduced-motion: no-preference)`. Une
   animation s'écrit par le raccourci `animation`, se joue une fois, ne fait varier qu'`opacity` ou
   `transform`, et donne trois éclats au plus par seconde (`animationProblems`,
@@ -474,5 +493,5 @@ node --test zurp-o-matic/test/*.test.mjs
 ## Harness
 
 ```
-scripts/check-dist.mjs scripts/lib/cascade.mjs scripts/lib/check-bar.mjs scripts/lib/check-clicks.mjs scripts/lib/check-contrast.mjs scripts/lib/check-fonts.mjs scripts/lib/check-icons.mjs scripts/lib/check-install.mjs scripts/lib/check-languages.mjs scripts/lib/check-manual.mjs scripts/lib/check-motion.mjs scripts/lib/check-page.mjs scripts/lib/check-parts.mjs scripts/lib/check-reflow.mjs scripts/lib/check-shelves.mjs scripts/lib/check-style.mjs scripts/lib/html.mjs scripts/lib/keep.mjs scripts/lib/matter.mjs scripts/lib/page-style.mjs test/box.test.mjs test/catalog.test.mjs test/check-dist.test.mjs test/featured.test.mjs test/fonts.test.mjs test/header.test.mjs test/home.test.mjs test/icon.test.mjs test/identity.test.mjs test/images.test.mjs test/install.test.mjs test/languages.test.mjs test/listing.test.mjs test/manual.test.mjs test/member.test.mjs test/not-found.test.mjs test/page.test.mjs test/posters.test.mjs test/single.test.mjs test/style.test.mjs test/support.mjs zurp-o-matic/test/artifacts.test.mjs zurp-o-matic/test/catalog.test.mjs zurp-o-matic/test/config.test.mjs zurp-o-matic/test/data/lib/reading.mjs zurp-o-matic/test/frontier.test.mjs zurp-o-matic/test/integrity.test.mjs zurp-o-matic/test/kit.test.mjs zurp-o-matic/test/languages.test.mjs zurp-o-matic/test/manual-links.test.mjs zurp-o-matic/test/manual.test.mjs zurp-o-matic/test/member-check.test.mjs zurp-o-matic/test/natures.test.mjs zurp-o-matic/test/packages.test.mjs zurp-o-matic/test/problems.test.mjs zurp-o-matic/test/publish.test.mjs zurp-o-matic/test/seedfault-release.mjs zurp-o-matic/test/seedfault.test.mjs zurp-o-matic/test/snapshot.test.mjs zurp-o-matic/test/stamp.test.mjs zurp-o-matic/test/support.mjs zurp-o-matic/test/text-line.test.mjs
+scripts/check-dist.mjs scripts/lib/cascade.mjs scripts/lib/check-bar.mjs scripts/lib/check-clicks.mjs scripts/lib/check-contrast.mjs scripts/lib/check-fonts.mjs scripts/lib/check-icons.mjs scripts/lib/check-install.mjs scripts/lib/check-languages.mjs scripts/lib/check-manual.mjs scripts/lib/check-motion.mjs scripts/lib/check-page.mjs scripts/lib/check-parts.mjs scripts/lib/check-reflow.mjs scripts/lib/check-shelves.mjs scripts/lib/check-style.mjs scripts/lib/html.mjs scripts/lib/keep.mjs scripts/lib/matter.mjs scripts/lib/page-style.mjs test/box.test.mjs test/breakpoints.test.mjs test/catalog.test.mjs test/check-dist.test.mjs test/featured.test.mjs test/fonts.test.mjs test/header.test.mjs test/home.test.mjs test/icon.test.mjs test/identity.test.mjs test/images.test.mjs test/install.test.mjs test/languages.test.mjs test/listing.test.mjs test/manual.test.mjs test/member.test.mjs test/not-found.test.mjs test/page.test.mjs test/posters.test.mjs test/single.test.mjs test/style.test.mjs test/support.mjs zurp-o-matic/test/artifacts.test.mjs zurp-o-matic/test/catalog.test.mjs zurp-o-matic/test/config.test.mjs zurp-o-matic/test/data/lib/reading.mjs zurp-o-matic/test/frontier.test.mjs zurp-o-matic/test/integrity.test.mjs zurp-o-matic/test/kit.test.mjs zurp-o-matic/test/languages.test.mjs zurp-o-matic/test/manual-links.test.mjs zurp-o-matic/test/manual.test.mjs zurp-o-matic/test/member-check.test.mjs zurp-o-matic/test/natures.test.mjs zurp-o-matic/test/packages.test.mjs zurp-o-matic/test/problems.test.mjs zurp-o-matic/test/publish.test.mjs zurp-o-matic/test/seedfault-release.mjs zurp-o-matic/test/seedfault.test.mjs zurp-o-matic/test/snapshot.test.mjs zurp-o-matic/test/stamp.test.mjs zurp-o-matic/test/support.mjs zurp-o-matic/test/text-line.test.mjs
 ```

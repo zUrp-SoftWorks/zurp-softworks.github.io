@@ -8,15 +8,17 @@
 //   (src/lib/shelves.mjs, featuredOf), never this page —, its box on the shelf, its plate hung in the holes
 //   of the panel. Its box and the button of the plate lead to its page, nothing else of the plate;
 // - the catalog: every product a box standing over its label, both leading to its page (Box.astro,
-//   ShelfLabel.astro), in rows of four places at most, each row with its shelf and its edge; then the
+//   ShelfLabel.astro), in rows of three places at most, each row with its shelf and its edge; then the
 //   place kept for the next releases, « More software », and the free places of its row, an empty
 //   holder each, an ornament;
 // - a low shelf, a decoration: a small box alone on it (src/components/LowShelf.astro). Then the plinth,
 //   which stands on the foot of the page.
-// Two widths where it changes. 720 px, the header's (src/components/SiteHeader.astro): the unit, the canopies, the
-// catalog, the low shelf; over it, other widths fit to the window the places of a row. 860 px, the first level's
-// alone: under it, the plate is below the shelf, as wide as it; from it up, beside the box, of one size. Nothing
-// else of the first level jumps, at any width: what varies follows the window.
+// Three widths where it changes (src/lib/breakpoints.mjs). 720 px: the catalog, from one place to a row to two,
+// and with it the unit, the canopies, the low shelf. 860 px, the header's (src/components/SiteHeader.astro): the
+// first level, whose plate is below the shelf under it, as wide as the shelf, and from it up beside the box, of
+// one size. Nothing else of the first level jumps, at any width: what varies follows the window. 1040 px: the
+// catalog, to three places; the shelving and the title of its first canopy are as large as they get, and past it
+// a wider window adds wall on each side, nothing else.
 // The sections and their order are content/catalog.yml's, then those a sheet writes out of it, by name
 // (shelvesOf); inside a section, the catalog's order. A section is titled only when there are two or
 // more: alone, it is what the canopy says. The texts are content/'s, each in every language of
@@ -35,6 +37,7 @@ import ShelfLabel from '../components/ShelfLabel.astro';
 import { getCatalog } from '../data/catalog';
 import PlateBack from '../components/PlateBack.astro';
 import Layout from '../layouts/Layout.astro';
+import { under } from '../lib/breakpoints.mjs';
 import { siteContent } from '../lib/content.mjs';
 import { catalogContent, sectionTitle } from '../lib/vocabulary.mjs';
 import { langAttributesOf, inSiteLangs, memberLang, pageLangs, slotFieldsOf, versionsOf, withSiteLangs } from '../lib/languages.mjs';
@@ -87,7 +90,7 @@ const langs = withSiteLangs(pageLangs(catalog.flatMap((p) => slotFieldsOf(p, p =
           <div class="new-level">
             <ShelfBack />
             <ShelfEdge />
-            <div class="new-place"><Box product={featured} widths={[320, 480, 640, 960, 1200]} sizes="(max-width: 859px) min(100vw - 80px, 420px), clamp(395px, 46vw - 47px, 505px)" eager href={`/${featured.slug}/`} /></div>
+            <div class="new-place"><Box product={featured} widths={[320, 480, 640, 960, 1200]} sizes={`${under('desktop')} min(100vw - 80px, 420px), 395px`} eager href={`/${featured.slug}/`} /></div>
             <div class="plate new-plate" data-plate>
               <PlateBack />
               <div class="plate-face new-card">
@@ -116,7 +119,7 @@ const langs = withSiteLangs(pageLangs(catalog.flatMap((p) => slotFieldsOf(p, p =
             <ul class="shelf rows" data-rows>
               {shelf.products.map((p) => (
                 <li class="slot" data-slot={p.slug}>
-                  <div class="place"><ShelfBack /><Box product={p} widths={[280, 420, 600]} sizes="(max-width: 719px) calc(100vw - 80px), 240px" href={`/${p.slug}/`} /></div>
+                  <div class="place"><ShelfBack /><Box product={p} widths={[280, 420, 600]} sizes={`${under('two-across')} calc(100vw - 80px), 240px`} href={`/${p.slug}/`} /></div>
                   <div class="holder"><ShelfEdge /><ShelfLabel product={p} as={LabelHeading} href={`/${p.slug}/`} /></div>
                 </li>
               ))}
@@ -328,6 +331,18 @@ const langs = withSiteLangs(pageLangs(catalog.flatMap((p) => slotFieldsOf(p, p =
     --box-height: 340px;
   }
 
+  /* Every label is as wide, its holder included, as a small box may be, and in the middle of its place, under
+     the box; on a screen too narrow for it, as wide as its place. So is the holder of a free place. */
+  .rows :global(.label),
+  .rows :global(.holder-empty) {
+    width: min(100%, var(--card));
+    margin: 0 auto;
+  }
+
+  .rows :global(.holder-empty) {
+    width: min(100%, var(--card) + 8px);
+  }
+
   /* The furniture of a row is shown by its first place, a free place by the rows that have it. */
   .rows :global(.depth),
   .rows :global(.under),
@@ -341,21 +356,21 @@ const langs = withSiteLangs(pageLangs(catalog.flatMap((p) => slotFieldsOf(p, p =
     line-height: 1.35;
   }
 
-  @media (width < 720px) {
+  @media (width < --two-across) {
     .rows .slot :global(.depth),
     .rows .slot :global(.under) {
       display: block;
     }
   }
 
-  @media (width >= 720px) {
+  @media (width >= --two-across) {
     .rows {
       --box-width: 240px;
       --box-height: 290px;
     }
   }
 
-  @media (720px <= width < 920px) {
+  @media (--two-across <= width < --three-across) {
     .rows {
       --places: 2;
     }
@@ -370,7 +385,7 @@ const langs = withSiteLangs(pageLangs(catalog.flatMap((p) => slotFieldsOf(p, p =
     }
   }
 
-  @media (920px <= width < 1200px) {
+  @media (width >= --three-across) {
     .rows {
       --places: 3;
     }
@@ -385,22 +400,7 @@ const langs = withSiteLangs(pageLangs(catalog.flatMap((p) => slotFieldsOf(p, p =
     }
   }
 
-  @media (width >= 1200px) {
-    .rows {
-      --places: 4;
-    }
-
-    .rows .slot:nth-child(4n + 1) :global(.depth),
-    .rows .slot:nth-child(4n + 1) :global(.under) {
-      display: block;
-    }
-
-    .slot[data-free~='4'] {
-      display: grid;
-    }
-  }
-
-  @media (width >= 720px) {
+  @media (width >= --two-across) {
     .rack {
       --out: 12px;
     }
@@ -418,13 +418,12 @@ const langs = withSiteLangs(pageLangs(catalog.flatMap((p) => slotFieldsOf(p, p =
      `--rows`, the holes from its first pegs to its last ones, both counted. The plate has one size, unless its
      texts need more rows. The holes are counted from the right side of the panel and from its top, as the plate
      is placed: its pegs are in them at any width.
-     The box never shrinks as the window grows: from 860 to 960 px it is 395 px wide, and the window gives its room to
-     the air between them; then it grows, slower than the window, up to 505 px at 1200. Over it, always the same air:
-     the level is as high as the box makes it.
+     The box has one size too, 395 px wide: a wider window gives its room to the air between them, until the shelving is
+     as wide as it gets. Over it, always the same air: the level is as high as the box makes it.
      395 px is what the plate leaves at 860 px beside a scroll bar of 17 px, the widest met on a computer: a bar counts in
      the width of a media query and in `vw`, not in the room of the box. Any wider, the bar would squeeze the box from
      860 px up, and the level would rise with the window until the box had its room. */
-  @media (width >= 860px) {
+  @media (width >= --desktop) {
     .new-level {
       --holes-from: 100%;
       --columns: 9;
@@ -434,7 +433,7 @@ const langs = withSiteLangs(pageLangs(catalog.flatMap((p) => slotFieldsOf(p, p =
     }
 
     .new-place {
-      --box-width: clamp(395px, 46vw - 47px, 505px);
+      --box-width: 395px;
       --box-height: 575px;
       padding: 60px 10px calc(var(--deck) * 0.26) 20px;
     }

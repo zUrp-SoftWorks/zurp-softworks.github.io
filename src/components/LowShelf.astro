@@ -10,6 +10,7 @@
 // `data-home`, `data-carton` and `data-ornament` are what scripts/lib/check-page.mjs and check-shelves.mjs read.
 import { Image } from 'astro:assets';
 import carton from '../assets/brand/zurp-industries-carton.webp';
+import { under } from '../lib/breakpoints.mjs';
 import { footOf } from '../lib/box-foot.mjs';
 import { sourcePath } from '../lib/source-path';
 import { siteContent } from '../lib/content.mjs';
@@ -26,7 +27,7 @@ const foot = `--foot:${((await footOf(sourcePath(carton))) * 100).toFixed(3)}%`;
     <ShelfBack />
     <div class="carton">
       <span class="carton-shade" aria-hidden="true" data-ornament="shade"></span>
-      <Image src={carton} {...langAttributesOf({ alt })} width={432} widths={[144, 216, 288, 432]} sizes="(max-width: 719px) 144px, 216px" format="webp" quality={80} loading="lazy" class="carton-image" style={foot} data-carton />
+      <Image src={carton} {...langAttributesOf({ alt })} width={432} widths={[144, 216, 288, 432]} sizes={`${under('two-across')} 144px, 216px`} format="webp" quality={80} loading="lazy" class="carton-image" style={foot} data-carton />
     </div>
   </div>
   <ShelfEdge />
@@ -84,7 +85,7 @@ const foot = `--foot:${((await footOf(sourcePath(carton))) * 100).toFixed(3)}%`;
     clip-path: polygon(8% 0, 90% 0, 84% 58%, 74% 68%);
   }
 
-  @media (width >= 720px) {
+  @media (width >= --two-across) {
     .low-inside {
       height: 214px;
     }

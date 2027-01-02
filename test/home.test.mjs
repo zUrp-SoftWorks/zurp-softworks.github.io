@@ -121,9 +121,12 @@ test('3. the guard bites: a part out of its place, a product missing, another pu
   assert.match(await problemsOf(swapped), /its parts are \["catalog","new","low"\]/);
 });
 
-test('8. the free places that end the last row, after « More software »: as many as each length of row needs, none on a row of one', () => {
+test('8. the free places that end the last row, after « More software »: as many as each length of row needs, none on a row of one, three places at most', () => {
   const shown = (taken, places) => freePlaces(taken).filter((p) => p.includes(places)).length;
-  for (const [taken, want] of [[1, [0, 1, 2, 3]], [2, [0, 0, 1, 2]], [4, [0, 0, 2, 0]], [5, [0, 1, 1, 3]], [12, [0, 0, 0, 0]]]) assert.deepEqual([1, 2, 3, 4].map((places) => shown(taken, places)), want, `${taken} taken`);
+  for (const [taken, want] of [[1, [0, 1, 2]], [2, [0, 0, 1]], [3, [0, 1, 0]], [4, [0, 0, 2]], [5, [0, 1, 1]], [12, [0, 0, 0]]]) {
+    assert.deepEqual([1, 2, 3].map((places) => shown(taken, places)), want, `${taken} taken`);
+    assert.deepEqual(freePlaces(taken).flat().filter((places) => places > 3), [], 'no row is longer');
+  }
 });
 
 test('4. the frame of a product\'s page: the small sign leads home; the anchor of the catalog, an address already shared, is there', skip, () => {
@@ -269,7 +272,7 @@ test('10. the motto, on one line in both languages and in both forms of the head
       const inBar = pathOf(motto).some((n) => n.attrs['data-fascia'] === 'bar');
       for (let width = 320; width <= 1920; width++) {
         const size = pxAt(cascade(motto, ['font-size'], width).value, width);
-        let room = Math.min(width, 1180) - 2 * 20;
+        let room = Math.min(width, 1020) - 2 * 20;
         // In the bar, unless it has a row of its own under them, on one row with the sign and the languages: what
         // the two leave, and the gaps. The column of the languages is as wide as their keys.
         const alone = inBar && /(["'])words( words)*\1/.test(cascade(row, ['grid-template-areas'], width).value);
@@ -332,31 +335,32 @@ test('13. the description of a page, for search engines and shared links: what t
   assert.deepEqual(described(pageOf('starminator')), said("I'll be stack."));
 });
 
-test('14. one width where the whole home page but its first level goes from its telephone version to its computer one, the header\'s: the rows, the uprights, the shelves, the canopies, the low shelf and its carton, the widths the images tell the browser; one of them that changes at another width too fails (the first level: test 18)', skip, () => {
-  const html = homePage();
-  const css = cssOf(html);
-  const nodes = descendants(parseHtml(html));
+test('14. the widths where the home page changes: the header, in its two forms and on every page, from its telephone version to its computer one at 860 px; the rows of the catalog at 720 and 1040 px; the furniture, the low shelf and its carton at 720 px; the widths the images tell the browser with what they are in; one of them that changes at another width too fails (the first level: test 18)', skip, () => {
+  // Written by hand.
   const READ = [
-    ['full-row', 'grid-template-columns'],
-    ['data-rows', '--places'], ['data-rows', '--box-width'], ['html', '--post'], ['html', '--rack-side'], ['html', '--cheek'], ['html', '--deck'],
-    ['canopy-face', 'padding'], ['canopy-face', 'min-height'], ['low-inside', 'height'], ['carton', 'width'],
+    ['full-row', 'grid-template-columns', 860], ['full', '--tall', 860], ['bar-row', 'grid-template-columns', 860], ['bar-row', 'min-height', 860],
+    ['data-rows', '--places', 720, 1040], ['data-rows', '--box-width', 720], ['html', '--post', 720], ['html', '--rack-side', 720], ['html', '--cheek', 720], ['html', '--deck', 720],
+    ['canopy-face', 'padding', 720], ['canopy-face', 'min-height', 720], ['low-inside', 'height', 720], ['carton', 'width', 720],
   ];
-  /** The widths where each changes, up to 859 px: from 860, the rows grow with the window. */
-  const turns = (sheet) => {
-    const cascade = cascadeOf(sheet);
-    return READ.map(([name, property]) => {
+  /** The widths where each part of `read` changes on the page `html`, styled by `css`. */
+  const turns = (html, css, read) => {
+    const nodes = descendants(parseHtml(html));
+    const cascade = cascadeOf(css);
+    return read.map(([name, property]) => {
       const node = nodes.find((n) => n.tag === name || name in n.attrs || n.attrs.class?.split(' ').includes(name));
       const says = (width) => cascade(node, [property], width)?.value;
-      return [name, property, ...widthsOf(sheet).filter((w) => w > 320 && w < 860 && says(w) !== says(w - 1))];
+      return [name, property, ...widthsOf(css).filter((w) => w > 320 && says(w) !== says(w - 1))];
     });
   };
-  const [[, , turn]] = turns(css);
-  const once = READ.map((read) => [...read, turn]);
-  assert.deepEqual(turns(css), once);
-  const told = nodes.filter((n) => n.tag === 'img' && n.attrs.sizes && !pathOf(n).some((p) => p.attrs['data-home'] === 'new')).map((n) => Number(n.attrs.sizes.match(/^\(max-width: (\d+)px\)/)?.[1]));
+  const html = homePage();
+  const css = cssOf(html);
+  assert.deepEqual(turns(html, css, READ), READ);
+  const bar = READ.filter(([name]) => name === 'bar-row');
+  assert.deepEqual(turns(pageOf('starminator'), cssOf(pageOf('starminator')), bar), bar);
+  const told = descendants(parseHtml(html)).filter((n) => n.tag === 'img' && /max-width/.test(n.attrs.sizes)).map((n) => [pathOf(n).some((p) => 'data-fascia' in p.attrs || p.attrs['data-home'] === 'new'), Number(n.attrs.sizes.match(/^\(max-width: (\d+)px\)/)[1])]);
   assert.ok(told.length >= 5, `${told.length} images`);
-  assert.deepEqual([...new Set(told)], [turn - 1]);
-  assert.notDeepEqual(turns(`${css}@media (width >= 700px){main .rack .low .carton{width:200px}}`), once);
+  for (const [large, most] of told) assert.equal(most, large ? 859 : 719);
+  for (const rule of ['@media (width >= 700px){main .rack .low .carton{width:200px}}', '@media (width >= 720px){header.full .full-row{grid-template-columns:1fr 450px 1fr}}', '@media (width >= 1200px){main .rack .rows.rows{--places:4}}']) assert.notDeepEqual(turns(html, `${css}${rule}`, READ), READ, rule);
 });
 
 /** What `css` gives `el` at `width` for a property, or for the strongest of several, its variables resolved where they are set; null: nothing. */
@@ -373,8 +377,8 @@ function readingOf(css) {
 /** The boxes the first level is measured with, width over height: Starminator's, as its own repository has it and as the simulator does; then a square one, a high one. */
 const STARMINATORS = [369 / 420, 1200 / 1310];
 const SHAPES = [...STARMINATORS, 1, 0.8];
-/** The widths of the box of Starminator, in px, by the width of the screen: the decision of the human, written here by hand. */
-const BOX = { 320: 240, 390: 310, 460: 369, 719: 369, 720: 369, 859: 369, 860: 395, 960: 395, 1060: 441, 1200: 505, 1920: 505 };
+/** The widths of the box of Starminator, in px, by the width of the screen, the last one for any wider: the decision of the human, written here by hand. */
+const BOX = { 320: 240, 390: 310, 460: 369, 719: 369, 720: 369, 859: 369, 860: 395 };
 /** The scroll bars, in px: none, or one that takes its room from the page, as wide as on Windows and on Linux. It counts in the width of a media query and in `vw`. */
 const BARS = [0, 15, 17];
 
@@ -382,9 +386,9 @@ const BARS = [0, 15, 17];
  * What is not as the human asked it on the first level of the home page `html`, styled by `css`, at every width
  * from 320 to 1920 px, computed from the widths, the margins and the paddings the CSS gives: the plate under the
  * shelf up to 859 px, as wide as it, beside the box from 860, of one size, its pegs in holes; one size of the
- * button; the sticker and the title of the canopy, which follow the window and never jump; the box, which never
- * shrinks from 860 up, the air over it and beside it, and the height of the level, one from 860 to 960, whatever
- * the scroll bar takes; the widths told to the browser, the same as the CSS's.
+ * button; the sticker and the title of the canopy, which follow the window and never jump, the title up to
+ * 1040 px; the box, of one size from 860 up, the air over it and beside it, and the height of the level, one
+ * too, whatever the scroll bar takes; the widths told to the browser, the same as the CSS's.
  * Each problem once, with the first width it is met at.
  */
 function levelProblems(html, css) {
@@ -469,7 +473,7 @@ function levelProblems(html, css) {
     if (!near(told(box, width), px(place, '--box-width'))) say('the box is not as wide as its `sizes` say', width);
     const beyond = (bar) => (bar ? `, with a scroll bar of ${bar} px` : '');
     for (const { bar, boxes: [own] } of bars) {
-      const expected = width >= 860 && width <= 960 ? BOX[860] : BOX[width];
+      const expected = BOX[Math.min(width, 860)];
       if (Math.abs(own - expected) > 1) say(`the box of Starminator is ${own.toFixed(1)} px wide, expected ${expected}${beyond(bar)}`, width);
     }
     if (beside) {
@@ -480,17 +484,17 @@ function levelProblems(html, css) {
         for (const [i, wideBox] of boxes.entries()) {
           const shape = `(${SHAPES[i].toFixed(3)})${beyond(bar)}`;
           const gap = (room - wideBox) / 2 + pad.right + around.left;
-          if (gap < (width < 960 ? 10 : 60) - 0.01) say(`a box is too close to the plate ${shape}`, width);
+          if (gap < (width < 1040 ? 10 : 98.5) - 0.01) say(`a box is too close to the plate ${shape}`, width);
           if (width > 860 && wideBox < before.bars[b].boxes[i] - 0.01) say(`a box shrinks as the window grows ${shape}`, width);
           // Over the edge of the shelf, which no width changes.
           const high = Math.max(shelf, pad.top + wideBox / SHAPES[i] + pad.bottom);
           if (width === 860) firsts.set(shape, high);
-          else if (width <= 960 && Math.abs(high - firsts.get(shape)) > 0.5) say(`the level is not as high as at 860 px ${shape}`, width);
+          else if (Math.abs(high - firsts.get(shape)) > 0.5) say(`the level is not as high as at 860 px ${shape}`, width);
         }
       });
     }
 
-    // The canopy: its title, on one line from 720 px, beside the sticker; its height, that of the higher of the two.
+    // The canopy: its title, on one line from 720 px, beside the sticker, with a scroll bar too; its height, that of the higher of the two.
     const size = px(title, 'font-size');
     const [out, edge, inFace] = [sides(canopy, 'margin'), sides(canopy, 'padding'), sides(face, 'padding')];
     const left = inner - out.left - out.right - edge.left - edge.right - inFace.left - inFace.right - px(face, 'gap') - stuck - px(sticker, 'margin-right');
@@ -501,10 +505,11 @@ function levelProblems(html, css) {
         if (text && lineWidth(longer) * size * 1.01 > left) [count, text] = [count + 1, word];
         else text = longer;
       }
-      if (width >= 720 && count > 1) say(`« ${line} » does not hold on one line beside the sticker`, width);
+      if (width >= 720 && (count > 1 || lineWidth(line) * size * 1.01 > left - 17)) say(`« ${line} » does not hold on one line beside the sticker`, width);
       const inside = Math.max((stuck * 1014) / 1442, count * size * 1.02);
       return Math.max(px(face, 'min-height'), inside + inFace.top + inFace.bottom);
     });
+    if (width >= 1040 && !near(size, 72.8)) say(`the title of the canopy is ${size.toFixed(1)} px, expected 72.8`, width);
     if (before) {
       if (Math.abs(size - before.size) > 0.1) say(`the title of the canopy jumps from ${before.size.toFixed(1)} to ${size.toFixed(1)} px`, width);
       if (stuck < before.stuck || stuck - before.stuck > 0.61) say(`the sticker jumps from ${before.stuck} to ${stuck} px`, width);
@@ -515,7 +520,7 @@ function levelProblems(html, css) {
   return [...found.values()].join('\n');
 }
 
-test('18. the first level of the home page, as the human asked it, from 320 to 1920 px: one width where it changes, 860 px, the plate under the shelf below it, beside the box above; one size of the plate there, one of the button, one of the sticker from 460 px, a title that never jumps; a box that never shrinks, 60 px of air over it, room beside it, one size of it and one height of the level from 860 to 960 px, with a scroll bar or without; each of them lost fails', skip, () => {
+test('18. the first level of the home page, as the human asked it, from 320 to 1920 px: one width where it changes, 860 px, the plate under the shelf below it, beside the box above; one size of the plate there, one of the button, one of the sticker from 460 px, a title that never jumps, of one size from 1040 px; one size of the box from 860 px, 60 px of air over it, room beside it, one height of the level, with a scroll bar or without; each of them lost fails', skip, () => {
   const html = homePage();
   const css = cssOf(html);
   assert.equal(levelProblems(html, css), '');
@@ -536,9 +541,11 @@ test('18. the first level of the home page, as the human asked it, from 320 to 1
   bites(`@media (width >= 860px){${place}{--box-width:clamp(300px,600px - 25vw,505px)}}`, /a box shrinks as the window grows \(0\.879\), at 861 px/);
   bites(`@media (width >= 960px){${place}{--box-width:380px}}`, /a box shrinks as the window grows \(0\.879\), at 960 px/);
   bites(`@media (width >= 860px){${place}{padding-top:34px}}`, /the air over the box is 34 px, expected 60, at 860 px/);
-  bites(`@media (width >= 860px){${place}{--box-width:600px}}`, /a box is too close to the plate \(0\.879\), at 960 px/);
+  bites(`@media (width >= 860px){${place}{--box-width:600px}}`, /a box is too close to the plate \(0\.879\), at 1040 px/);
+  // The box that grew with the window, as it was.
+  bites(`@media (width >= 860px){${place}{--box-width:clamp(395px,46vw - 47px,505px)}}`, /the box of Starminator is 396\.\d px wide, expected 395/);
   // As wide as the plate leaves it without a scroll bar: with one, the box and the level grow with the window.
-  const squeezed = levelProblems(html, `${css}@media (width >= 860px){${place}{--box-width:clamp(412px,40vw + 28px,505px)}}`);
+  const squeezed = levelProblems(html, `${css}@media (width >= 860px){${place}{--box-width:412px}}`);
   for (const bar of [15, 17]) {
     assert.match(squeezed, new RegExp(`the box of Starminator is 411\\.0 px wide, expected 395, with a scroll bar of ${bar} px, at ${859 + bar} px`));
     assert.match(squeezed, new RegExp(`the level is not as high as at 860 px \\(0\\.879\\), with a scroll bar of ${bar} px, at 861 px`));
@@ -548,6 +555,7 @@ test('18. the first level of the home page, as the human asked it, from 320 to 1
   bites(`@media (width >= 860px){${plate}{margin-bottom:94px}}`, /the plate makes the level higher than the box of Starminator, and the air over it, at 860 px/);
   // The title of the canopy, as it was.
   bites('@media (width >= 720px){main .rack .canopy-yellow .headline.headline{font-size:clamp(3rem,6.6vw,5.4rem)}}', /the title of the canopy jumps from 50\.3 to 48\.0 px, at 720 px/);
+  bites('main .rack .canopy-yellow .headline.headline{font-size:clamp(2.25rem,7vw,5.4rem)}', /the title of the canopy is 72\.9 px, expected 72\.8, at 1041 px/);
   // The pegs out of the holes; the button not where the texts start.
   bites(`${level}{--holes-from:0%}`, /the pegs of the plate are not in holes/);
   bites(`${button}{margin-inline:auto}`, /the button does not start where the texts do, at 320 px/);
@@ -636,35 +644,204 @@ test('16. the guard of the foot bites, on the home page and on a product\'s, in 
   }
 });
 
-test('17. the label of the shop is under the first label of the page, from 720 px up, on the home page and on a product\'s, and follows it: each measure of the furniture they share is written once, and changed there moves both', skip, () => {
-  /** Where the left side of `el` is on a screen `width` px wide: what each element around it leaves on its left. */
-  const leftOf = (el, css, width) => {
-    const said = readingOf(css);
-    let [left, room] = [0, width];
-    for (const n of pathOf(el)) {
-      const px = (value) => pxAt(value, width, { '%': room / 100 });
-      const most = said(n, 'max-width', width);
-      const wide = Math.min(px(said(n, 'width', width) ?? '100%'), most ? px(most) : Infinity);
-      if (/\bauto$/.test(said(n, 'margin', width) ?? '')) left += (room - wide) / 2;
-      if (n === el) return left;
-      const [top, right = top, , before = right] = splitTop(said(n, 'padding', width) ?? '0', ' ');
-      left += px(before);
-      room = wide - px(before) - px(right);
-    }
-  };
-  const SHARED = { home: ['--rack', '--rack-side', '--post', '--cheek', '--label-side'], product: ['--aisle', '--aisle-side', '--band', '--cheek', '--label-side'] };
+/**
+ * Where `el` is on a screen `width` px wide, of which a scroll bar takes `bar`: its left side, and its width, by what
+ * each element around it leaves it, as `said` reads the CSS (readingOf). The places of a row of the catalog share
+ * its width.
+ */
+function spanOf(el, said, width, bar = 0) {
+  let [left, room] = [0, width - bar];
+  for (const n of pathOf(el)) {
+    if (n.parent && 'data-rows' in n.parent.attrs) room /= Number(said(n.parent, '--places', width));
+    const px = (value) => pxAt(value, width, { '%': room / 100 });
+    const most = said(n, 'max-width', width);
+    const wide = Math.min(px(said(n, 'width', width) ?? '100%'), most ? px(most) : Infinity);
+    if (/\bauto$/.test(said(n, 'margin', width) ?? '')) left += (room - wide) / 2;
+    if (n === el) return { left, wide };
+    const [top, right = top, , before = right] = splitTop(said(n, 'padding', width) ?? '0', ' ');
+    left += px(before);
+    room = wide - px(before) - px(right);
+  }
+}
+
+test('17. the label of the shop is under the first label of the page, from 720 px up, on the home page and on a product\'s, and follows it: each measure of the furniture they share is written once, and changed there moves both; the sentence of its maker holds on one line from 576 px up, in French too', skip, () => {
+  const SHARED = { home: ['--rack', '--rack-side', '--post', '--cheek', '--card'], product: ['--aisle', '--aisle-side', '--band', '--cheek', '--label-side'] };
   for (const [where, html] of [['home', homePage()], ['product', pageOf('basilisk')]]) {
     const css = cssOf(html);
     const nodes = descendants(parseHtml(html));
-    const [label, foot] = [nodes.find((n) => 'data-label' in n.attrs), nodes.find((n) => 'data-foot-label' in n.attrs)];
-    const lefts = (sheet, width) => [label, foot].map((el) => Math.round(leftOf(el, sheet, width) * 1000) / 1000);
-    for (const width of [720, 860, 1099, 1100, 1280, 1920]) assert.equal(...lefts(css, width), `${where}, at ${width} px`);
+    const [label, foot, data] = [nodes.find((n) => 'data-label' in n.attrs), nodes.find((n) => 'data-foot-label' in n.attrs), nodes.find((n) => n.attrs.class?.split(' ').includes('foot-data'))];
+    const said = readingOf(css);
+    const lefts = (read, width, bar) => [label, foot].map((el) => Math.round(spanOf(el, read, width, bar).left * 1000) / 1000);
+    for (const bar of BARS) for (const width of [720, 859, 860, 1039, 1040, 1280, 1920]) assert.equal(...lefts(said, width, bar), `${where}, at ${width} px, with a scroll bar of ${bar} px`);
+    assert.equal(spanOf(foot, said, 1920).wide, { home: 800, product: 864 }[where]);
     for (const measure of SHARED[where]) {
       // The widest a piece may be shows on a wide screen, the room beside it on a narrow one.
-      const width = /^--(rack|aisle)$/.test(measure) ? 1920 : 900;
-      const moved = lefts(`${css}:root{${measure}:50px}`, width);
+      const [width, value] = /^--(rack|aisle)$/.test(measure) ? [1920, '900px'] : [900, '50px'];
+      const moved = lefts(readingOf(`${css}:root{${measure}:${value}}`), width);
       assert.equal(...moved, `${where}, ${measure} changed`);
-      assert.notEqual(moved[0], lefts(css, width)[0], `${where}: ${measure} moves nothing`);
+      assert.notEqual(moved[0], lefts(said, width)[0], `${where}: ${measure} moves nothing`);
+    }
+    // Two columns as wide as their longest line, « zurp-o-matic » or « rév. 0123456 », then the sentence; a letter is 0.6 of its size.
+    const short = (read) => BARS.flatMap((bar) => Array.from({ length: 1920 - 576 + 1 }, (_, i) => 576 + i).filter((width) => {
+      const room = spanOf(foot, read, width, bar).wide - 2 * 14;
+      const size = pxAt(read(data, 'font-size', { width, room }), width);
+      return (2 * 12 + 'Une société de zUrp Industries'.length) * 0.6 * size + 2 * 14 > room;
+    }));
+    assert.deepEqual(short(said), [], where);
+    if (where === 'home') assert.ok(short(readingOf(`${css}footer dl.foot-data.foot-data{font-size:.875rem}`)).includes(720), 'in the letters of the others, it does not hold at 720 px');
+  }
+});
+
+/**
+ * What is not as the human asked it in the catalog of the home page `html`, styled by `css`, from 320 to 1920 px,
+ * beside each scroll bar: the places of a row, the width of the small boxes, that of the labels, the middle both
+ * are in. Each problem once, with the first width it is met at.
+ */
+function catalogProblems(html, css) {
+  const said = readingOf(css);
+  const nodes = descendants(parseHtml(html));
+  const rows = nodes.find((n) => 'data-rows' in n.attrs);
+  const [first, reserved, free] = ['data-slot', 'data-reserved', 'data-free'].map((name) => nodes.find((n) => name in n.attrs));
+  const place = descendants(first).find((n) => n.attrs.class?.split(' ').includes('place'));
+  const box = descendants(first).find((n) => 'data-box' in n.attrs);
+  const cards = [['a label', descendants(first).find((n) => 'data-label' in n.attrs), 8], ['« More software »', descendants(reserved).find((n) => n.attrs.class?.split(' ').includes('label')), 8], ['an empty holder', descendants(free).find((n) => n.attrs.class?.split(' ').includes('holder-empty')), 0]];
+  const found = new Map();
+  const say = (text, width) => found.has(text) || found.set(text, `${text}, at ${width} px`);
+  // Where a rule begins or ends, with the pixel on each side of it, and every 4 px.
+  const widths = [...new Set([...widthsOf(css), ...Array.from({ length: 401 }, (_, i) => 320 + 4 * i)])].sort((a, b) => a - b);
+  for (const bar of BARS) {
+    let before = null;
+    for (const width of widths) {
+      const places = Number(said(rows, '--places', width));
+      const want = width < 720 ? 1 : width < 1040 ? 2 : 3;
+      if (places !== want) say(`a row has ${places} places, expected ${want}`, width);
+      const { left, wide: room } = spanOf(place, said, width, bar);
+      const side = pxAt(splitTop(said(place, 'padding', width), ' ')[1], width);
+      const boxes = SHAPES.map((ratio) => Math.min(pxAt(said(rows, '--box-width', width), width), pxAt(said(rows, '--box-height', width), width) * ratio, room - 2 * side));
+      if (said(place, 'justify-content', width) !== 'center') say('a box is not in the middle of its place', width);
+      if (width >= 720) {
+        boxes.forEach((wide, i) => {
+          if (wide > 240.01) say(`a small box is ${wide.toFixed(1)} px wide, expected 240 at most`, width);
+          if (before && wide < before[i] - 0.01) say(`a small box shrinks as the window grows, from ${before[i].toFixed(1)} to ${wide.toFixed(1)} px`, width);
+        });
+        if (!box.attrs.sizes.endsWith(` ${said(rows, '--box-width', width)}`)) say('a small box is not as wide as its `sizes` say', width);
+        before = boxes;
+      }
+      for (const [what, card, holder] of cards) {
+        // Without a free place on a telephone, its holder is not read there.
+        if (card === cards[2][1] && width < 720) continue;
+        const span = spanOf(card, said, width, bar);
+        const wide = span.wide + holder;
+        if (wide > 240.01 || (width - bar >= 340 && wide < 239.99)) say(`${what} is ${wide.toFixed(1)} px wide, expected 240`, width);
+        // In the same column as the place: each in its own slot.
+        if (card === cards[0][1] && Math.abs(span.left + span.wide / 2 - left - room / 2) > 0.01) say(`${what} is not under the middle of its box`, width);
+        if (!/\bauto$/.test(said(card, 'margin', width) ?? '')) say(`${what} is not in the middle of its place`, width);
+      }
+    }
+  }
+  return [...found.values()].join('\n');
+}
+
+test('19. the catalog, as the human asked it, from 320 to 1920 px, with a scroll bar or without: one place to a row, two from 720 px, three from 1040; from 720 px, a small box of 240 px at most, which never shrinks as the window grows; every label, « More software » and the empty holders 240 px wide, their holder included, under the middle of their box; each of them lost fails', skip, () => {
+  const html = homePage();
+  const css = cssOf(html);
+  assert.equal(catalogProblems(html, css), '');
+  const bites = (rule, re) => assert.match(catalogProblems(html, `${css}${rule}`), re, rule);
+  const rows = 'main .rack .rows.rows';
+  // The rows, as they were: a place more at 920 px and at 1200, in a unit of 1160 px.
+  bites(`:root{--rack:1160px}@media (width >= 920px){${rows}{--places:3}}`, /a row has 3 places, expected 2, at 920 px[\s\S]*a small box shrinks as the window grows, from 240\.0 to 2\d\d\.\d px, at 920 px/);
+  bites(`:root{--rack:1160px}@media (width >= 1200px){${rows}{--places:4}}`, /a small box shrinks as the window grows, from 240\.0 to 2\d\d\.\d px, at 1200 px/);
+  bites(':root{--rack:860px}', /a small box shrinks as the window grows/);
+  bites(`@media (width >= 720px){${rows}{--box-width:260px}}`, /a small box is 2\d\d\.\d px wide, expected 240 at most, at 7\d\d px/);
+  // The labels as wide as their place, as they were; not in its middle.
+  bites(`${rows} .label.label{width:100%}`, /a label is 2\d\d\.\d px wide, expected 240, at 3\d\d px[\s\S]*« More software » is /);
+  bites(`${rows} .holder-empty.holder-empty{width:100%}`, /an empty holder is 2\d\d\.\d px wide, expected 240, at 7\d\d px/);
+  bites(`${rows} .label.label{margin:0}`, /a label is not under the middle of its box/);
+  bites(`${rows} .place.place{justify-content:flex-start}`, /a box is not in the middle of its place/);
+});
+
+test('21. no word of a label of the catalog is cut, in both languages, with every product of the simulator: each holds in the 232 px of its paper; a longer one is seen', skip, () => {
+  const html = homePage();
+  const css = cssOf(html);
+  const said = readingOf(css);
+  /** The words of the labels of `page` that do not hold: a name on the whole paper, a datum in one of its two columns. A letter of the data is 0.6 of its size; a line may end after a hyphen. */
+  const cut = (page) => descendants(parseHtml(page)).filter((n) => n.attrs.class?.split(' ').includes('label') && pathOf(n).some((p) => 'data-rows' in p.attrs)).flatMap((label) => {
+    const px = (n, property) => pxAt(splitTop(said(pathOf(n).findLast((p) => said(p, property, 1040) !== null), property, 1040), ' ').at(-1), 1040);
+    const room = 232 - 2 * px(label, 'padding');
+    return descendants(label).filter((n) => n.text.trim()).flatMap((n) => {
+      const data = pathOf(n).find((p) => p.attrs.class?.split(' ').includes('label-data'));
+      const titling = pathOf(n).some((p) => p.attrs.class?.split(' ').includes('titling'));
+      const most = data ? (room - px(data, 'gap')) / 2 : room;
+      // « More software » says a sentence too, in the letters of the page: 0.6 is more than any of its words takes.
+      return n.text.trim().split(/\s+|(?<=-)/).filter((word) => (titling ? lineWidth(word) * 1.01 : word.length * 0.6) * px(n, 'font-size') > most);
+    });
+  });
+  for (const lang of ['en', 'fr']) {
+    const page = pageInLanguage(html, lang);
+    assert.deepEqual(cut(page), [], lang);
+    assert.deepEqual(cut(mutant(page, />(\s*)v0\.2\.0(\s*)</, '>$1v0.2.0.20270102$2<')), ['v0.2.0.20270102'], lang);
+    assert.deepEqual(cut(mutant(page, />(\s*)Basilisk(\s*)<\/a>/, '>$1Incomprehensibilities$2</a>')), ['Incomprehensibilities'], lang);
+  }
+});
+
+/** The properties that say how large something is, or how far from another. */
+const SIZES = /^(--.*|width|height|(min|max)-(width|height|inline-size|block-size)|inline-size|block-size|font(-size)?|line-height|letter-spacing|padding.*|margin.*|(row-|column-)?gap|grid-(template|auto)-(rows|columns)|flex(-basis)?|top|right|bottom|left|inset.*|translate|scale|border.*)$/;
+
+/** What of the home page `html`, styled by `css`, is not of one size from 1040 to 1920 px, beside each scroll bar: a rule of a wider window; a length that follows the window; the widths of the shelving, 956 px, of the rows of the header, of the label of the foot. */
+function growing(html, css) {
+  const said = readingOf(css);
+  const problems = widthsOf(css).filter((width) => width > 1041).map((width) => `a rule changes at ${width} px`);
+  const nodes = descendants(parseHtml(html)).filter((n) => pathOf(n).some((p) => p.tag === 'body'));
+  const cascade = cascadeOf(css);
+  // Which properties follow the window, read where the CSS writes it: most elements have none.
+  const follows = [...new Set(cssRules(css).flatMap((r) => r.declarations.filter((d) => SIZES.test(d.property) && /[\d.](vw|vi|vmin|vmax)\b/.test(d.value)).map((d) => d.property)))];
+  assert.ok(follows.length, 'the title of the canopy does, at least');
+  for (const n of nodes) {
+    for (const property of follows) {
+      const value = (width) => cascade(n, [property], width)?.value;
+      if (!/[\d.]v(w|i|min|max)\b/.test(value(1040) ?? '')) continue;
+      const sizes = (width) => splitTop(value(width), ' ').map((v) => (/[\d.]vw\b/.test(v) ? pxAt(v, width).toFixed(1) : v)).join(' ');
+      for (const width of [1100, 1200, 1920]) if (sizes(width) !== sizes(1040)) problems.push(`${property} of ${nameOf(n)} goes from ${sizes(1040)} at 1040 px to ${sizes(width)} at ${width}`);
+    }
+  }
+  const named = (name) => nodes.filter((n) => name in n.attrs || n.attrs.class?.split(' ').includes(name));
+  for (const [what, wants, parts] of [['the shelving', 956, named('rack')], ['a row of the header', 1020, named('aisle')], ['the label of the foot', 800, named('data-foot-label')]]) {
+    assert.ok(parts.length, what);
+    for (const part of parts) for (const bar of BARS) for (const width of [1040, 1100, 1200, 1920]) {
+      const { wide } = spanOf(part, said, width, bar);
+      if (Math.abs(wide - wants) > 2) problems.push(`${what} is ${wide.toFixed(1)} px wide at ${width} px, with a scroll bar of ${bar} px, expected ${wants}`);
+    }
+  }
+  return problems.join('\n');
+}
+
+test('20. the home page has its last size from a window of 1040 px up: nothing of it changes past it but the wall on each side; the shelving, 956 px wide; the languages end where the canopies do, on a product\'s page too; a rule of a wider window, a length that still follows it, a wider piece fails', skip, () => {
+  const html = homePage();
+  const css = cssOf(html);
+  assert.equal(growing(html, css), '');
+  const bites = (rule, re) => assert.match(growing(html, `${css}${rule}`), re, rule);
+  bites('@media (width >= 1200px){main .rack .low .carton{width:300px}}', /a rule changes at 1200 px/);
+  bites('main .rack .canopy-yellow .headline.headline{font-size:clamp(2.25rem,7vw,5.4rem)}', /font-size of .* goes from 72\.8 at 1040 px to 77\.0 at 1100/);
+  bites('main .rack .new-place.new-place{--box-width:clamp(395px,46vw - 47px,505px)}', /--box-width of .* goes from 431\.4 at 1040 px/);
+  bites(':root{--rack:1160px}', /the shelving is 1036\.0 px wide at 1100 px/);
+  bites(':root{--rack:1000px}', /the shelving is 976\.0 px wide at 1040 px/);
+  bites(':root{--aisle:1180px}', /a row of the header is 1040\.0 px wide/);
+  bites('footer[data-footer] .foot-label.foot-label[data-foot-label]{width:60%}', /the label of the foot is 1152\.0 px wide at 1920 px/);
+
+  // The right edge of the canopies, which stand out of the unit by --out on each side, and that of the two columns.
+  const nodes = descendants(parseHtml(html));
+  const page = pageOf('starminator');
+  const columns = [[html, css], [page, cssOf(page)]].flatMap(([text, sheet]) => descendants(parseHtml(text)).filter((n) => n.attrs.class?.split(' ').includes('aisle')).map((n) => [n, readingOf(sheet)]));
+  assert.equal(columns.length, 4, 'the two forms of the header, the bar of a product\'s page, its column');
+  const rack = nodes.find((n) => n.attrs.class?.split(' ').includes('rack'));
+  const said = readingOf(css);
+  for (const bar of BARS) for (const width of [860, 900, 1039, 1040, 1280, 1920]) {
+    const unit = spanOf(rack, said, width, bar);
+    const edge = unit.left + unit.wide + pxAt(said(rack, '--out', width), width);
+    for (const [column, read] of columns) {
+      const { left, wide } = spanOf(column, read, width, bar);
+      const [, side] = splitTop(read(column, 'padding', width), ' ');
+      assert.ok(Math.abs(left + wide - pxAt(side, width) - edge) < 0.01, `${nameOf(column)}, at ${width} px, with a scroll bar of ${bar} px: ${left + wide - pxAt(side, width)}, expected ${edge}`);
     }
   }
 });

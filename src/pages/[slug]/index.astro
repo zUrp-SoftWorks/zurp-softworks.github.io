@@ -28,6 +28,7 @@ import ShelfEdge from '../../components/ShelfEdge.astro';
 import ShelfLabel from '../../components/ShelfLabel.astro';
 import { getCatalog } from '../../data/catalog';
 import Layout from '../../layouts/Layout.astro';
+import { under } from '../../lib/breakpoints.mjs';
 import { brandSocialPath } from '../../lib/brand-images';
 import { fill, siteContent } from '../../lib/content.mjs';
 import { langAttributesOf, fixedOf, inSiteLangs, memberLang, pageLangsOf, versionsOf, withSiteLangs } from '../../lib/languages.mjs';
@@ -69,7 +70,7 @@ const langs = withSiteLangs(pageLangsOf(product, tabs));
     <div class="top">
       <div class="shelf top-shelf">
         <div class="slot">
-          <div class="place top-place"><ShelfBack /><Box product={product} widths={[320, 480, 720, 1080]} sizes="(max-width: 859px) calc(100vw - 112px), 420px" eager /></div>
+          <div class="place top-place"><ShelfBack /><Box product={product} widths={[320, 480, 720, 1080]} sizes={`${under('desktop')} calc(100vw - 112px), min(45.5vw - 136px, 328px)`} eager /></div>
           <div class="holder"><ShelfEdge /><ShelfLabel product={product} /></div>
         </div>
       </div>
@@ -142,9 +143,10 @@ const langs = withSiteLangs(pageLangsOf(product, tabs));
     --box-height: 600px;
   }
 
-  @media (width >= 860px) {
+  /* What the shelf's share of the column (.top, below) leaves it, less a scroll bar. */
+  @media (width >= --desktop) {
     .top-place {
-      --box-width: 420px;
+      --box-width: min(45.5vw - 136px, 328px);
     }
   }
 
@@ -286,7 +288,7 @@ const langs = withSiteLangs(pageLangsOf(product, tabs));
 
   /* Five parts for the shelf, six for the card, which gives up the width of the frame: the frame takes
      nothing from the box. */
-  @media (width >= 860px) {
+  @media (width >= --desktop) {
     .top {
       --between: 56px;
       grid-template-columns: calc((100% - var(--between)) * 5 / 11 + 2 * var(--band)) minmax(0, 1fr);

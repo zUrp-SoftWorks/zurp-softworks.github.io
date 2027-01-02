@@ -16,11 +16,13 @@
 //   the top of the page: it fades in as the page scrolls, while what the full header holds fades out
 //   (src/components/HeaderFade.astro, src/lib/header-fade.mjs), then stays on top. Without JavaScript the
 //   home page has its full header alone.
-// THE MEASURES. Two versions, and one width where both forms change, and the home page with them, but its
-// first level, which has its own (src/pages/index.astro): a computer is 720 px wide or more, a telephone
-// less. These measures are those of the three sites of the house (Astronomics, Embedded, SoftWorks), which
-// change them on the three at once: not here alone; but the end of the full header and, on a telephone, that
-// of the lip, which are this site's own. In px, from the top of the page, the same at every width of a version:
+// THE MEASURES. Two versions, and one width where both forms change, on every page, and with them what is beside
+// the large box of a page (src/pages/index.astro, src/pages/[slug]/index.astro): a computer is 860 px wide or
+// more, a telephone less (`desktop`, src/lib/breakpoints.mjs). These measures are those of the three sites of
+// the house (Astronomics, Embedded, SoftWorks), which change them on the three at once: not here alone; but the
+// end of the full header and, on a telephone, that of the lip, which are this site's own. So is the width
+// where a version gives way to the other, 860 px here alone, by a decision of the human. In px, from the top of
+// the page, the same at every width of a version:
 //                                 computer                     telephone
 //   the large sign                450 wide, its top at 50      300 wide, its top at 30, its middle at 76
 //   the motto, middle of a line   225                          150
@@ -35,16 +37,16 @@
 //                                                              side by side at the right edge, their top at
 //                                                              12, as its own, not their middle, on purpose
 // The languages: two keys of 44 x 32, 6 apart, EN then FR (src/styles/shop.css, .lang-choices), never on the sign nor on a text;
-// on a computer, at the right edge of the column, where the sign ends before them at any width. On a
-// telephone too narrow for a sign of 300 and the languages (under 390 px), the sign shrinks around its
+// on a computer, at the right edge of the column, which is that of the canopies of the home page too; the sign
+// ends before them at any width. On a telephone too narrow for a sign of 300 and the languages (under 390 px), the sign shrinks around its
 // middle, and nothing else moves; it is off the centre of the screen, on purpose: the middle is that of the
 // sign and the languages together. The small sign, in the bar, is at the centre of the screen; where it would
 // touch the languages (under 360 px), it slides to the left, just enough to stay 6 px from them, as large.
 // The heights are least ones: a reader who enlarges the texts gets a higher header, never a cut one.
 // THE MOTTO holds on one line from 320 px up, in both languages (test/home.test.mjs), with room beside it:
 // in the full header its size follows the screen on a telephone, up to 32 px, and is fixed on a computer; in
-// the bar it is fixed in both versions, 16 px on a telephone, 24 on a computer, where the French one at 720 px
-// is what limits it. A longer one wraps.
+// the bar it is fixed in both versions, 16 px on a telephone, 24 on a computer, where the French one
+// leaves more than 200 px free at 860 px. A longer one wraps.
 // The pitch, a smaller line under it, breaks between its sentences when it does not hold on one. In the bar of a
 // computer the two are in the middle of what the sign and the languages leave between them, not of the page:
 // the sign is the wider of the two. Everywhere else they are in the middle of the page.
@@ -69,6 +71,7 @@
 // check-bar.mjs, check-contrast.mjs and check-shelves.mjs read.
 import { Image } from 'astro:assets';
 import sign from '../assets/brand/zurp-softworks-sign.png';
+import { under } from '../lib/breakpoints.mjs';
 import { readMarkdown, sentenceSpans, siteContent } from '../lib/content.mjs';
 import { langAttributesOf, inSiteLangs } from '../lib/languages.mjs';
 import HeaderFade from './HeaderFade.astro';
@@ -94,7 +97,7 @@ const Bar = home ? 'div' : 'header';
 {home && (
   <header class="full" data-fascia="full">
     <div class="aisle full-row">
-      <h1><a class="sign" href="/"><Image src={sign} alt={name} width={1350} widths={[300, 450, 600, 900, 1350]} sizes="(max-width: 719px) min(300px, calc(100vw - 90px)), 450px" format="webp" quality={82} loading="eager" fetchpriority="high" data-sign="home" /></a></h1>
+      <h1><a class="sign" href="/"><Image src={sign} alt={name} width={1350} widths={[300, 450, 600, 900, 1350]} sizes={`${under('desktop')} min(300px, calc(100vw - 90px)), 450px`} format="webp" quality={82} loading="eager" fetchpriority="high" data-sign="home" /></a></h1>
       <div class="words">
         <p class="motto titling" data-motto><Lang value={texts.motto} /></p>
         <p class="pitch" data-pitch><Lang value={texts.pitch} html /></p>
@@ -105,7 +108,7 @@ const Bar = home ? 'div' : 'header';
 )}
 <Bar class:list={['bar', home ? 'bar-fade' : 'bar-stick']} data-fascia="bar" inert={home ? true : undefined}>
   <div class="aisle bar-row">
-    <a class="sign" href="/" {...langAttributesOf({ 'aria-label': texts.homeLabel })}><Image src={sign} alt={name} width={510} widths={[170, 340, 510]} sizes="(max-width: 719px) 120px, 170px" format="webp" quality={82} loading="eager" data-sign="small" /></a>
+    <a class="sign" href="/" {...langAttributesOf({ 'aria-label': texts.homeLabel })}><Image src={sign} alt={name} width={510} widths={[170, 340, 510]} sizes={`${under('desktop')} 120px, 170px`} format="webp" quality={82} loading="eager" data-sign="small" /></a>
     <div class="bar-words">
       <p class="motto titling" data-motto><Lang value={texts.motto} /></p>
       <p class="pitch" data-pitch><Lang value={texts.pitch} html /></p>
@@ -331,7 +334,7 @@ const Bar = home ? 'div' : 'header';
     scroll-padding-top: 6.8125rem;
   }
 
-  @media (width >= 720px) {
+  @media (width >= --desktop) {
     :global(html) {
       scroll-padding-top: 7.5rem;
     }
@@ -390,7 +393,7 @@ const Bar = home ? 'div' : 'header';
       margin-left: 0;
     }
 
-    /* The motto is beside it, 61 px away at the least. */
+    /* The motto is beside it, 120 px away at the least. */
     .bar .sign::before {
       bottom: 0;
       box-shadow: 0 0 22px var(--glow);

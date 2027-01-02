@@ -21,8 +21,7 @@ export const inStock = (products) => products.filter((p) => p.release).length;
  *   alone, never a made-up one; `engineHref`, the page of the engine when the catalog has one, else null: a
  *   link would be dead; `stock`, inStock of the catalog
  * @returns {{ name: string, fields: Array<{ key: string, label: string, lines: string[], href: string | null, newTab: boolean }> }}
- *   `lines`, a value line by line; the maker's are the pieces of one sentence, on one line or two as the
- *   page has the room
+ *   `lines`, a value line by line; the maker's are the pieces of one sentence, one after the other
  */
 export function footLabel({ name, org, footer }, { date, rev, engineHref, stock }) {
   const field = (key, lines, href = null, newTab = false) => ({ key, label: footer[key].label, lines, href, newTab });

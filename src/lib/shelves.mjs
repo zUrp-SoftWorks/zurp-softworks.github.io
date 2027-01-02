@@ -49,12 +49,12 @@ export function shelvesOf(sections, products) {
 }
 
 /** The places a row of the shelves may have, by width of screen: `--places` of src/pages/index.astro. */
-export const PLACES = Object.freeze([1, 2, 3, 4]);
+export const PLACES = Object.freeze([1, 2, 3]);
 
 /**
  * The free places that end the last row, when `taken` places are: one entry per place to write in the
- * page, the row lengths of PLACES it is there for — `[[2, 4], [4]]`: one free place in a row of 2, two
- * in a row of 4, none in a row of 1 or 3.
+ * page, the row lengths of PLACES it is there for — `[[2, 3], [3]]`: one free place in a row of 2, two
+ * in a row of 3, none in a row of 1.
  * @param {number} taken the products of the last shelf, and « More software »
  * @returns {number[][]}
  */
