@@ -1,7 +1,8 @@
 ---
 // The foot of every page: the shelf label of the shop itself, and nothing else, under the line that ends
 // the page. What it says is src/lib/foot-label.mjs's: the name, then the maker, the engine that fills the
-// shelves, the day of the build and the commit built, the source code, the number of products in stock.
+// shelves and, under its name, its version, the day of the build and, under it, the commit built, the source
+// code, the number of products in stock. A value that leads somewhere is one link, all its lines in it.
 // Its paper, its holder, its letters are a product's label's (src/styles/shelf.css, .label, .label-name,
 // .label-data, .label-figure for the stock, as for a price), but it is no product's: it has no `data-label`,
 // and stands in no place (.slot).
@@ -40,10 +41,10 @@ interface Props {
 
 const { home = false } = Astro.props;
 const { newTabArrow } = siteContent().product;
-const { date, rev } = buildStamp();
+const { date, rev, version } = buildStamp();
 const products = await getCatalog();
 const engineHref = products.some((p) => p.slug === ENGINE_SLUG) ? `/${ENGINE_SLUG}/` : null;
-const label = inSiteLangs((lang) => footLabel(siteContent(undefined, lang), { date, rev, engineHref, stock: inStock(products) }));
+const label = inSiteLangs((lang) => footLabel(siteContent(undefined, lang), { date, rev, version, engineHref, stock: inStock(products) }));
 ---
 
 <footer class:list={['foot', { 'foot-floor': home }]} data-footer>
@@ -51,19 +52,17 @@ const label = inSiteLangs((lang) => footLabel(siteContent(undefined, lang), { da
     <div class="foot-face">
       <p class="label-name titling foot-name">{label.name}</p>
       <dl class="label-data foot-data">
-        {label.fields.map(({ key, label: term, lines, href, newTab }) => (
-          <div class:list={['label-field', { 'foot-maker': key === 'maker', 'label-figure': key === 'stock' }]} data-foot-field={key}>
-            <dt><Lang value={term} /></dt>
-            <dd class={key === 'stock' ? 'titling' : undefined}>
-              {lines.map((line, i) => (
-                <Fragment>
-                  {i > 0 && (key === 'maker' ? ' ' : <br />)}
-                  {href ? <a href={href} {...(newTab ? { target: '_blank', rel: 'noopener' } : {})}><Lang value={line} />{newTab && <Fragment>{' '}<span aria-hidden="true">{newTabArrow}</span></Fragment>}</a> : <Lang value={line} />}
-                </Fragment>
-              ))}
-            </dd>
-          </div>
-        ))}
+        {label.fields.map(({ key, label: term, lines, href, newTab }) => {
+          const value = lines.map((line, i) => <Fragment>{i > 0 && (key === 'maker' ? ' ' : <br />)}<Lang value={line} /></Fragment>);
+          return (
+            <div class:list={['label-field', { 'foot-maker': key === 'maker', 'label-figure': key === 'stock' }]} data-foot-field={key}>
+              <dt><Lang value={term} /></dt>
+              <dd class={key === 'stock' ? 'titling' : undefined}>
+                {href ? <a href={href} {...(newTab ? { target: '_blank', rel: 'noopener' } : {})}>{value}{newTab && <Fragment>{' '}<span aria-hidden="true">{newTabArrow}</span></Fragment>}</a> : value}
+              </dd>
+            </div>
+          );
+        })}
       </dl>
     </div>
   </div>

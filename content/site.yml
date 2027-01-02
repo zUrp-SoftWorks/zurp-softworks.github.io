@@ -45,13 +45,14 @@ header:
 
 # The foot of every page, the shelf label of the shop itself: `name` above, then five data, each a `label`
 # and its value — `maker`, who makes it: `phrase`, the whole sentence that ties us to zUrp Industries;
-# `shelves`, the engine that fills the shelves, a link to its page when the catalog has one; `restocked`, the
-# day of the build (UTC, YYYY-MM-DD) and, on the next line, `rev`, `{{rev}}` the commit built, short: no such
-# line when the build does not know its commit; `source`, the link to the organisation (`org.url`), which
-# opens a new tab and is followed by `product.newTabArrow`; `stock`, how many products of the catalog have a
-# release, counted by the build: nothing to write here, 0 included.
+# `shelves`, the engine that fills the shelves, a link to its page when the catalog has one, and, on the
+# next line, its version, which the engine gives: nothing to write here, and no such line when it does not know
+# it; `restocked`, the day of the build (UTC, YYYY-MM-DD) and, on the next line, `rev`, `{{rev}}` the commit
+# built, short: no such line when the build does not know its commit; `source`, the link to the
+# organisation (`org.url`), which opens a new tab and is followed by `product.newTabArrow`; `stock`, how
+# many products of the catalog have a release, counted by the build: nothing to write here, 0 included.
 # The two `name`s are never translated; `phrase` is: « A zUrp Industries company ». It is written in two
-# pieces, one to a line on a wide screen, one after the other on a single line elsewhere. In it, `\u00A0`
+# pieces, which the page says one after the other, a space between them, at every width. In it, `\u00A0`
 # (between double quotes) is a space where a line never breaks: the name of the parent company is never cut.
 footer:
   maker:

@@ -20,7 +20,7 @@ import { pageInLanguage } from '../scripts/lib/check-languages.mjs';
 import { PAGE_FIELDS, frameProblems, homeProblems } from '../scripts/lib/check-page.mjs';
 import { reflowCheck } from '../scripts/lib/check-reflow.mjs';
 import { descendants, elementsWith, nameOf, parseHtml, pathOf, textOf } from '../scripts/lib/html.mjs';
-import { NOT_BUILT, ROOT, STOCK, builds, catalog, cssOf, homePage, mutant, optionsIn, pageOf, pxAt, withFeatured } from './support.mjs';
+import { NOT_BUILT, ROOT, STOCK, builds, catalog, cssOf, engineLines, homePage, mutant, optionsIn, pageOf, pxAt, withFeatured } from './support.mjs';
 
 const skip = { skip: NOT_BUILT };
 const at = (slug, publishedAt) => ({ slug, section: 'software', release: publishedAt && { tag: 'v1', publishedAt } });
@@ -561,41 +561,45 @@ test('18. the first level of the home page, as the human asked it, from 320 to 1
   bites(`${button}{margin-inline:auto}`, /the button does not start where the texts do, at 320 px/);
 });
 
-/** The data of the foot of a build, [what it is, its value, its link], written here by hand; the name of the parent company never cut. */
+/** The data of the foot of a build, [what it is, its value, its link], written here by hand, but the version of the engine, given; the name of the parent company never cut. */
 const FOOT = {
-  en: (date, rev, stock) => [['Maker', 'A zUrp\u00a0Industries company'], ['Shelves by', 'zurp-o-matic'], ['Restocked', rev ? `${date} rev ${rev}` : date], ['Source code', 'GitHub', 'https://github.com/zUrp-SoftWorks'], ['In stock', stock]],
-  fr: (date, rev, stock) => [['Fabricant', 'Une société de zUrp\u00a0Industries'], ['Rayons par', 'zurp-o-matic'], ['Réassort', rev ? `${date} rév. ${rev}` : date], ['Code source', 'GitHub', 'https://github.com/zUrp-SoftWorks'], ['En stock', stock]],
+  en: ({ date, rev, version }, stock) => [['Maker', 'A zUrp\u00a0Industries company'], ['Shelves by', version ? `zurp-o-matic ${version}` : 'zurp-o-matic'], ['Restocked', rev ? `${date} rev ${rev}` : date], ['Source code', 'GitHub', 'https://github.com/zUrp-SoftWorks'], ['In stock', stock]],
+  fr: ({ date, rev, version }, stock) => [['Fabricant', 'Une société de zUrp\u00a0Industries'], ['Rayons par', version ? `zurp-o-matic ${version}` : 'zurp-o-matic'], ['Réassort', rev ? `${date} rév. ${rev}` : date], ['Code source', 'GitHub', 'https://github.com/zUrp-SoftWorks'], ['En stock', stock]],
 };
 /** A text as the guard reads a page: a space that does not break is a space. */
 const plain = (text) => text.replaceAll('\u00a0', ' ');
 
-test('15. the foot of every page, the label of the shop, in both languages: its name, then its maker, the whole sentence, its engine, a link when it has a page, its day and its commit, the day alone when the commit is not known, its source code, and its stock, the products that have a release: none, one or several (built, none: test/single.test.mjs, one: test/featured.test.mjs); no label of a product', skip, async () => {
-  const [day, rev] = ['2026-12-28', 'bf1d663'];
+test('15. the foot of every page, the label of the shop, in both languages: its name, then its maker, the whole sentence, its engine and, on a second line, the version the engine gives, the name alone when it is not known, one link when it has a page (built: test/featured.test.mjs), its day and its commit, the day alone when the commit is not known, its source code, and its stock, the products that have a release: none, one or several (built, none: test/single.test.mjs, one: test/featured.test.mjs); no label of a product', skip, async () => {
+  const build = { date: '2026-12-28', rev: 'bf1d663', version: 'v0.0.7' };
   const [none, one] = [{ release: null }, { release: { tag: 'v0.1.0', publishedAt: '2026-12-01T00:00:00Z' } }];
   assert.deepEqual([[], [none], [none, none], [one], [none, one, none], [one, one], [one, none, one, one]].map(inStock), [0, 0, 0, 1, 1, 2, 3]);
   assert.equal(inStock(await catalog()), STOCK);
   for (const lang of ['en', 'fr']) {
-    const said = (build) => {
-      const { name, fields } = footLabel(siteContent(ROOT, lang), { date: day, rev, engineHref: null, stock: 0, ...build });
+    const label = (over) => footLabel(siteContent(ROOT, lang), { ...build, engineHref: null, stock: 0, ...over });
+    const said = (over) => {
+      const { name, fields } = label(over);
       assert.equal(name, 'zUrp SoftWorks');
       return fields.map((f) => [f.label, f.lines.join(' '), ...(f.href ? [f.href] : [])]);
     };
-    assert.deepEqual(said({}), FOOT[lang](day, rev, '0'));
-    assert.deepEqual(said({ rev: null, stock: 12 }), FOOT[lang](day, null, '12'));
-    assert.deepEqual(said({ engineHref: '/zurp-o-matic/' })[1], [...FOOT[lang](day, rev, '0')[1], '/zurp-o-matic/']);
+    assert.deepEqual(said({}), FOOT[lang](build, '0'));
+    assert.deepEqual(said({ rev: null, stock: 12 }), FOOT[lang]({ ...build, rev: null }, '12'));
+    assert.deepEqual(said({ version: null }), FOOT[lang]({ ...build, version: null }, '0'));
+    assert.deepEqual([{}, { version: null }].map((over) => label(over).fields[1].lines), [['zurp-o-matic', 'v0.0.7'], ['zurp-o-matic']], 'a line each, none empty');
+    assert.deepEqual(said({ engineHref: '/zurp-o-matic/' })[1], [...FOOT[lang](build, '0')[1], '/zurp-o-matic/']);
   }
   for (const [where, html] of [['home', homePage()], ...(await catalog()).map((p) => [p.slug, pageOf(p.slug)])]) {
     for (const lang of ['en', 'fr']) {
       const [foot] = elementsWith(pageInLanguage(html, lang), 'data-footer');
       const cells = elementsWith(foot.inner, 'data-foot-field').map((c) => [...c.inner.matchAll(/<(dt|dd)\b[^>]*>([\s\S]*?)<\/\1>/g)].map((m) => textOf(m[2].replace(/<[^>]*>/g, ' '))));
-      const wanted = builds().map((b) => JSON.stringify(FOOT[lang](b.date, b.rev, '3').map(([term, value]) => [term, value === 'GitHub' ? 'GitHub ↗' : plain(value)])));
+      const wanted = builds().map((b) => JSON.stringify(FOOT[lang](b, '3').map(([term, value]) => [term, value === 'GitHub' ? 'GitHub ↗' : plain(value)])));
       assert.ok(wanted.includes(JSON.stringify(cells)), `${where}, ${lang}: ${JSON.stringify(cells)}`);
+      assert.deepEqual(engineLines(foot.inner), ['zurp-o-matic', ...(builds()[0].version ? [builds()[0].version] : [])], `${where}, ${lang}`);
       assert.deepEqual(elementsWith(foot.inner, 'data-label'), [], where);
     }
   }
 });
 
-test('16. the guard of the foot bites, on the home page and on a product\'s, in both languages: a datum missing, one more, out of its order, its term or its value wrong or in the other language, a term that is not tied to its value; the sentence of the maker cut short; another number in stock; another name, anything beside the label; the link to GitHub elsewhere, in the same tab, its arrow read; the engine a link without a page, or none when it has one', skip, () => {
+test('16. the guard of the foot bites, on the home page and on a product\'s, in both languages: a datum missing, one more, out of its order, its term or its value wrong or in the other language, the version of the engine missing, wrong or another than the engine\'s, a term that is not tied to its value; the sentence of the maker cut short; another number in stock; another name, anything beside the label; the link to GitHub elsewhere, in the same tab, its arrow read; the engine a link without a page, none when it has one, or a link to each of its lines', skip, () => {
   for (const [html, home] of [[homePage(), true], [pageOf('starminator'), false]]) {
     for (const lang of ['en', 'fr']) {
       const page = pageInLanguage(html, lang);
@@ -605,9 +609,9 @@ test('16. the guard of the foot bites, on the home page and on a product\'s, in 
       const cell = (key) => foot.match(new RegExp(`<div\\b[^>]*\\sdata-foot-field="${key}"[\\s\\S]*?</div>`))[0];
       const bites = (from, to, re, over) => assert.match(problems(page.slice(0, start) + mutant(foot, from, to), over), re, `${lang}: ${from}`);
       assert.equal(problems(page), '', lang);
-      const { date, rev } = builds()[0];
-      const own = FOOT[lang](date, rev, '3');
-      const other = FOOT[lang === 'en' ? 'fr' : 'en'](date, rev, '3');
+      const { rev, version } = builds()[0];
+      const own = FOOT[lang](builds()[0], '3');
+      const other = FOOT[lang === 'en' ? 'fr' : 'en'](builds()[0], '3');
       const LABEL = /the label of its foot says \[.*\], expected \[/;
       ['maker', 'shelves', 'restocked', 'source', 'stock'].forEach((key, i) => {
         const inCell = (from, to, re = LABEL) => bites(cell(key), (x) => mutant(x, from, to), re);
@@ -615,7 +619,7 @@ test('16. the guard of the foot bites, on the home page and on a product\'s, in 
         bites(cell(key), (x) => x + x, LABEL);
         inCell(own[i][0], 'Price');
         inCell(own[i][0], other[i][0]);
-        const value = { maker: 'zUrp\u00a0Industries', restocked: /20\d\d-\d\d-\d\d/, stock: /(?<=<dd\b[^>]*>\s*)3(?=\s*<)/ }[key] ?? own[i][1];
+        const value = { maker: 'zUrp\u00a0Industries', shelves: 'zurp-o-matic', restocked: /20\d\d-\d\d-\d\d/, stock: /(?<=<dd\b[^>]*>\s*)3(?=\s*<)/ }[key] ?? own[i][1];
         inCell(value, { restocked: '1986-01-01', stock: '4' }[key] ?? 'Somebody');
         inCell('<dt', '<dt aria-hidden="true"');
         inCell(/<dt\b([\s\S]*?)<\/dt>/, '<p$1</p>');
@@ -629,6 +633,11 @@ test('16. the guard of the foot bites, on the home page and on a product\'s, in 
       for (const piece of { en: ['A zUrp\u00a0Industries', 'company'], fr: ['Une société de', 'zUrp\u00a0Industries'] }[lang]) bites(piece, '', LABEL);
       for (const stock of [0, STOCK - 1]) assert.match(problems(page, { stock }), LABEL);
       if (rev) bites(rev, '0000000', LABEL);
+      if (version) {
+        for (const wrong of ['', 'v0.0.0', `${version}.1`]) bites(cell('shelves'), (x) => mutant(x, version, wrong), LABEL);
+        // The page as it is, when the engine is of another version, or does not know its own.
+        for (const engine of ['v0.0.0', null]) assert.match(problems(page, { builds: builds().map((b) => ({ ...b, version: engine })) }), LABEL);
+      }
       bites('>zUrp SoftWorks<', '>Somebody<', /its foot says "Somebody .*", expected "zUrp SoftWorks /);
       bites('</footer>', '<p>$0.00</p></footer>', /its foot says ".* \$0\.00", expected /);
       bites('data-foot-label', 'data-foot', /0 label\(s\) of the shop \[data-foot-label\] in its foot/);
@@ -636,10 +645,13 @@ test('16. the guard of the foot bites, on the home page and on a product\'s, in 
       bites('href="https://github.com/zUrp-SoftWorks"', 'href="https://github.com/somebody"', links('\\[\\["source","https://github.com/somebody"'));
       bites(' target="_blank"', '', links('\\[\\["source","https://github.com/zUrp-SoftWorks",null,'));
       bites(/(<span) aria-hidden="true"([^>]*>↗)/, '$1$2', links('.*"GitHub ↗"\\]\\], expected'));
-      const linked = [cell('shelves'), (x) => mutant(x, 'zurp-o-matic', '<a href="/zurp-o-matic/">zurp-o-matic</a>')];
+      const link = (text) => `<a href="/zurp-o-matic/">${text}</a>`;
+      const inValue = (change) => [cell('shelves'), (x) => mutant(x, /(<dd\b[^>]*>)([\s\S]*)(<\/dd>)/, (_, open, value, close) => `${open}${change(value)}${close}`)];
+      const linked = inValue(link);
       bites(...linked, links('.*"/zurp-o-matic/"'));
       assert.equal(problems(page.slice(0, start) + mutant(foot, ...linked), { engineHref: '/zurp-o-matic/' }), '');
       assert.match(problems(page, { engineHref: '/zurp-o-matic/' }), links('.*, expected .*"/zurp-o-matic/"'));
+      if (version) bites(...inValue((value) => value.split(/(<br\b[^>]*>)/).map((part) => (part.startsWith('<br') ? part : link(part))).join('')), links('.*"/zurp-o-matic/".*"/zurp-o-matic/".*, expected'), { engineHref: '/zurp-o-matic/' });
     }
   }
 });

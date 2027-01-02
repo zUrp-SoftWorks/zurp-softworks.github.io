@@ -8,7 +8,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { buildDate, builtCommit, shortRev } from '../zurp-o-matic/build-stamp.mjs';
+import { VERSION, buildDate, builtCommit, shortRev } from '../zurp-o-matic/build-stamp.mjs';
 import { loadBuiltCatalog } from '../zurp-o-matic/catalog/built.mjs';
 import { artifactFile } from '../zurp-o-matic/catalog/loader.mjs';
 import { cascadeOf, splitTop, widthsOf } from '../scripts/lib/cascade.mjs';
@@ -34,8 +34,8 @@ export const cssOf = (html) => [...linkedSheets(html).map((href) => join(DIST, h
 export const matters = () => mattersOf(sheets(), DIST);
 export const optionsIn = (lang) => pageOptionsIn(ROOT, lang);
 
-/** The builds the foot of a page of dist/ may say: today's, or yesterday's for one just before midnight (UTC), of the commit here. */
-export const builds = () => [new Date(), new Date(Date.now() - 864e5)].map((day) => ({ date: buildDate(day), rev: shortRev(builtCommit({ root: ROOT })) }));
+/** The builds the foot of a page of dist/ may say: today's, or yesterday's for one just before midnight (UTC), of the commit here, by the engine here, whose version is read in it. */
+export const builds = () => [new Date(), new Date(Date.now() - 864e5)].map((day) => ({ date: buildDate(day), rev: shortRev(builtCommit({ root: ROOT })), version: VERSION }));
 
 /** The products in stock of the simulator, counted by hand: Basilisk, Maelstrom and Cyclops have a release. */
 export const STOCK = 3;
@@ -52,6 +52,8 @@ export const boxesOf = (html, slug, lang) => elementsWith(pageInLanguage(html, l
 export const labelField = (key) => new RegExp(`<div class="label-field[^>]*>(?:(?!</div>)[\\s\\S])*?data-label-field="${key}"[\\s\\S]*?</div>`);
 /** What the foot of a page says is in stock (src/lib/foot-label.mjs, inStock). */
 export const stockSaid = (html) => elementsWith(html, 'data-foot-field', 'stock').map((c) => c.inner.match(/<dd\b[^>]*>([\s\S]*?)<\/dd>/)[1].trim());
+/** What the foot of a page, or its HTML, says of the engine that fills the shelves, line by line, as the page breaks them. */
+export const engineLines = (html) => elementsWith(html, 'data-foot-field', 'shelves').flatMap((c) => c.inner.match(/<dd\b[^>]*>([\s\S]*?)<\/dd>/)[1].split(/<br\b[^>]*>/)).map((line) => line.replace(/<[^>]*>/g, '').trim());
 /** The languages the button of a page offers. */
 export const offered = (html) => [...new Set(elementsWith(html, 'data-lang-choice').map((b) => b.attrs['data-lang-choice']))];
 

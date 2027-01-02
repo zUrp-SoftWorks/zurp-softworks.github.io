@@ -23,8 +23,8 @@ logiciel d'une boutique de micro-informatique. Il va bouger : préfère ce qui s
   assemblage, rapport, manuel), le kit README (`readme-kit.mjs`), la vérification de ses URL contre
   `dist/` (`kit-urls.mjs`), la porte de publication (`publish-gate.mjs`), l'outil d'installation
   (`install/`), le mécanisme des langues (`lang/page.mjs`) et le tampon de build
-  (`build-stamp.mjs` : le jour et le commit construits, et la version du moteur, que le site n'affiche
-  pas). Le site l'importe par chemin relatif. Il a aussi une page 404 par défaut (`not-found.mjs`, qui
+  (`build-stamp.mjs` : le jour et le commit construits, et la version du moteur, que le pied de page
+  affiche). Le site l'importe par chemin relatif. Il a aussi une page 404 par défaut (`not-found.mjs`, qui
   l'écrit dans `dist/` quand il n'y en a pas) : le site ne s'en sert pas, `deploy.yml` ne la lance pas,
   parce qu'il a la sienne, `public/404.html`. Il porte enfin sa documentation, que le site ne lit pas :
   `zurp-o-matic/setup/` (sa mise en place), `INSTALL.md`, `USAGE.md`, `FOR-AGENTS.md`, `CHANGELOG.md`.
@@ -229,12 +229,14 @@ logiciel d'une boutique de micro-informatique. Il va bouger : préfère ce qui s
   rayon, celle du magasin, et rien d'autre, sous la ligne de séparation. Le papier, le cadre et les lettres
   de celle d'un produit (`src/styles/shelf.css`) ; le nom, puis toujours cinq cases, dans cet ordre
   (`src/lib/foot-label.mjs`) : le fabricant, « A zUrp Industries company », la phrase entière, traduite, qui dit
-  le lien avec la maison mère, jamais réduite au nom ; le moteur, lien vers sa page si le catalogue la
-  contient ; le réassort, la date de construction et, dessous, la révision, ou la date seule quand elle n'est
-  pas connue ; le code source, lien vers l'organisation ; le stock, le nombre de produits du catalogue qui ont
-  une release, compté au build (`inStock`), avec l'aspect du prix (`.label-figure`) : 0 est la blague de
-  l'humain, ni adouci, ni caché, ni remplacé par un mot. Ce n'est pas l'étiquette d'un produit : jamais de
-  `data-label`, ni de place (`.slot`).
+  le lien avec la maison mère, jamais réduite au nom ; le moteur et, dessous, sa version, telle qu'il la donne
+  (`buildStamp().version`, jamais écrite dans le site ni dans ses tests), ou le nom seul quand elle n'est pas
+  connue ; si le catalogue contient sa page, un seul lien y mène, les deux lignes dedans ; le réassort, la date
+  de construction et, dessous, la révision, ou la date seule quand elle n'est pas connue ; le code source, lien
+  vers l'organisation ; le stock, le nombre de produits du catalogue qui ont une release, compté au build
+  (`inStock`), avec l'aspect du prix (`.label-figure`) : 0 est la blague de l'humain, ni adouci,
+  ni caché, ni remplacé par un mot. Ce n'est pas l'étiquette d'un produit : jamais de `data-label`, ni de
+  place (`.slot`).
   - **Deux formes, un seuil**, 576 px, à cette étiquette seule, à dessein : étiré au-delà, le carré laisse des
     vides. Sous 576 px, le carré :
     le nom, le fabricant sur toute la largeur, puis deux colonnes, le moteur et le réassort, le code et le

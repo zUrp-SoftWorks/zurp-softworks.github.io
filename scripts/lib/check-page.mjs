@@ -145,9 +145,9 @@ function footProblems(foot, { site, builds, engineHref, stock }, where) {
 /**
  * @param {string} html a page of dist/, read in one language
  * @param {string} where
- * @param {{ home: boolean, site: any, pitch: string, builds: Array<{ date: string, rev: string | null }>, engineHref: string | null, stock: number }} want
+ * @param {{ home: boolean, site: any, pitch: string, builds: Array<{ date: string, rev: string | null, version: string | null }>, engineHref: string | null, stock: number }} want
  *   `site` content/site.yml and `pitch` content/home/pitch.md, in the reader's language, `builds` the
- *   builds the foot may say, `stock` the products in stock (src/lib/foot-label.mjs, inStock)
+ *   builds the foot may say, each with the version of the engine, `stock` the products in stock (src/lib/foot-label.mjs, inStock)
  */
 export function frameProblems(html, where, { home, site, pitch, builds, engineHref, stock }) {
   const problems = headerProblems(html, where, home, site, pitch);

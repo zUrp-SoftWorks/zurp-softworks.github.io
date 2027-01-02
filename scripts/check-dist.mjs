@@ -60,7 +60,7 @@ import { pageOptionsIn } from '../src/lib/sheet-page.mjs';
 import { featuredOf, shelvesOf } from '../src/lib/shelves.mjs';
 import { SIGNATURE_HEIGHT, SIGNATURE_PATH, SIGNATURE_WIDTH } from '../src/lib/signature-image.mjs';
 import { statusBadgePath } from '../src/lib/status-badge.mjs';
-import { ENGINE_SLUG, buildDate, builtCommit, shortRev } from '../zurp-o-matic/build-stamp.mjs';
+import { ENGINE_SLUG, VERSION, buildDate, builtCommit, shortRev } from '../zurp-o-matic/build-stamp.mjs';
 import { loadBuiltCatalog } from '../zurp-o-matic/catalog/built.mjs';
 import { artifactFile } from '../zurp-o-matic/catalog/loader.mjs';
 import { readConfig } from '../zurp-o-matic/config.mjs';
@@ -186,9 +186,9 @@ check('manual-unpublished', unpublishedProblems(files));
 console.log(`Manuals: ${products.filter((p) => manualTabs(p)).length}, their images: ${products.reduce((n, p) => n + manualImages(p).length, 0)}`);
 
 // --- 6. What the pages say -----------------------------------------------------------------------
-// The build's day: today's, or yesterday's for a build just before midnight (UTC).
+// The build's day: today's, or yesterday's for a build just before midnight (UTC). The version is the engine's.
 const rev = shortRev(builtCommit({ root }));
-const builds = [buildDate(), buildDate(new Date(Date.now() - 864e5))].map((date) => ({ date, rev }));
+const builds = [buildDate(), buildDate(new Date(Date.now() - 864e5))].map((date) => ({ date, rev, version: VERSION }));
 const engineHref = products.some((p) => p.slug === ENGINE_SLUG) ? `/${ENGINE_SLUG}/` : null;
 const stock = inStock(products);
 const listing = siteListing(root);
